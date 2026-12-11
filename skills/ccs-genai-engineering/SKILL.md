@@ -100,6 +100,10 @@ No LLM feature ships without evals.
 
 Tools: promptfoo, DeepEval, Ragas, OpenAI Evals, LangSmith, Langfuse, Arize Phoenix, Vertex AI evaluation, or a simple pytest harness.
 
+## Conversation and long-term memory
+
+Budget the context window in code, summarise older turns, retrieve long-term memories selectively with tenant and user filters, and let users view and delete what is remembered. Patterns and reference code are in `ccs-context-memory-management`.
+
 ## Cost and latency
 
 - Choose the smallest model that passes evals for each task; route hard cases to larger models.

@@ -46,6 +46,8 @@ AI agents multiply what an engineer can do, including mistakes. This skill defin
 
 ## Part 2: Context and memory efficiency
 
+This part is a summary. Tool-specific memory file hierarchies, session lifecycle, templates and memory design for LLM products are in `ccs-context-memory-management`.
+
 An agent's context window is its working memory. Everything in it costs tokens, latency and attention; irrelevant content degrades answers.
 
 ### Instruction files (persistent memory)

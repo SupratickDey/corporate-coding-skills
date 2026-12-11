@@ -64,6 +64,7 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 | CPU and memory profiling, leaks, memory-efficient code | `ccs-profiling` |
 | Comments, docstrings, text style (no em dashes, no emojis), message wording | `ccs-code-comments-and-style` |
 | Using LLMs and AI agents, context efficiency, subagent orchestration | `ccs-ai-assisted-development` |
+| Agent context windows, instruction and memory files, handoffs, LLM product memory | `ccs-context-memory-management` |
 | Refactoring or legacy code | `ccs-refactoring` |
 | READMEs, ADRs, runbooks, postmortems, docstrings | `ccs-documentation` |
 | Slow code, memory, cloud cost | `ccs-performance` |

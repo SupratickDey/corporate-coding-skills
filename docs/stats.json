@@ -1,21 +1,21 @@
 {
   "totals": {
-    "skills": 59,
+    "skills": 60,
     "language_and_stack_skills": 26,
-    "engineering_standard_skills": 33,
-    "words": 95677,
-    "code_examples": 240,
-    "checklist_items": 412,
-    "rationalizations": 233,
-    "reference_files": 22,
+    "engineering_standard_skills": 34,
+    "words": 99526,
+    "code_examples": 253,
+    "checklist_items": 420,
+    "rationalizations": 239,
+    "reference_files": 24,
     "skills_with_checklist_pct": 100,
     "agents_supported": 3
   },
   "by_category": [
     {
       "category": "Engineering workflow",
-      "skills": 10,
-      "words": 15645
+      "skills": 11,
+      "words": 19455
     },
     {
       "category": "Security, quality and compliance",
@@ -35,7 +35,7 @@
     {
       "category": "Data and AI",
       "skills": 8,
-      "words": 14164
+      "words": 14203
     },
     {
       "category": "Languages and frameworks",
@@ -53,8 +53,8 @@
       "name": "ccs-ai-assisted-development",
       "category": "Engineering workflow",
       "description": "Standard for using LLMs and AI coding agents (Claude Code, Codex, Gemini CLI, Copilot, Cursor) in software development - responsible LLM usage policy (approved tools, data classification, secrets and personal data, IP and licensing, attribution, human ownership), security of agent workflows (prompt injection, tool permissions, MCP servers, sandboxing, destructive commands), context and memory efficiency (instruction files, progressive disclosure, compaction, handoffs), subagent orchestration patterns (explore, plan, implement, review; parallel fan-out; independent verification), and token and cost discipline. Use when working with or configuring AI coding agents, writing AGENTS.md or CLAUDE.md files, delegating to subagents, reviewing AI-generated code, or setting team policy for LLM use.",
-      "words": 1873,
-      "skill_md_lines": 151,
+      "words": 1894,
+      "skill_md_lines": 153,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 6,
@@ -182,6 +182,18 @@
       "has_checklist": true
     },
     {
+      "name": "ccs-context-memory-management",
+      "category": "Engineering workflow",
+      "description": "Context window and memory management for AI coding agents and LLM applications - context budgeting, what to load and what to leave out, instruction and memory file hierarchies for Claude Code (CLAUDE.md, CLAUDE.local.md, .claude/rules, imports, auto memory), Codex (AGENTS.md, AGENTS.override.md, project_doc_max_bytes) and Gemini CLI (GEMINI.md, /memory, context.fileName), session lifecycle, compaction and clearing, plan and handoff files, decision logs, subagent context isolation, memory hygiene and privacy; plus conversation, working and long-term memory design for LLM products (buffers, summarisation, retrieval, memory stores, token budgets, retention and deletion). Use when setting up agent instruction or memory files, when long sessions degrade or hit limits, when handing work between sessions or agents, or when designing memory for a chatbot, assistant or agent product.",
+      "words": 3774,
+      "skill_md_lines": 179,
+      "reference_files": 2,
+      "code_examples": 13,
+      "checklist_items": 8,
+      "rationalizations": 6,
+      "has_checklist": true
+    },
+    {
       "name": "ccs-cpp",
       "category": "Languages and frameworks",
       "description": "Modern C++ coding standard (C++20/23) per C++ Core Guidelines - CMake and package managers (vcpkg, Conan), compiler warnings and hardening, clang-format and clang-tidy, naming, RAII and smart pointers, ownership and lifetimes, value semantics and move, const correctness, error handling with exceptions or std::expected, templates and concepts, ranges, concurrency with std::jthread and atomics, undefined behaviour avoidance, sanitizers, testing with GoogleTest or Catch2, and performance. Use when writing, reviewing, refactoring or setting up C++ code, libraries, game or engine code, high-performance services or C++ CI.",
@@ -293,8 +305,8 @@
       "name": "ccs-engineering-standards",
       "category": "Engineering workflow",
       "description": "Baseline corporate engineering standards for any coding task in any language. Use at the start of every code change, bug fix, refactor or review to apply the rules on scope, verification, definition of done, error handling, naming, configuration, secrets and writing style, and to route to the right ccs-* language or workflow skill.",
-      "words": 2328,
-      "skill_md_lines": 209,
+      "words": 2343,
+      "skill_md_lines": 210,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 15,
@@ -305,8 +317,8 @@
       "name": "ccs-genai-engineering",
       "category": "Data and AI",
       "description": "Engineering standard for LLM and generative AI features - model abstraction, prompt management and versioning, structured outputs, RAG pipelines (chunking, embeddings, hybrid retrieval, reranking, citations), agents and tool calling with guardrails, evaluation datasets and regression evals, prompt injection defence, PII handling, cost and latency control, and LLM observability. Use when building or changing anything that calls an LLM, embedding model, vector database, or agent framework (LangChain, LangGraph, LlamaIndex, OpenAI Agents SDK, Claude Agent SDK, ADK).",
-      "words": 1472,
-      "skill_md_lines": 141,
+      "words": 1511,
+      "skill_md_lines": 145,
       "reference_files": 0,
       "code_examples": 1,
       "checklist_items": 8,

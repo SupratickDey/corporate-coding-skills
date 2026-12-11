@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-11
+
+### Added
+
+- `ccs-context-memory-management`: context budgeting for agent sessions; instruction and memory file hierarchies for Claude Code (CLAUDE.md, CLAUDE.local.md, `.claude/rules`, imports, auto memory), Codex (AGENTS.md, AGENTS.override.md, `project_doc_max_bytes`) and Gemini CLI (GEMINI.md, `/memory`, `context.fileName`); session lifecycle with compaction and handoffs; subagent context isolation; and memory design for LLM products (token-budgeted context assembly, rolling summaries, validated long-term memory, per-user retrieval, deletion and retention). Includes templates and reference code tested with a 2,000-case budget property test.
+
+### Changed
+
+- `ccs-ai-assisted-development` and `ccs-genai-engineering` point to the new skill for detailed context and memory guidance.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

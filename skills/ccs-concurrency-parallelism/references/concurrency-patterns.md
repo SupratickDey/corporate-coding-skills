@@ -102,7 +102,7 @@ if __name__ == "__main__":
 ## 3. Go: a data race and two fixes
 
 ```go
-// counter_test.go - run with: go test -race ./...
+// counter_test.go - run with: go test -race -short ./... (without -short, TestRacyCounter fails by design)
 package counter
 
 import (
@@ -374,7 +374,7 @@ Also reclaim jobs whose worker died: a periodic sweep resets `RUNNING` jobs whos
 -- The protected resource enforces fencing.
 update reports
 set content = $1, fence_token = $2
-where id = $3 and fence_token < $2;
+where id = $3 and fence_token <= $2;   -- the current holder may write repeatedly; older tokens are rejected
 ```
 
 ## 8. Single-flight loading (cache stampede protection)

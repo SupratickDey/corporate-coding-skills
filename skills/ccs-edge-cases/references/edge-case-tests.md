@@ -1,6 +1,6 @@
 # Edge-Case Tests: Runnable Examples
 
-Python with pytest and Hypothesis. The module and tests below were executed together when this file was written (`pytest -q`: 19 passed). Their strength was checked by mutation: five deliberately injected bugs (off-by-one remainder, wrong month clamping, missing percentage unit, `lower()` instead of `casefold()`, no Unicode normalisation) were each caught by at least one test. The same properties translate directly to fast-check, jqwik, proptest or Go fuzzing.
+Python with pytest and Hypothesis. The module and tests below were executed together when this file was written (`pytest -q`: 20 passed, plus 20,000 generated examples for the idempotence property). Their strength was checked by mutation: five deliberately injected bugs (off-by-one remainder, wrong month clamping, missing percentage unit, `lower()` instead of `casefold()`, no Unicode normalisation) were each caught by at least one test. The same properties translate directly to fast-check, jqwik, proptest or Go fuzzing.
 
 ## Module under test (`edges.py`)
 
@@ -50,9 +50,11 @@ def add_months(d: date, months: int) -> date:
 
 def normalise_username(raw: str) -> str:
     """Canonical form for uniqueness checks: NFC, trimmed, case-folded, no invisible characters."""
-    text = unicodedata.normalize("NFC", raw).strip()
-    text = "".join(ch for ch in text if unicodedata.category(ch) not in {"Cf", "Cc", "Zl", "Zp"})
-    return text.casefold()
+    # Remove invisible characters first: one between a letter and its accent would otherwise
+    # block composition and leave a decomposed key.
+    text = "".join(ch for ch in raw if unicodedata.category(ch) not in {"Cf", "Cc", "Zl", "Zp"})
+    # Normalise once, after case folding, because casefold can produce decomposed sequences.
+    return unicodedata.normalize("NFC", text.strip().casefold())
 
 
 def local_time_exists(day: date, hour: int, minute: int, zone: str) -> bool:
@@ -138,6 +140,7 @@ def test_add_months_never_overflows_day(d, months):
     ("  alice ", "ALICE"),                  # whitespace and case
     ("bob\u200b", "bob"),                   # zero-width space
     ("stra\u00dfe", "STRASSE"),             # German sharp s case folding
+    ("e\u200b\u0301", "\u00e9"),            # invisible char between base letter and accent
 ])
 def test_username_normalisation(a, b):
     assert normalise_username(a) == normalise_username(b)

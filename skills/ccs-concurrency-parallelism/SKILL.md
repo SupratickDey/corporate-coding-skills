@@ -28,7 +28,7 @@ Principle: **share nothing by default.** Prefer immutable data, message passing 
 
 ## Race conditions
 
-- A **data race** is unsynchronised concurrent access to the same memory where at least one access is a write. It is undefined behaviour in C, C++, Go and Rust's unsafe code, and produces torn or stale values elsewhere.
+- A **data race** is unsynchronised concurrent access to the same memory where at least one access is a write. It is undefined behaviour in C, C++ and unsafe Rust. In Go it is a bug with limited outcomes: word-sized reads see some written value, but races on multi-word values (slices, strings, interfaces) can corrupt memory. In Java and C# it produces stale or torn values.
 - A **race condition** is a correctness bug caused by timing, even without data races: check-then-act, read-modify-write, and time-of-check to time-of-use (TOCTOU).
 
 | Pattern | Broken | Fixed |
@@ -37,7 +37,7 @@ Principle: **share nothing by default.** Prefer immutable data, message passing 
 | Check-then-act on a map or cache | `if key not in cache: cache[key] = load()` | Atomic `computeIfAbsent` / `LoadOrStore` / `setdefault` with single-flight loading |
 | Check-then-act in the database | `SELECT` balance, then `UPDATE` | Conditional `UPDATE ... WHERE balance >= :x`, unique constraints, `SELECT ... FOR UPDATE`, or optimistic version check (see `ccs-database-design`) |
 | File TOCTOU | `if not exists(path): open(path, "w")` | Open with exclusive create (`O_CREAT|O_EXCL`, mode `"x"`), atomic rename for replacement |
-| Lazy initialisation | Unsynchronised `if instance is None: instance = Create()` | Language-provided once primitives (`sync.Once`, `Lazy<T>`, `lazy` in Kotlin, holder idiom, `functools.cache` on a function with no side effects) |
+| Lazy initialisation | Unsynchronised `if instance is None: instance = Create()` | Language-provided once primitives (`sync.Once`, `Lazy<T>`, `lazy` in Kotlin, holder idiom); in Python, a `threading.Lock` around the check (`functools.cache` can call the function more than once on concurrent first calls) |
 | Collection modified while iterating | Another thread appends while one iterates | Copy-on-write snapshot, concurrent collections, or lock both sides |
 | Async interleaving | `await` between read and write of shared state in an event loop | Keep read-modify-write free of `await`, or use `asyncio.Lock` |
 
@@ -81,7 +81,7 @@ Principle: **share nothing by default.** Prefer immutable data, message passing 
 ## Cancellation, timeouts and structured concurrency
 
 - Every blocking or remote operation has a timeout. Every long operation is cancellable (context, `CancellationToken`, `AbortSignal`, `stop_token`, task cancellation).
-- **Structured concurrency**: child tasks are started inside a scope that waits for them and cancels siblings on failure (`asyncio.TaskGroup`, `errgroup`, Kotlin `coroutineScope`, `StructuredTaskScope`, Trio nurseries, Tokio `JoinSet`). No fire-and-forget tasks without an owner.
+- **Structured concurrency**: child tasks are started inside a scope that waits for them and cancels siblings on failure (`asyncio.TaskGroup`, `errgroup.WithContext`, Kotlin `coroutineScope`, `StructuredTaskScope` (preview until JDK 28), Trio nurseries; Tokio `JoinSet` aborts its tasks when dropped but does not wait for them, so await `join_all` or call `abort_all` explicitly). No fire-and-forget tasks without an owner.
 - Propagate cancellation; do not swallow it (`CancellationException` in Kotlin, `asyncio.CancelledError`, `OperationCanceledException`).
 - Graceful shutdown: stop intake, finish or checkpoint in-flight work within a deadline, then close resources.
 
@@ -98,7 +98,7 @@ Multiple instances of a service are concurrent processes without shared memory:
 - In-process locks do not protect shared resources across instances. Use the database (constraints, row locks, optimistic version columns), or a lease-based lock service.
 - Distributed locks need **leases with expiry** and **fencing tokens**: the protected resource rejects writes with an older token, so a paused process that lost its lease cannot corrupt data.
 - Leader election through the platform (Kubernetes Lease objects, etcd, ZooKeeper, cloud-native locks) rather than ad hoc.
-- Scheduled jobs on multiple replicas: ensure one runner (leader election, `SELECT ... FOR UPDATE SKIP LOCKED` job claims, or the scheduler's concurrency policy such as Kubernetes `CronJob` `concurrencyPolicy: Forbid`).
+- Scheduled jobs on multiple replicas: ensure one runner (leader election, `SELECT ... FOR UPDATE SKIP LOCKED` job claims, or the scheduler's concurrency policy such as Kubernetes `CronJob` `concurrencyPolicy: Forbid`, which skips overlapping runs but can still occasionally create two Jobs, so the job must also be idempotent).
 - Caches across instances: stampede protection (single-flight per instance, request coalescing, early probabilistic refresh) and versioned invalidation.
 - Clocks differ between machines: never rely on wall-clock ordering across hosts; use sequence numbers, versions, or database time.
 
@@ -121,8 +121,8 @@ Monitor in production: thread/goroutine/task counts, open file descriptors, conn
 | Tool | Language | Finds |
 | --- | --- | --- |
 | `go test -race` | Go | Data races at runtime |
-| ThreadSanitizer (`-fsanitize=thread`) | C, C++, Rust (nightly), Go | Data races |
-| Helgrind, DRD (Valgrind) | C, C++ | Lock order violations, races |
+| ThreadSanitizer (`-fsanitize=thread` in Clang and GCC, `-Zsanitizer=thread` on Rust nightly; Go's `-race` is built on it) | C, C++, Rust (nightly), Go | Data races |
+| Helgrind, DRD (Valgrind) | C, C++ | Data races and POSIX threads API misuse; Helgrind also lock order violations, DRD also lock contention |
 | jcstress | Java | Memory model and atomicity violations in small concurrent units |
 | `loom` | Rust | Exhaustive interleaving tests of concurrent code |
 | Miri | Rust | Undefined behaviour, including some data races in unsafe code |

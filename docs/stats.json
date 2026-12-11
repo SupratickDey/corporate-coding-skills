@@ -1,13 +1,13 @@
 {
   "totals": {
-    "skills": 60,
+    "skills": 62,
     "language_and_stack_skills": 26,
-    "engineering_standard_skills": 34,
-    "words": 100236,
-    "code_examples": 255,
-    "checklist_items": 422,
-    "rationalizations": 239,
-    "reference_files": 24,
+    "engineering_standard_skills": 36,
+    "words": 107450,
+    "code_examples": 267,
+    "checklist_items": 437,
+    "rationalizations": 250,
+    "reference_files": 26,
     "skills_with_checklist_pct": 100,
     "agents_supported": 3
   },
@@ -15,12 +15,12 @@
     {
       "category": "Engineering workflow",
       "skills": 11,
-      "words": 19991
+      "words": 20053
     },
     {
       "category": "Security, quality and compliance",
-      "skills": 4,
-      "words": 8620
+      "skills": 5,
+      "words": 11801
     },
     {
       "category": "Architecture and design",
@@ -29,8 +29,8 @@
     },
     {
       "category": "Delivery and operations",
-      "skills": 7,
-      "words": 11958
+      "skills": 8,
+      "words": 15929
     },
     {
       "category": "Data and AI",
@@ -161,12 +161,24 @@
       "name": "ccs-code-review",
       "category": "Engineering workflow",
       "description": "Corporate code review standard for reviewers and authors - review order, severity labels, correctness, security, design, test and readability checklists, comment etiquette and approval rules. Use when reviewing a pull request or diff, self-reviewing before opening a PR, or responding to review feedback.",
-      "words": 1491,
-      "skill_md_lines": 156,
+      "words": 1503,
+      "skill_md_lines": 157,
       "reference_files": 0,
       "code_examples": 1,
-      "checklist_items": 32,
+      "checklist_items": 33,
       "rationalizations": 5,
+      "has_checklist": true
+    },
+    {
+      "name": "ccs-concurrency-parallelism",
+      "category": "Delivery and operations",
+      "description": "Concurrency and parallelism standard - choosing threads, async, processes, actors or channels; data races vs race conditions; atomicity, check-then-act and TOCTOU; locks, lock ordering and deadlock, livelock and starvation; memory visibility and safe publication; thread and connection pool sizing; bounded queues and backpressure; cancellation, timeouts and structured concurrency; idempotency and retries; distributed concurrency (optimistic locking, leases, fencing tokens); goroutine, thread, task, timer and CPU leaks (busy loops, retry storms, runaway timers); resource leaks; and detection and testing with race detectors, sanitizers, stress and deterministic tests. Use when writing or reviewing concurrent, parallel, async or multi-instance code, shared state, caches, schedulers, workers, locks, or when diagnosing hangs, deadlocks, intermittent failures, CPU spikes or growing thread and goroutine counts.",
+      "words": 3955,
+      "skill_md_lines": 161,
+      "reference_files": 1,
+      "code_examples": 10,
+      "checklist_items": 8,
+      "rationalizations": 6,
       "has_checklist": true
     },
     {
@@ -290,6 +302,18 @@
       "has_checklist": true
     },
     {
+      "name": "ccs-edge-cases",
+      "category": "Security, quality and compliance",
+      "description": "Systematic edge-case standard - a catalogue of boundary and failure scenarios with the tests that cover them, for inputs and collections, numbers (overflow, floating point, NaN, rounding, division), money and currency, text and Unicode (normalisation, case, grapheme length, encodings, invisible characters), dates and time (time zones, DST, leap years, month ends, clocks), identifiers, null and missing values, files and paths, networks and external dependencies, concurrency and ordering, resource exhaustion, distributed systems, security inputs, localisation and configuration, plus how to use property-based and fuzz testing to find edge cases automatically. Use when designing, implementing, testing or reviewing any function, API, job or UI, when writing test plans, or after a production bug caused by an unexpected input or condition.",
+      "words": 3181,
+      "skill_md_lines": 180,
+      "reference_files": 1,
+      "code_examples": 2,
+      "checklist_items": 6,
+      "rationalizations": 5,
+      "has_checklist": true
+    },
+    {
       "name": "ccs-elixir",
       "category": "Languages and frameworks",
       "description": "Elixir coding standard - Mix projects, mix format and Credo, Dialyzer typespecs, naming, pattern matching and pipelines, tagged tuples and with for error handling, let it crash and OTP supervision trees, GenServer, Task and Registry usage, Phoenix and LiveView conventions, Ecto changesets, queries and migrations, Oban background jobs, security with Sobelow, testing with ExUnit and Mox, telemetry and performance. Use when writing, reviewing, refactoring or setting up Elixir code, Phoenix applications, OTP services or Elixir CI.",
@@ -305,8 +329,8 @@
       "name": "ccs-engineering-standards",
       "category": "Engineering workflow",
       "description": "Baseline corporate engineering standards for any coding task in any language. Use at the start of every code change, bug fix, refactor or review to apply the rules on scope, verification, definition of done, error handling, naming, configuration, secrets and writing style, and to route to the right ccs-* language or workflow skill.",
-      "words": 2343,
-      "skill_md_lines": 210,
+      "words": 2369,
+      "skill_md_lines": 212,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 15,
@@ -545,7 +569,7 @@
       "name": "ccs-profiling",
       "category": "Delivery and operations",
       "description": "CPU and memory profiling and memory-efficient coding standard - profiling methodology, CPU flame graphs, wall-clock vs CPU time, allocation and heap profiling, memory leak hunting, heap snapshots and diffing, goroutine, thread and async task leaks, garbage collector tuning, container memory limits and OOM kills, continuous profiling in production (Pyroscope, Parca, Cloud Profiler, Datadog), benchmarking with statistics, and memory-efficient data structures, streaming and allocation patterns, with tools per language (Python, Go, Node.js, Java/Kotlin, .NET, Rust, C/C++). Use when code is slow or CPU-bound, memory grows or pods are OOMKilled, before optimizing anything, when sizing containers, or when reviewing code for memory efficiency.",
-      "words": 2125,
+      "words": 2141,
       "skill_md_lines": 109,
       "reference_files": 1,
       "code_examples": 9,
@@ -761,8 +785,8 @@
       "name": "ccs-test-driven-development",
       "category": "Engineering workflow",
       "description": "Corporate testing standard - test-driven development (red, green, refactor), the test pyramid, what and how to test, fixtures, mocking rules, flaky test policy and coverage targets. Use when writing new code, fixing a bug, adding or reviewing tests, or setting up a test suite in any language.",
-      "words": 1284,
-      "skill_md_lines": 136,
+      "words": 1308,
+      "skill_md_lines": 138,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 5,

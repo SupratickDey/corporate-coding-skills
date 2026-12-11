@@ -60,7 +60,7 @@ Most production bugs live at the edges: the empty list, the 31st of the month, t
 | --- | --- | --- |
 | Length in bytes vs code points vs graphemes | A family emoji is several code points; "e" plus a combining accent is one grapheme | Define limits in the unit that matters (storage bytes vs user-visible characters); use grapheme-aware libraries for UI truncation |
 | Normalisation | "e with acute" as one code point (NFC) or two (NFD) compare unequal | Normalise to NFC on input for comparison and uniqueness |
-| Case folding | Turkish dotted and dotless i; German sharp s uppercases to "SS" | Use locale-independent case folding (`casefold()`, `ToUpperInvariant`, ICU) for comparisons; `citext` or collations in databases |
+| Case folding | Turkish dotted and dotless i; German sharp s uppercases to "SS" | Use full Unicode case folding for comparisons (Python `casefold()`, ICU case folding); .NET `ToUpperInvariant` and `OrdinalIgnoreCase` map one character to one character and do not equate "\u00df" with "SS"; `citext` or collations in databases |
 | Invisible and confusable characters | Zero-width spaces, non-breaking spaces, homoglyphs in usernames | Strip or reject in identifiers; confusable detection for security-relevant names |
 | Right-to-left and bidirectional text | Arabic, Hebrew, bidi control characters in filenames | Isolate user text in UIs; reject bidi controls in code and identifiers |
 | Surrogate pairs | JavaScript string length counts UTF-16 units; slicing can split a character | Iterate by code points or graphemes |
@@ -78,7 +78,7 @@ Most production bugs live at the edges: the empty list, the 31st of the month, t
 | Non-hour offsets | `+05:30`, `+05:45`, `+12:45` exist; do not assume whole hours |
 | Month ends | Adding one month to 31 January; billing on the 29th to 31st; last business day |
 | Leap years | 29 February; age and anniversary calculations; 366-day years |
-| Leap seconds | Rare; most platforms smear them; never assume minutes have exactly 60 seconds in astronomy or telemetry contexts |
+| Leap seconds | Rare; some platforms smear them (for example large cloud NTP services) while others step the clock; never assume minutes have exactly 60 seconds in astronomy or telemetry contexts |
 | Week definitions | ISO weeks (week 1 contains the first Thursday); week 53; locale week start (Sunday vs Monday) |
 | Fiscal calendars | Fiscal years not starting in January; 4-4-5 calendars |
 | Date-only values | A birthday is a date, not an instant; never convert it through time zones |
@@ -99,7 +99,7 @@ Most production bugs live at the edges: the empty list, the 31st of the month, t
 
 - Empty files, huge files, files still being written, partially uploaded files.
 - Encodings, BOMs, CRLF line endings, trailing newline missing.
-- CSV: quoted fields with commas and newlines, different delimiters, header variations, formula injection (cells starting with `=`, `+`, `-`, `@` when exported for spreadsheets).
+- CSV: quoted fields with commas and newlines, different delimiters, header variations, formula injection (cells starting with `=`, `+`, `-`, `@`, tab `0x09` or carriage return `0x0D` when exported for spreadsheets).
 - Paths: spaces, Unicode, very long paths (Windows `MAX_PATH`), case-insensitive file systems (macOS, Windows), reserved names (`CON`, `NUL` on Windows), path traversal (`../`).
 - Permissions denied, read-only file systems (containers), disk full, file locked by another process.
 - Concurrent writers: use atomic write-to-temp-then-rename.

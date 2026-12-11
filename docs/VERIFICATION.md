@@ -23,8 +23,8 @@ Skills are instructions that agents follow literally, so every release is checke
 | Go code blocks (all skills) | Parsed with `gofmt -e` | No syntax errors |
 | Logger setup (`ccs-logging/references/logger-setup.md`) | Executed with structlog | JSON output with uppercase level, service metadata and redacted token |
 | Context assembler (`ccs-context-memory-management/references/llm-app-memory.md`) | Randomised property test, 2,000 cases | Assembled context never exceeds the budget |
-| Concurrency examples (`ccs-concurrency-parallelism/references/concurrency-patterns.md`) | Python lost-update demo run 3 times; Go counter under `go test -race`; Go worker pool 20 runs under `-race` with a goroutine-count leak check and `go vet` | Racy code loses updates and is flagged; fixed versions pass with no leaks |
-| Edge-case tests (`ccs-edge-cases/references/edge-case-tests.md`) | pytest with Hypothesis, plus 5 injected mutations | 19 passed; all 5 mutations caught |
+| Concurrency examples (`ccs-concurrency-parallelism/references/concurrency-patterns.md`) | Python lost-update demo run 3 times; Go counter under `go test -race`; Go worker pool 20 runs under `-race` with a goroutine-count leak check and `go vet`; PostgreSQL `SKIP LOCKED` job claim with 8 concurrent workers over 500 jobs; fencing-token update with tokens 42, 42, 41, 43 | Racy code loses updates and is flagged; fixed versions pass with no leaks; every job claimed exactly once; fencing accepts the current and newer tokens and rejects the stale one |
+| Edge-case tests (`ccs-edge-cases/references/edge-case-tests.md`) | pytest with Hypothesis (20 tests), a 20,000-example idempotence run and 6 injected mutations | 20 passed; idempotence holds; all 6 mutations caught |
 | Text style checker | Tested on violating files, commit messages, allow-listed locale files and `--fix` | Detects all classes; `--fix` never changes code syntax |
 | Installers | Installed and uninstalled into temporary home and project directories | Skills, agents and instruction files placed and removed correctly |
 
@@ -37,6 +37,7 @@ Review is done by separate, read-only reviewer agents that did not write the con
 | 1 | 20 language skills | 30 | All applied in v1.1.0 (for example a C# record that did not compile and a PowerShell catch scope bug) |
 | 2 | 17 data, architecture and operations skills | 30 | All applied in v1.1.0 (for example BigQuery partition-filter traps, Snowflake `INSERT OVERWRITE` semantics, SCD2 history, burn-rate maths) |
 | 3 | Fact-check of 7 newest skills and the 4 agent definitions against official documentation and installed tools (Claude Code, Codex and Gemini CLI docs, gemini-cli 0.73.0 package, scalene, memray, py-spy, structlog, Microsoft and OpenTelemetry docs) | 16 | All applied in v1.2.0 (for example removed Gemini `/memory add`, new scalene and dotnet-trace syntax, corrected trace-correlation guidance, OpenTelemetry exception attribute names, Claude Code auto memory limits and direct AGENTS.md support) |
+| 4 | Fact-check of `ccs-concurrency-parallelism` and `ccs-edge-cases` against the Go memory model, Python, Tokio, Kubernetes, Valgrind, Rust and .NET documentation, plus re-running every example (Python 3.13, Go 1.24 with `-race`, PostgreSQL 16) | 12 | All applied in v1.3.0 (for example Go data-race semantics, `functools.cache` is not a once primitive, a non-idempotent username normaliser, an off-by-one fencing-token predicate, .NET case folding, Tokio `JoinSet` drop semantics) |
 
 ## Principles
 

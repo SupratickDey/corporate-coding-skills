@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - `ccs-concurrency-parallelism`: choosing concurrency models; data races vs race conditions; check-then-act and TOCTOU; locks, lock ordering, deadlock, livelock and starvation; memory visibility and safe publication; pool sizing; bounded queues and backpressure; cancellation and structured concurrency; idempotent retries; distributed concurrency with leases and fencing tokens; goroutine, thread, timer and CPU leaks; race detectors and concurrency testing. Runnable examples verified: a Python lost-update demonstration, a Go data race flagged by `go test -race` with two fixes, and a bounded Go worker pool that passed 20 repeated race-detector runs with a goroutine leak check.
-- `ccs-edge-cases`: an edge-case catalogue for inputs, numbers, money, Unicode text, dates and DST, identifiers, files, networks, concurrency, resource exhaustion, distributed systems, security inputs and localisation, with property-based, fuzz and mutation testing guidance. Its runnable Hypothesis tests (19 passing) caught all five injected mutations.
+- `ccs-edge-cases`: an edge-case catalogue for inputs, numbers, money, Unicode text, dates and DST, identifiers, files, networks, concurrency, resource exhaustion, distributed systems, security inputs and localisation, with property-based, fuzz and mutation testing guidance. Its runnable Hypothesis tests (20 passing, plus a 20,000-example idempotence run) catch all six injected mutations.
 
 ### Changed
 
@@ -16,6 +16,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Independent fact-check of the two new skills (12 findings, all applied and re-verified by running the code):
+  - Data races in Go are not undefined behaviour as in C and C++; outcomes are limited, but races on multi-word values can corrupt memory.
+  - `functools.cache` can call the wrapped function more than once on concurrent first calls, so it is no longer listed as a once primitive.
+  - The reference `normalise_username` removed invisible characters after NFC, so a zero-width character between a letter and its accent produced a decomposed, non-idempotent key. Invisible characters are now removed first, NFC is applied after case folding, and a regression test was added.
+  - The fencing-token SQL used `<` and rejected the current lease holder's second write; it now uses `<=` (verified on PostgreSQL 16).
+  - .NET `ToUpperInvariant` and `OrdinalIgnoreCase` do not fold "\u00df" to "SS"; the skill now points to full Unicode case folding.
+  - Tokio `JoinSet` aborts tasks on drop without waiting, `errgroup` cancels only with `WithContext`, and `StructuredTaskScope` is preview until JDK 28.
+  - Kubernetes `concurrencyPolicy: Forbid` can occasionally create two Jobs, so jobs must still be idempotent.
+  - Sanitizer flags corrected (`-Zsanitizer=thread` for Rust nightly; Go `-race` builds on ThreadSanitizer) and Helgrind and DRD capabilities separated.
+  - CSV formula-injection triggers now include tab and carriage return; leap-second smearing is described as platform specific; the Go race test command now uses `-short`.
 - A literal invisible byte order mark inside the BOM example of `ccs-systematic-debugging` and a literal zero-width space in an edge-case test were replaced with visible escape sequences. The repository is now entirely ASCII.
 
 ## [1.2.0] - 2026-12-11

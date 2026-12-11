@@ -72,7 +72,7 @@ An agent's context window is its working memory. Everything in it costs tokens, 
 ### Instruction files (persistent memory)
 
 - Keep `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` short (aim for under 150 to 200 lines): project purpose, build/test/lint commands, architecture map, non-obvious conventions and gotchas. Link to details instead of inlining them.
-- Use one source of truth: `AGENTS.md` holds shared instructions; `CLAUDE.md` imports it (`@AGENTS.md`) and `GEMINI.md` imports it (`@./AGENTS.md`), adding only tool-specific notes.
+- Use one source of truth: `AGENTS.md` holds shared instructions; `CLAUDE.md` imports it (`@AGENTS.md`) and `GEMINI.md` imports it (`@./AGENTS.md`), adding only tool-specific notes. Recent Claude Code versions also read `AGENTS.md` directly when no `CLAUDE.md` exists; the import keeps behaviour consistent.
 - Nested instruction files in subdirectories for module-specific rules, so they load only when the agent works there.
 - Store durable facts only (commands, conventions, decisions). Do not store task progress, secrets or personal data in memory files.
 - Review instruction files like code; remove stale entries.

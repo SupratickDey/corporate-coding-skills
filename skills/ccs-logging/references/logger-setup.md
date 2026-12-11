@@ -50,7 +50,21 @@ log = structlog.get_logger()
 log.info("order placed", order_id="ord_123", line_count=3)
 ```
 
-Add trace IDs with `opentelemetry-instrumentation-logging` or a processor that reads the current span context.
+Add trace IDs with a processor that reads the current span context. (`opentelemetry-instrumentation-logging` only affects the standard `logging` module, so it applies only if structlog is routed through `structlog.stdlib.LoggerFactory()`.)
+
+```python
+from opentelemetry import trace
+
+
+def add_trace_context(_, __, event_dict: dict) -> dict:
+    ctx = trace.get_current_span().get_span_context()
+    if ctx.is_valid:
+        event_dict["trace_id"] = format(ctx.trace_id, "032x")
+        event_dict["span_id"] = format(ctx.span_id, "016x")
+    return event_dict
+```
+
+Register it in the processor list right after `structlog.contextvars.merge_contextvars`.
 
 ## Go (log/slog)
 
@@ -77,7 +91,23 @@ func NewLogger(service, version, env string, level slog.Level) *slog.Logger {
 logger.InfoContext(ctx, "order placed", "order_id", order.ID, "tenant_id", order.TenantID)
 ```
 
-Use the `otelslog` bridge to inject `trace_id` and `span_id` from the context.
+To add `trace_id` and `span_id` to the JSON output, wrap the handler so it reads the span context:
+
+```go
+type traceHandler struct{ slog.Handler }
+
+func (h traceHandler) Handle(ctx context.Context, r slog.Record) error {
+	if sc := trace.SpanContextFromContext(ctx); sc.IsValid() {
+		r.AddAttrs(slog.String("trace_id", sc.TraceID().String()), slog.String("span_id", sc.SpanID().String()))
+	}
+	return h.Handler.Handle(ctx, r)
+}
+
+func (h traceHandler) WithAttrs(a []slog.Attr) slog.Handler { return traceHandler{h.Handler.WithAttrs(a)} }
+func (h traceHandler) WithGroup(n string) slog.Handler      { return traceHandler{h.Handler.WithGroup(n)} }
+```
+
+If logs are exported over OTLP instead of stdout, use the `otelslog` bridge, which sends records to an OpenTelemetry LoggerProvider that records the trace context.
 
 ## Node.js (pino)
 
@@ -143,7 +173,7 @@ builder.Logging.EnableRedaction();
 logger.LogInformation("Order {OrderId} placed with {LineCount} lines", order.Id, order.Lines.Count);
 ```
 
-Classify sensitive properties with data classification attributes so the redactor masks them. OpenTelemetry adds `TraceId` and `SpanId` to scopes.
+Classify sensitive properties with data classification attributes so the redactor masks them. With `IncludeScopes = true`, the logging infrastructure adds `TraceId` and `SpanId` from the current `Activity` to scopes, controlled by `ActivityTrackingOptions` (set it explicitly with `builder.Logging.Configure(o => o.ActivityTrackingOptions = ActivityTrackingOptions.TraceId | ActivityTrackingOptions.SpanId);`).
 
 ## Rust (tracing)
 

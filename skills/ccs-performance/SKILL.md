@@ -30,7 +30,7 @@ Fast enough, measured, and cost-aware. Optimize what profiling proves is slow, n
 | --- | --- | --- |
 | Python | `py-spy`, `cProfile` + snakeviz, `scalene`, `memray`, `tracemalloc` | `pytest-benchmark` |
 | Go | `pprof` (`net/http/pprof`, `go test -cpuprofile -memprofile`), `trace` | `testing.B`, `benchstat` |
-| Node/TS | `--cpu-prof`, Chrome DevTools, `clinic.js`, `0x` | `tinybench`, `vitest bench` |
+| Node/TS | `--cpu-prof`, `--heap-prof`, Chrome DevTools, `0x` | `tinybench`, `vitest bench` |
 | Java/Kotlin | JFR + JDK Mission Control, async-profiler | JMH |
 | .NET | `dotnet-trace`, `dotnet-counters`, PerfView | BenchmarkDotNet |
 | Rust | `cargo flamegraph`, `perf`, `heaptrack`, `dhat` | `criterion` |

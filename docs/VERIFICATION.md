@@ -34,7 +34,7 @@ Review is done by separate, read-only reviewer agents that did not write the con
 | --- | --- | --- | --- |
 | 1 | 20 language skills | 30 | All applied in v1.1.0 (for example a C# record that did not compile and a PowerShell catch scope bug) |
 | 2 | 17 data, architecture and operations skills | 30 | All applied in v1.1.0 (for example BigQuery partition-filter traps, Snowflake `INSERT OVERWRITE` semantics, SCD2 history, burn-rate maths) |
-| 3 | Fact-check of the newest skills and agent definitions against official documentation | See CHANGELOG for the release that includes it | Applied before release |
+| 3 | Fact-check of 7 newest skills and the 4 agent definitions against official documentation and installed tools (Claude Code, Codex and Gemini CLI docs, gemini-cli 0.73.0 package, scalene, memray, py-spy, structlog, Microsoft and OpenTelemetry docs) | 16 | All applied in v1.2.0 (for example removed Gemini `/memory add`, new scalene and dotnet-trace syntax, corrected trace-correlation guidance, OpenTelemetry exception attribute names, Claude Code auto memory limits and direct AGENTS.md support) |
 
 ## Principles
 

@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - `ccs-git-workflow` adds checkpoint commit guidance.
 - `docs/VERIFICATION.md` documents the automated gates, executed examples and independent review rounds.
 
+### Fixed
+
+- Independent fact-check against official documentation (16 findings, all applied): Gemini CLI `/memory add` removed in current releases (`/memory reload` alias `refresh`); scalene `run`/`view` subcommands; `memray run --native` for native frames; dotnet-trace `dotnet-sampled-thread-time,dotnet-common` profile and `dotnet-counters --counters`; trace correlation for structlog, slog and .NET logging; OpenTelemetry `exception.*` attribute names; Claude Code auto memory limit (200 lines or 25KB), `CLAUDE.local.md` must be git-ignored manually, direct `AGENTS.md` support and `/context all`; Gemini CLI just-in-time context loading; Clinic.js and kafka-lag-exporter maintenance status.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

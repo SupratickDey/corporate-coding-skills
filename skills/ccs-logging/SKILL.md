@@ -33,7 +33,7 @@ Logs are the record of what a system did. They must be structured, consistent, s
 | `trace_id`, `span_id` | W3C trace context | Injected by the logging integration |
 | `request_id` or `job_id` | `req_7f3c` | Correlates all logs of one unit of work |
 
-Recommended context fields: `tenant_id`, `user_id` (internal ID, never email), `operation`, `duration_ms`, `http.request.method`, `http.route`, `http.response.status_code`, `error.type`, `error.message`, `error.stack_trace` (for `ERROR`). Use OpenTelemetry semantic convention names where they exist and `snake_case` otherwise; keep field types stable (a field is always a number or always a string).
+Recommended context fields: `tenant_id`, `user_id` (internal ID, never email), `operation`, `duration_ms`, `http.request.method`, `http.route`, `http.response.status_code`, `error.type`, `exception.message`, `exception.stacktrace` (for `ERROR`). Use OpenTelemetry semantic convention names where they exist and `snake_case` otherwise; keep field types stable (a field is always a number or always a string).
 
 ## Levels: decision rules
 

@@ -3,9 +3,9 @@
     "skills": 60,
     "language_and_stack_skills": 26,
     "engineering_standard_skills": 34,
-    "words": 99526,
-    "code_examples": 253,
-    "checklist_items": 420,
+    "words": 100236,
+    "code_examples": 255,
+    "checklist_items": 422,
     "rationalizations": 239,
     "reference_files": 24,
     "skills_with_checklist_pct": 100,
@@ -15,7 +15,7 @@
     {
       "category": "Engineering workflow",
       "skills": 11,
-      "words": 19455
+      "words": 19991
     },
     {
       "category": "Security, quality and compliance",
@@ -30,7 +30,7 @@
     {
       "category": "Delivery and operations",
       "skills": 7,
-      "words": 11791
+      "words": 11958
     },
     {
       "category": "Data and AI",
@@ -40,7 +40,7 @@
     {
       "category": "Languages and frameworks",
       "skills": 18,
-      "words": 26474
+      "words": 26481
     },
     {
       "category": "Scripting and infrastructure as code",
@@ -53,11 +53,11 @@
       "name": "ccs-ai-assisted-development",
       "category": "Engineering workflow",
       "description": "Standard for using LLMs and AI coding agents (Claude Code, Codex, Gemini CLI, Copilot, Cursor) in software development - responsible LLM usage policy (approved tools, data classification, secrets and personal data, IP and licensing, attribution, human ownership), security of agent workflows (prompt injection, tool permissions, MCP servers, sandboxing, destructive commands), context and memory efficiency (instruction files, progressive disclosure, compaction, handoffs), subagent orchestration patterns (explore, plan, implement, review; parallel fan-out; independent verification), and token and cost discipline. Use when working with or configuring AI coding agents, writing AGENTS.md or CLAUDE.md files, delegating to subagents, reviewing AI-generated code, or setting team policy for LLM use.",
-      "words": 1894,
-      "skill_md_lines": 153,
+      "words": 2229,
+      "skill_md_lines": 174,
       "reference_files": 0,
       "code_examples": 0,
-      "checklist_items": 6,
+      "checklist_items": 8,
       "rationalizations": 5,
       "has_checklist": true
     },
@@ -185,8 +185,8 @@
       "name": "ccs-context-memory-management",
       "category": "Engineering workflow",
       "description": "Context window and memory management for AI coding agents and LLM applications - context budgeting, what to load and what to leave out, instruction and memory file hierarchies for Claude Code (CLAUDE.md, CLAUDE.local.md, .claude/rules, imports, auto memory), Codex (AGENTS.md, AGENTS.override.md, project_doc_max_bytes) and Gemini CLI (GEMINI.md, /memory, context.fileName), session lifecycle, compaction and clearing, plan and handoff files, decision logs, subagent context isolation, memory hygiene and privacy; plus conversation, working and long-term memory design for LLM products (buffers, summarisation, retrieval, memory stores, token budgets, retention and deletion). Use when setting up agent instruction or memory files, when long sessions degrade or hit limits, when handing work between sessions or agents, or when designing memory for a chatbot, assistant or agent product.",
-      "words": 3774,
-      "skill_md_lines": 179,
+      "words": 3889,
+      "skill_md_lines": 180,
       "reference_files": 2,
       "code_examples": 13,
       "checklist_items": 8,
@@ -329,8 +329,8 @@
       "name": "ccs-git-workflow",
       "category": "Engineering workflow",
       "description": "Git and pull request workflow standard - trunk-based branching, branch naming, Conventional Commits, atomic commits, PR templates and sizing, rebasing and merging rules, semantic versioning, changelogs, tags and release hygiene, and recovery from common git mistakes. Use when creating branches, writing commit messages, opening or merging PRs, cutting releases, or untangling git history.",
-      "words": 1293,
-      "skill_md_lines": 194,
+      "words": 1379,
+      "skill_md_lines": 201,
       "reference_files": 0,
       "code_examples": 5,
       "checklist_items": 9,
@@ -389,7 +389,7 @@
       "name": "ccs-javascript-typescript",
       "category": "Languages and frameworks",
       "description": "JavaScript and TypeScript coding standard for Node.js and browsers - strict tsconfig, ESM, package managers and lockfiles, ESLint and Prettier or Biome, naming, types vs interfaces, narrowing and discriminated unions, runtime validation with Zod, error handling, async/await and promises, Node.js services (Express, Fastify, NestJS), logging, testing with Vitest or Jest, security pitfalls and performance. Use when writing, reviewing, refactoring or setting up JavaScript or TypeScript code, Node.js services, libraries, scripts or JS/TS CI.",
-      "words": 1911,
+      "words": 1918,
       "skill_md_lines": 169,
       "reference_files": 1,
       "code_examples": 8,
@@ -413,10 +413,10 @@
       "name": "ccs-logging",
       "category": "Delivery and operations",
       "description": "Application logging standard - structured JSON logs, required fields, log levels with decision rules, message wording, what to log and what never to log (secrets, tokens, personal data), redaction, correlation with trace and request IDs, audit and security event logging, logging in libraries vs applications, sampling and volume control, retention and access, and per-language logger setup (Python, Go, Node.js, Java, .NET, Rust). Use when adding or reviewing log statements, configuring loggers, designing audit trails, investigating noisy or missing logs, or handling log data protection.",
-      "words": 2285,
+      "words": 2443,
       "skill_md_lines": 159,
       "reference_files": 1,
-      "code_examples": 9,
+      "code_examples": 11,
       "checklist_items": 7,
       "rationalizations": 5,
       "has_checklist": true
@@ -461,7 +461,7 @@
       "name": "ccs-monitoring-alerting",
       "category": "Delivery and operations",
       "description": "Monitoring and alerting standard - what to monitor for each component type (HTTP and gRPC services, workers and consumers, batch jobs, databases, caches, queues, Kubernetes, VMs, frontends, data pipelines, LLM features, certificates and external dependencies), golden signals, SLO burn-rate alerts, a ready alert catalog with thresholds and severities, synthetic and real-user monitoring, dashboards, on-call routing, alert hygiene and runbooks. Use when setting up monitoring for a new service, adding or tuning alerts, building dashboards, preparing for on-call, or reviewing alert noise after incidents.",
-      "words": 2278,
+      "words": 2294,
       "skill_md_lines": 126,
       "reference_files": 1,
       "code_examples": 7,
@@ -545,7 +545,7 @@
       "name": "ccs-profiling",
       "category": "Delivery and operations",
       "description": "CPU and memory profiling and memory-efficient coding standard - profiling methodology, CPU flame graphs, wall-clock vs CPU time, allocation and heap profiling, memory leak hunting, heap snapshots and diffing, goroutine, thread and async task leaks, garbage collector tuning, container memory limits and OOM kills, continuous profiling in production (Pyroscope, Parca, Cloud Profiler, Datadog), benchmarking with statistics, and memory-efficient data structures, streaming and allocation patterns, with tools per language (Python, Go, Node.js, Java/Kotlin, .NET, Rust, C/C++). Use when code is slow or CPU-bound, memory grows or pods are OOMKilled, before optimizing anything, when sizing containers, or when reviewing code for memory efficiency.",
-      "words": 2132,
+      "words": 2125,
       "skill_md_lines": 109,
       "reference_files": 1,
       "code_examples": 9,

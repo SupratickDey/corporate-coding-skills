@@ -59,7 +59,7 @@ This rule requires a histogram bucket at exactly the SLO threshold. OpenTelemetr
 
 ```yaml
 - alert: InvoiceConsumerLagHigh
-  expr: max(kafka_consumergroup_group_max_lag_seconds{group="notifications-invoice-mailer"}) > 600   # kafka-lag-exporter metric
+  expr: max(kafka_consumergroup_group_max_lag_seconds{group="notifications-invoice-mailer"}) > 600   # kafka-lag-exporter metric (project archived March 2024; pin the last release or use an exporter that reports time-based lag)
   for: 10m
   labels: { severity: ticket, team: notifications }
   annotations:

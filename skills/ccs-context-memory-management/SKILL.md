@@ -54,7 +54,7 @@ Techniques:
 2. **Prime deliberately**: the agent reads instruction files automatically; then point it to the plan, the relevant files, and the skill to use.
 3. **Checkpoint**: at milestones, update the plan file and commit, so progress survives compaction, crashes and handoffs.
 4. **Compact** at natural boundaries, not mid-step: `/compact` (Claude Code, Codex; Claude Code accepts focus instructions such as `/compact keep the failing test names and the plan`) or `/compress` (Gemini CLI). After compaction, re-read the plan and any file you are about to edit.
-5. **Check usage**: `/context` in Claude Code shows what occupies the window, including loaded memory files; `/stats` in Gemini CLI shows token usage; use them when a session feels slow or forgetful.
+5. **Check usage**: `/context all` in Claude Code shows what occupies the window, including the **Memory files** list; `/stats` in Gemini CLI shows token usage; use them when a session feels slow or forgetful.
 6. **End with a handoff** if the task continues later (template in `references/templates.md`).
 
 Signs that context is degraded: the agent repeats work, contradicts earlier decisions, ignores instruction files, re-asks answered questions, or edits stale versions of files. Response: write a handoff note, start a fresh session, and prime it from the note.
@@ -82,7 +82,7 @@ Keep shared instructions in `AGENTS.md` and import them into the tool-specific f
 @./AGENTS.md
 ```
 
-Gemini CLI can also be configured to read `AGENTS.md` directly through `context.fileName` in `settings.json` (for example `["AGENTS.md", "GEMINI.md"]`).
+Recent Claude Code versions also read `AGENTS.md` directly when no `CLAUDE.md` exists; the import keeps behaviour identical across versions. Gemini CLI can also be configured to read `AGENTS.md` directly through `context.fileName` in `settings.json` (for example `["AGENTS.md", "GEMINI.md"]`).
 
 ### Claude Code specifics
 
@@ -91,12 +91,13 @@ Gemini CLI can also be configured to read `AGENTS.md` directly through `context.
 | Managed policy file (`/etc/claude-code/CLAUDE.md` on Linux, `/Library/Application Support/ClaudeCode/CLAUDE.md` on macOS) | Organisation | Deployed by IT; loads before user and project files |
 | `~/.claude/CLAUDE.md` and `~/.claude/rules/` | User, all projects | Personal preferences |
 | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Project, shared via git | Team instructions; can import `AGENTS.md` |
-| `./CLAUDE.local.md` | Project, personal | Git-ignored personal notes; loads alongside `CLAUDE.md` |
+| `./CLAUDE.local.md` | Project, personal | Personal notes; add it to `.gitignore` yourself; loads after `CLAUDE.md` in the same directory |
+| `./AGENTS.md` | Project | Read directly (v2.1.277+) only when no `CLAUDE.md` or `CLAUDE.local.md` exists in the working directory or above; `AGENTS.override.md` is not read. The `@AGENTS.md` import in `CLAUDE.md` remains the portable option |
 | `.claude/rules/*.md` | Project, modular | One topic per file; can be scoped to file paths so they load only when matching files are touched |
 | Subdirectory `CLAUDE.md` | Module | Loaded on demand when Claude works with files in that directory |
-| Auto memory (`MEMORY.md`) | Per repository | Notes Claude writes from your corrections; only the first part (about 200 lines) loads each session, so keep it curated |
+| Auto memory (`MEMORY.md`) | Per repository | Index plus topic files that Claude writes from your corrections; only the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, load each session, so keep it curated |
 
-Imports use `@path/to/file` (relative to the importing file), recursively up to four levels deep; paths inside code spans are not imported. Files above the working directory load at launch and are concatenated from the top directory down, so more specific instructions appear later. Run `/context` to confirm which memory files are loaded, and `/memory` to open them for editing.
+Imports use `@path/to/file` (relative to the importing file), recursively up to four levels deep; paths inside code spans are not imported. Files above the working directory load at launch and are concatenated from the top directory down, so more specific instructions appear later. Run `/context all` and check **Memory files** to confirm which memory files are loaded, and `/memory` to open them for editing.
 
 ### Codex specifics
 
@@ -107,15 +108,15 @@ Imports use `@path/to/file` (relative to the importing file), recursively up to 
 
 ### Gemini CLI specifics
 
-- Hierarchy: global `~/.gemini/GEMINI.md`, project root and ancestors, and subdirectory files; all are concatenated.
-- `/memory show` displays the full loaded context; `/memory refresh` reloads after edits; `/memory add <text>` appends a persistent memory (review what it writes); `/memory list` shows the files in use.
+- Hierarchy: global `~/.gemini/GEMINI.md`, then `GEMINI.md` files in the workspace directories and their parents, then files discovered just in time when a tool accesses a path (scanning up to the trusted root); loaded files are concatenated.
+- `/memory show` displays the full loaded context; `/memory reload` (alias `/memory refresh`) reloads after edits; `/memory list` shows the files in use. To persist a fact, edit `GEMINI.md` directly (older releases had `/memory add`; current releases do not).
 - `context.fileName` in `settings.json` sets which file names are loaded (for example `AGENTS.md`).
 - `/compress` replaces the chat with a summary; `/chat save` and `/chat resume` checkpoint conversations.
 
 ### Memory hygiene
 
 - **Durable facts only**: commands, conventions, decisions, known pitfalls. No task status, no dated chatter.
-- **No secrets or personal data** in any memory or instruction file, including auto memory and `/memory add` entries. Review auto-written memory regularly and delete wrong or sensitive lines.
+- **No secrets or personal data** in any memory or instruction file, including auto memory and agent-written memory files. Review auto-written memory regularly and delete wrong or sensitive lines.
 - **Correct, do not accumulate**: when a fact changes, edit the line; do not append a contradicting one.
 - **Prune monthly**: remove rules nobody follows, duplicates of linter config, and anything the code already makes obvious.
 
@@ -170,7 +171,7 @@ Design rules:
 ## Verification checklist
 
 - [ ] Instruction files are short, specific, non-contradictory, single-sourced through `AGENTS.md` imports, and contain no secrets or personal data.
-- [ ] Loaded context verified with the tool (`/context`, `/memory show`, or by asking Codex to summarise its instructions).
+- [ ] Loaded context verified with the tool (`/context all` in Claude Code, `/memory show` in Gemini CLI, or by asking Codex to summarise its instructions).
 - [ ] Hard rules are enforced with permissions, hooks or CI, not only with instruction text.
 - [ ] Long tasks keep a plan file; sessions end with a handoff note when work continues.
 - [ ] Sessions are compacted or cleared at milestones; tool output is trimmed before entering context.

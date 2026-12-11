@@ -143,7 +143,7 @@ export type CreateRefund = z.infer<typeof CreateRefund>;
 
 ## Performance
 
-- Measure with `--cpu-prof`, clinic.js, or Chrome DevTools.
+- Measure with `--cpu-prof`, `--heap-prof`, `0x`, or Chrome DevTools (Clinic.js is no longer actively maintained).
 - Avoid repeated JSON parse/stringify of large objects; avoid creating closures in hot loops.
 - Use `Map`/`Set` for lookups instead of arrays.
 - Cache compiled regexes and schema parsers at module level.

@@ -9,13 +9,13 @@ py-spy record -o cpu.svg -- python -m app.jobs.export
 py-spy dump --pid 12345                      # current stack of every thread (find hangs)
 
 # CPU and memory together, line-level
-scalene --cpu --memory --html --outfile profile.html app/jobs/export.py
+scalene run -o profile.json app/jobs/export.py && scalene view --html profile.json   # CPU and memory by default; writes scalene-profile.html
 
 # Deterministic profiling for small scripts
 python -m cProfile -o out.prof script.py && snakeviz out.prof
 
-# Memory: allocations with native frames, flame graph of peak memory
-memray run -o export.bin -m app.jobs.export
+# Memory: allocations including native (C/C++) frames, flame graph of peak memory
+memray run --native -o export.bin -m app.jobs.export
 memray flamegraph export.bin
 
 # Memory growth: compare snapshots in code
@@ -62,8 +62,6 @@ go test ./... # with go.uber.org/goleak in TestMain: goleak.VerifyTestMain(m)
 node --cpu-prof --cpu-prof-dir=./profiles app.js            # CPU profile (open in Chrome DevTools)
 node --heap-prof app.js                                     # sampling heap profile
 node --inspect app.js                                       # attach Chrome DevTools: heap snapshots, allocation timeline
-npx clinic doctor -- node app.js                            # diagnose event loop, I/O, GC issues
-npx clinic flame -- node app.js                             # flame graph
 npx 0x app.js                                               # flame graph
 ```
 
@@ -95,8 +93,8 @@ jcmd <pid> Thread.print > threads.txt
 ## .NET
 
 ```bash
-dotnet-counters monitor -p <pid> System.Runtime                     # CPU, GC, allocation rate, thread pool
-dotnet-trace collect -p <pid> --profile cpu-sampling -o cpu.nettrace   # open in PerfView or Visual Studio, or convert to speedscope
+dotnet-counters monitor -p <pid> --counters System.Runtime           # CPU, GC, allocation rate, thread pool
+dotnet-trace collect -p <pid> --profile dotnet-sampled-thread-time,dotnet-common -o cpu.nettrace   # open in PerfView or Visual Studio, or dotnet-trace convert --format Speedscope
 dotnet-gcdump collect -p <pid> -o before.gcdump                      # heap snapshots; compare before and after
 dotnet-dump collect -p <pid> && dotnet-dump analyze <dump>           # dumpheap -stat, gcroot <addr>
 ```

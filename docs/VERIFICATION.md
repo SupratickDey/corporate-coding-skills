@@ -1,0 +1,43 @@
+# How This Library Is Verified
+
+Skills are instructions that agents follow literally, so every release is checked for format, style, technical accuracy and working examples. This page records the checks and their evidence.
+
+## Automated gates (every pull request and push to `main`)
+
+| Check | Tool | What it proves |
+| --- | --- | --- |
+| Skill format | `scripts/validate_skills.py` | Frontmatter `name` and `description` are valid; `SKILL.md` stays under 500 lines; referenced files exist; cross-references point to real skills and agents; manifest versions agree |
+| Professional text | `scripts/validate_skills.py` and `check_text_style.py` | No em dashes, en dashes, emojis, arrows, smart quotes or invisible characters in any text file |
+| Claude Code plugin | `claude plugin validate .` | Plugin, marketplace and agent manifests are valid |
+| Installers | ShellCheck, PSScriptAnalyzer | `install.sh` and `install.ps1` are free of lint warnings |
+| Statistics | `scripts/build_stats.py --no-png` plus `git diff --exit-code` | README numbers and `docs/stats.json` match the skill files |
+
+## Example verification (performed during development)
+
+| Material | Check | Result |
+| --- | --- | --- |
+| Normalised PostgreSQL schema (`ccs-database-design/references/oltp-schema-design.md`) | Executed on PostgreSQL 16, plus 10 behaviour tests: cross-tenant references, check constraints, exclusion constraint on price ranges, partial unique index, case-insensitive uniqueness, row-level security for reads and writes | All behaved as documented |
+| `dim_date` generator (`ccs-data-modeling/references/star-schema-example.md`) | Executed on PostgreSQL 16 | 7,670 rows generated as expected |
+| C++ examples (`ccs-cpp/references/examples.md`) | Compiled with `g++ -std=c++23 -Wall -Wextra -Werror -pthread` and run | Pass |
+| Python code blocks (all skills) | Parsed with `ast.parse` | No syntax errors |
+| Go code blocks (all skills) | Parsed with `gofmt -e` | No syntax errors |
+| Logger setup (`ccs-logging/references/logger-setup.md`) | Executed with structlog | JSON output with uppercase level, service metadata and redacted token |
+| Context assembler (`ccs-context-memory-management/references/llm-app-memory.md`) | Randomised property test, 2,000 cases | Assembled context never exceeds the budget |
+| Text style checker | Tested on violating files, commit messages, allow-listed locale files and `--fix` | Detects all classes; `--fix` never changes code syntax |
+| Installers | Installed and uninstalled into temporary home and project directories | Skills, agents and instruction files placed and removed correctly |
+
+## Independent reviews
+
+Review is done by separate, read-only reviewer agents that did not write the content. Their findings are applied before release.
+
+| Round | Scope | Findings | Outcome |
+| --- | --- | --- | --- |
+| 1 | 20 language skills | 30 | All applied in v1.1.0 (for example a C# record that did not compile and a PowerShell catch scope bug) |
+| 2 | 17 data, architecture and operations skills | 30 | All applied in v1.1.0 (for example BigQuery partition-filter traps, Snowflake `INSERT OVERWRITE` semantics, SCD2 history, burn-rate maths) |
+| 3 | Fact-check of the newest skills and agent definitions against official documentation | See CHANGELOG for the release that includes it | Applied before release |
+
+## Principles
+
+- Claims about tools (commands, flags, file locations, config keys, metric names) are verified against official documentation or by running the tool.
+- Examples are run or compiled where a toolchain is available; where it is not, they are reviewed by an independent agent and marked as fragments.
+- Releases are created only from a verified state by the automated `release` workflow.

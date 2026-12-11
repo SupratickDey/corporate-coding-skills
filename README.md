@@ -285,6 +285,8 @@ Every pull request runs `.github/workflows/validate.yml`:
 - ShellCheck on `install.sh` and PSScriptAnalyzer on `install.ps1`.
 - `scripts/build_stats.py --no-png` to confirm statistics regenerate.
 
+How every release is checked, including executed examples and independent reviews, is documented in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
 ## Standards and sources
 
 The skills distil public standards and the practices of widely used open skill libraries. Full list with links: [docs/REFERENCES.md](docs/REFERENCES.md).

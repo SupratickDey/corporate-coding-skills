@@ -93,6 +93,13 @@ Rules:
 - Separate formatting-only commits, and record them in `.git-blame-ignore-revs`.
 - Stage selectively: `git add -p`.
 
+### Checkpoint commits
+
+- Commit whenever a step is verified (tests green), at least every hour of active work, and before any risky operation (large refactor, dependency upgrade, schema change).
+- Push work-in-progress branches daily so work is never lost to a machine or session failure. Draft PRs make progress visible.
+- Checkpoint commits on a feature branch may be small; squash or tidy them before review if they are noisy.
+- Releases and merges happen only from verified, reviewed states, never from an unreviewed checkpoint.
+
 ### Never commit
 
 - Secrets, `.env` files, credentials, private keys, tokens.

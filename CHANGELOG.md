@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - `ccs-ai-assisted-development` and `ccs-genai-engineering` point to the new skill for detailed context and memory guidance.
+- `ccs-ai-assisted-development` adds grounding rules (verify every API, flag, path and version; never invent identifiers; cite evidence; show real output) and checkpointing rules.
+- `ccs-git-workflow` adds checkpoint commit guidance.
+- `docs/VERIFICATION.md` documents the automated gates, executed examples and independent review rounds.
 
 ## [1.1.0] - 2026-12-11
 

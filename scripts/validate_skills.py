@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Validate every skill in skills/ against the Agent Skills format and repository rules.
+
+Checks:
+  * each skill directory contains SKILL.md with YAML frontmatter
+  * frontmatter has `name` (kebab-case, <= 64 chars, equals directory name) and `description` (<= 1024 chars)
+  * SKILL.md stays under 500 lines (progressive disclosure: move detail to references/)
+  * every `references/...` path mentioned in SKILL.md exists
+  * every `ccs-*` skill referenced in any markdown file exists
+  * no em dashes, en dashes, arrow characters or emojis in any markdown or JSON file
+  * JSON manifests parse and agree on versions
+
+Exit code 0 when everything passes, 1 otherwise.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS_DIR = ROOT / "skills"
+NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SKILL_REF_RE = re.compile(r"`(ccs-[a-z0-9-]+)`")
+REFERENCE_PATH_RE = re.compile(r"`?(references/[A-Za-z0-9_./-]+\.md)`?")
+BANNED_CHARS = re.compile(
+    "["
+    "–—"            # en dash, em dash
+    "←-⇿"           # arrows block
+    "⟰-⟿"           # supplemental arrows A
+    "⤀-⥿"           # supplemental arrows B
+    "⬀-⯿"           # misc symbols and arrows
+    "\U0001f300-\U0001faff"   # emoji and pictographs
+    "☀-➿"           # misc symbols and dingbats
+    "]"
+)
+MAX_LINES = 500
+MAX_DESCRIPTION = 1024
+
+
+def parse_frontmatter(text: str) -> dict | None:
+    if not text.startswith("---\n"):
+        return None
+    end = text.find("\n---", 4)
+    if end == -1:
+        return None
+    return yaml.safe_load(text[4:end])
+
+
+def main() -> int:
+    errors: list[str] = []
+    skill_names = sorted(p.name for p in SKILLS_DIR.iterdir() if p.is_dir())
+
+    for name in skill_names:
+        skill_md = SKILLS_DIR / name / "SKILL.md"
+        if not skill_md.is_file():
+            errors.append(f"{name}: missing SKILL.md")
+            continue
+        text = skill_md.read_text(encoding="utf-8")
+        meta = parse_frontmatter(text)
+        if not isinstance(meta, dict):
+            errors.append(f"{name}: missing or invalid YAML frontmatter")
+            continue
+        fm_name = meta.get("name")
+        desc = meta.get("description")
+        if fm_name != name:
+            errors.append(f"{name}: frontmatter name {fm_name!r} does not match directory")
+        if not isinstance(fm_name, str) or not NAME_RE.match(fm_name) or len(fm_name) > 64:
+            errors.append(f"{name}: name must be kebab-case and at most 64 characters")
+        if not isinstance(desc, str) or not desc.strip():
+            errors.append(f"{name}: description is required")
+        elif len(desc) > MAX_DESCRIPTION:
+            errors.append(f"{name}: description is {len(desc)} chars (max {MAX_DESCRIPTION})")
+        elif "<" in desc or ">" in desc:
+            errors.append(f"{name}: description must not contain angle brackets")
+        line_count = text.count("\n") + 1
+        if line_count > MAX_LINES:
+            errors.append(f"{name}: SKILL.md has {line_count} lines (max {MAX_LINES})")
+        for ref in set(REFERENCE_PATH_RE.findall(text)):
+            if not (SKILLS_DIR / name / ref).is_file():
+                errors.append(f"{name}: referenced file {ref} does not exist")
+
+    known = set(skill_names)
+    for md in ROOT.rglob("*.md"):
+        if ".git" in md.parts:
+            continue
+        text = md.read_text(encoding="utf-8")
+        rel = md.relative_to(ROOT)
+        for ref in set(SKILL_REF_RE.findall(text)):
+            if ref not in known and not ref.endswith("-"):
+                errors.append(f"{rel}: references unknown skill `{ref}`")
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            match = BANNED_CHARS.search(line)
+            if match:
+                errors.append(f"{rel}:{lineno}: banned character U+{ord(match.group()):04X}")
+
+    versions = {}
+    for manifest in [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "gemini-extension.json"]:
+        path = ROOT / manifest
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{manifest}: {exc}")
+            continue
+        if BANNED_CHARS.search(path.read_text(encoding="utf-8")):
+            errors.append(f"{manifest}: banned character")
+        if "version" in data:
+            versions[manifest] = data["version"]
+    if len(set(versions.values())) > 1:
+        errors.append(f"manifest versions disagree: {versions}")
+
+    if errors:
+        print(f"FAIL: {len(errors)} problem(s) in {len(skill_names)} skills")
+        for e in errors:
+            print(f"  - {e}")
+        return 1
+    print(f"OK: {len(skill_names)} skills validated")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

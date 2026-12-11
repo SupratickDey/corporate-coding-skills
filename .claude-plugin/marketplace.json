@@ -1,0 +1,17 @@
+{
+  "name": "corporate-coding-skills",
+  "description": "Corporate coding standards packaged as agent skills for Claude Code, Codex and Gemini CLI.",
+  "owner": {
+    "name": "Supratick Dey",
+    "url": "https://github.com/SupratickDey"
+  },
+  "plugins": [
+    {
+      "name": "corporate-coding-skills",
+      "source": "./",
+      "description": "Engineering workflow, testing, debugging, review, security, delivery and 23 language and stack skills.",
+      "category": "development",
+      "tags": ["standards", "code-review", "security", "languages"]
+    }
+  ]
+}

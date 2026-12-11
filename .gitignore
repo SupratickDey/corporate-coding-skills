@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+*.skill
+.env
+.env.*

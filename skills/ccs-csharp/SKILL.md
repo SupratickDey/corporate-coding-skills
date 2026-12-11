@@ -1,0 +1,144 @@
+---
+name: ccs-csharp
+description: C# and .NET coding standard (.NET 8/9/10 LTS) - SDK-style projects, Directory.Build.props and central package management, nullable reference types, analyzers and .editorconfig, naming, records and pattern matching, exceptions, async/await rules, dependency injection, options pattern, ASP.NET Core minimal APIs and controllers, EF Core pitfalls, logging with ILogger, testing with xUnit, FluentAssertions and Testcontainers, performance and security. Use when writing, reviewing, refactoring or setting up C# code, ASP.NET Core services, .NET libraries, workers or .NET CI.
+---
+
+# C# and .NET Standard
+
+Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and Framework Design Guidelines are the foundation.
+
+## Toolchain baseline
+
+| Concern | Standard |
+| --- | --- |
+| Runtime | Latest .NET LTS (or STS if the team upgrades every release); `global.json` pins the SDK |
+| Projects | SDK-style; `Directory.Build.props` for shared settings; `Directory.Packages.props` for central package management |
+| Settings | `<Nullable>enable</Nullable>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<AnalysisLevel>latest-recommended</AnalysisLevel>`, `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`, `<ImplicitUsings>enable</ImplicitUsings>` |
+| Style | `.editorconfig` with naming and formatting rules; `dotnet format` in CI |
+| Analyzers | Built-in .NET analyzers, StyleCop.Analyzers or Roslynator (team choice), SonarAnalyzer, security analyzers |
+| Tests | xUnit (or NUnit consistently), FluentAssertions or Shouldly, NSubstitute or Moq, Testcontainers, `WebApplicationFactory` |
+| Vulnerabilities | `dotnet list package --vulnerable --include-transitive` in CI, NuGet audit enabled |
+
+## Naming
+
+- `PascalCase` for types, methods, properties, events, constants, public fields, namespaces.
+- `camelCase` for locals and parameters; `_camelCase` for private fields; `s_camelCase` for private static fields (or as `.editorconfig` defines).
+- Interfaces prefixed with `I` (`IInvoiceRepository`) - this is the .NET convention.
+- Async methods end with `Async`.
+- Namespaces match folder structure; file-scoped namespaces.
+
+## Language features
+
+- Nullable reference types everywhere; fix warnings rather than suppressing with `!` (null-forgiving only with a comment).
+- `record` (or `record struct`) for immutable data and DTOs; `required` and `init` properties for construction.
+- Pattern matching (`switch` expressions, property and list patterns) for clear branching.
+- Primary constructors for DI-heavy classes; collection expressions; `using` declarations.
+- `sealed` classes by default unless designed for inheritance.
+- `readonly` fields, `IReadOnlyList<T>`/`IReadOnlyDictionary` in public APIs.
+- Avoid `dynamic` and reflection-heavy magic in business code.
+
+```csharp
+public sealed record Money(decimal Amount, string Currency)
+{
+    public Money
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(Amount);
+        if (Currency.Length != 3) throw new ArgumentException("ISO 4217 code required", nameof(Currency));
+    }
+}
+
+public static string Describe(PaymentResult result) => result switch
+{
+    Captured c => $"Captured {c.Amount}",
+    Declined { Reason: var reason } => $"Declined: {reason}",
+    _ => throw new UnreachableException()
+};
+```
+
+## Exceptions
+
+- Throw specific exceptions; use guard helpers (`ArgumentNullException.ThrowIfNull`, `ArgumentException.ThrowIfNullOrEmpty`).
+- Preserve stack traces: `throw;` not `throw ex;`; wrap with inner exception when adding context.
+- Do not catch `Exception` except at boundaries (middleware, background service loops) where you log and translate.
+- Expected domain outcomes may use result types (`OneOf`, a custom `Result<T>`) if consistent in the codebase.
+- Map exceptions to RFC 9457 responses with `IExceptionHandler` and `AddProblemDetails()`.
+
+## Async/await rules
+
+- Async all the way: never `.Result`, `.Wait()`, or `GetAwaiter().GetResult()` on tasks in application code (deadlocks, thread starvation).
+- Accept and pass `CancellationToken` through every async call chain; honour it.
+- No `async void` except event handlers.
+- `ConfigureAwait(false)` in libraries; unnecessary in ASP.NET Core app code.
+- Return `Task`/`ValueTask` directly when there is no `await` logic needed, but keep `await` when `using`/`try` blocks are involved.
+- `Task.WhenAll` for independent operations; `Parallel.ForEachAsync` with `MaxDegreeOfParallelism` for bounded fan-out.
+- `IAsyncEnumerable<T>` for streaming results.
+
+## Dependency injection and configuration
+
+- Constructor injection via the built-in container; register with correct lifetimes (singleton for stateless thread-safe services, scoped for per-request such as `DbContext`, transient for lightweight). Never inject scoped services into singletons.
+- Options pattern: `services.AddOptions<PaymentOptions>().BindConfiguration("Payment").ValidateDataAnnotations().ValidateOnStart();`
+- `IHttpClientFactory` (typed clients) with resilience handlers (`Microsoft.Extensions.Http.Resilience`: retry, timeout, circuit breaker). Never `new HttpClient()` per request.
+- Secrets from Key Vault, user-secrets locally, or environment; never in `appsettings.json`.
+- Inject `TimeProvider` for time.
+
+## ASP.NET Core
+
+- Minimal APIs grouped by feature with `MapGroup` (or controllers if the codebase uses them consistently).
+- Validate input (FluentValidation or data annotations with endpoint filters); bind to request DTOs, never EF entities.
+- Authentication with JWT bearer or OIDC; authorization policies and resource-based authorization for object-level checks.
+- Health checks (`/healthz/live`, `/healthz/ready`), OpenAPI generation, output caching where appropriate, rate limiting middleware, HTTPS and HSTS, CORS policy allow-list.
+- OpenTelemetry for traces, metrics and logs.
+
+## EF Core
+
+- `DbContext` scoped per request; never shared across threads.
+- `AsNoTracking()` for read-only queries; project to DTOs with `Select`.
+- Avoid N+1: `Include` deliberately or projection; enable query logging in development; consider split queries for large graphs.
+- Migrations reviewed and applied by the pipeline (bundles or scripts), not `Database.Migrate()` on startup in production.
+- Raw SQL only with `FromSql` interpolation (parameterized) or `FromSqlRaw` with parameters; never concatenate.
+- Optimistic concurrency with row versions.
+
+## Logging
+
+- `ILogger<T>` with message templates: `logger.LogInformation("Invoice {InvoiceId} issued", invoiceId);` never string interpolation.
+- Use `LoggerMessage` source generators for hot paths.
+- Scopes for correlation; JSON console formatter or Serilog with structured sinks; redact sensitive data.
+
+## Testing
+
+- xUnit facts and theories (`[Theory]` + `[InlineData]`/`[MemberData]`), test names `Method_Condition_ExpectedResult`.
+- Integration tests with `WebApplicationFactory<Program>` and Testcontainers for SQL Server/Postgres.
+- Fakes over mocks for repositories; `FakeTimeProvider` for time.
+- Architecture tests (NetArchTest/ArchUnitNET) for layer rules.
+
+## Performance
+
+- Measure with BenchmarkDotNet, `dotnet-counters`, `dotnet-trace`.
+- Use `Span<T>`, `ArrayPool<T>`, `StringBuilder` in hot paths; avoid LINQ in tight loops if profiling shows allocations.
+- `System.Text.Json` with source generation; reuse `JsonSerializerOptions`.
+- Avoid sync-over-async and excessive allocations in request paths.
+
+## Security
+
+- No `BinaryFormatter` (removed), no `TypeNameHandling.All` in Newtonsoft; prefer `System.Text.Json`.
+- Parameterized queries everywhere; anti-forgery tokens for cookie-authenticated forms.
+- Data Protection API for cookies and tokens; `RandomNumberGenerator` for secrets; passwords via ASP.NET Core Identity hasher or Argon2.
+- Keep `DeveloperExceptionPage` to Development only.
+
+## Review checklist
+
+- [ ] Builds with nullable enabled and warnings as errors; `dotnet format` clean.
+- [ ] No sync-over-async; `CancellationToken` passed through.
+- [ ] DI lifetimes correct; options validated on start; `IHttpClientFactory` with resilience.
+- [ ] DTOs validated; no entity binding; object-level authorization.
+- [ ] EF Core queries projected, no N+1, migrations via pipeline.
+- [ ] Structured logging with templates; tests cover behaviour with xUnit.
+
+## Common rationalizations
+
+| Excuse | Reality |
+| --- | --- |
+| "`.Result` is fine here." | It blocks threads and can deadlock under load. Make the chain async. |
+| "Suppress the nullable warning, it is never null." | Then express it in the type. Suppressions hide future bugs. |
+| "`new HttpClient()` in a using block is clean." | It exhausts sockets. Use `IHttpClientFactory`. |
+| "Migrate the database on app startup." | Multiple instances race and failures take the app down. Migrate in the pipeline. |

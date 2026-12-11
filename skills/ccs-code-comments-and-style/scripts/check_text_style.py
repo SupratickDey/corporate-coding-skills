@@ -34,6 +34,7 @@ RANGES: list[tuple[int, int, str]] = [
     (0x2026, 0x2026, "ellipsis character"),
     (0x00A0, 0x00A0, "non-breaking space"),
     (0x200B, 0x200D, "zero-width character"),
+    (0xFEFF, 0xFEFF, "byte order mark inside text"),
     (0x202A, 0x202E, "bidirectional control character"),
     (0x2066, 0x2069, "bidirectional isolate character"),
     (0x2190, 0x21FF, "arrow"),
@@ -82,6 +83,8 @@ def check_file(path: Path, fix: bool) -> list[str]:
     problems = []
     for lineno, line in enumerate(text.splitlines(), start=1):
         for col, ch in enumerate(line, start=1):
+            if lineno == 1 and col == 1 and ch == "\ufeff":
+                continue  # a byte order mark at the very start of a file is allowed
             label = classify(ch)
             if label:
                 problems.append(f"{path}:{lineno}:{col}: {label} U+{ord(ch):04X}")

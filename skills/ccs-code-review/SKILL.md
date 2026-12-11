@@ -49,7 +49,8 @@ Prefix every comment with a label so authors know what blocks merge.
 ### Correctness
 - [ ] Logic matches the acceptance criteria; edge cases (empty, null, zero, max, duplicates, unicode, time zones) handled.
 - [ ] Error paths handled with context; no swallowed errors; resources closed on all paths.
-- [ ] Concurrency safe: shared state protected, no races, no deadlocks, idempotent where retried.
+- [ ] Concurrency safe: shared state protected, no races, no deadlocks, idempotent where retried (see `ccs-concurrency-parallelism`).
+- [ ] Edge cases decided and tested (see `ccs-edge-cases`).
 - [ ] Numeric correctness: money in decimal or integer minor units, no float equality, overflow considered.
 - [ ] Time handled in UTC internally with explicit time zones at the edges.
 - [ ] Backward compatibility of APIs, events, stored data and config preserved or versioned.

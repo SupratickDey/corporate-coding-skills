@@ -32,7 +32,7 @@ BANNED_CHARS = re.compile(
     "\u2013\u2014"            # en dash, em dash
     "\u2018\u2019\u201c\u201d"  # smart quotes
     "\u2026\u00a0"            # ellipsis character, non-breaking space
-    "\u200b-\u200d"           # zero-width characters
+    "\u200b-\u200d\ufeff"     # zero-width characters and BOM inside text
     "\u202a-\u202e\u2066-\u2069"  # bidirectional controls
     "\u2190-\u21ff"           # arrows block
     "\u27f0-\u27ff"           # supplemental arrows A
@@ -108,6 +108,7 @@ def main() -> int:
         except UnicodeDecodeError:
             continue
         rel = path.relative_to(ROOT)
+        text = text[1:] if text.startswith("\ufeff") else text  # a BOM at the very start is allowed
         for lineno, line in enumerate(text.splitlines(), start=1):
             match = BANNED_CHARS.search(line)
             if match:

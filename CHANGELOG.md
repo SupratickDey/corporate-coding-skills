@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-11
+
+### Added
+
+- `ccs-concurrency-parallelism`: choosing concurrency models; data races vs race conditions; check-then-act and TOCTOU; locks, lock ordering, deadlock, livelock and starvation; memory visibility and safe publication; pool sizing; bounded queues and backpressure; cancellation and structured concurrency; idempotent retries; distributed concurrency with leases and fencing tokens; goroutine, thread, timer and CPU leaks; race detectors and concurrency testing. Runnable examples verified: a Python lost-update demonstration, a Go data race flagged by `go test -race` with two fixes, and a bounded Go worker pool that passed 20 repeated race-detector runs with a goroutine leak check.
+- `ccs-edge-cases`: an edge-case catalogue for inputs, numbers, money, Unicode text, dates and DST, identifiers, files, networks, concurrency, resource exhaustion, distributed systems, security inputs and localisation, with property-based, fuzz and mutation testing guidance. Its runnable Hypothesis tests (19 passing) caught all five injected mutations.
+
+### Changed
+
+- `ccs-test-driven-development`, `ccs-code-review` and `ccs-profiling` link to the new skills.
+- Both text checkers now flag a byte order mark (U+FEFF) inside text; a BOM at the very start of a file is still allowed.
+
+### Fixed
+
+- A literal invisible byte order mark inside the BOM example of `ccs-systematic-debugging` and a literal zero-width space in an edge-case test were replaced with visible escape sequences. The repository is now entirely ASCII.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added

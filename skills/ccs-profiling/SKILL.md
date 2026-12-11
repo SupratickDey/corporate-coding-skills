@@ -5,7 +5,7 @@ description: CPU and memory profiling and memory-efficient coding standard - pro
 
 # CPU and Memory Profiling
 
-Optimisation without profiling is guessing. This skill covers how to find where CPU time and memory actually go, how to fix it, and how to write code that is memory-efficient by default. For broader performance strategy (budgets, caching, load testing, cost) see `ccs-performance`. Commands per language are in `references/profiling-commands.md`.
+Optimisation without profiling is guessing. This skill covers how to find where CPU time and memory actually go, how to fix it, and how to write code that is memory-efficient by default. For broader performance strategy (budgets, caching, load testing, cost) see `ccs-performance`; for thread, goroutine and task leaks and CPU busy loops caused by concurrency bugs see `ccs-concurrency-parallelism`. Commands per language are in `references/profiling-commands.md`.
 
 ## When to use
 

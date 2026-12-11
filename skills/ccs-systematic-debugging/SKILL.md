@@ -44,7 +44,7 @@ Read before you change anything:
 
 ## Phase 4: Hypothesize and test
 
-1. Write down a single, specific, falsifiable hypothesis: "The parser fails because the CSV has a UTF-8 BOM, so the first column name is `﻿id`."
+1. Write down a single, specific, falsifiable hypothesis: "The parser fails because the CSV has a UTF-8 BOM, so the first column name is `\ufeffid`."
 2. Design the cheapest experiment that would prove it **wrong**.
 3. Change one variable at a time. Record what you tried and the result.
 4. If the hypothesis is disproved, discard it fully and form a new one from the evidence. Do not stack speculative fixes.

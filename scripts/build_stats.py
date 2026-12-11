@@ -36,6 +36,7 @@ CATEGORIES: dict[str, list[str]] = {
     ],
     "Security, quality and compliance": [
         "ccs-secure-coding", "ccs-security-testing", "ccs-it-standards-compliance", "ccs-quality-assurance",
+        "ccs-edge-cases",
     ],
     "Architecture and design": [
         "ccs-system-design", "ccs-microservices-design", "ccs-api-design", "ccs-database-design",
@@ -44,7 +45,7 @@ CATEGORIES: dict[str, list[str]] = {
     ],
     "Delivery and operations": [
         "ccs-observability", "ccs-logging", "ccs-monitoring-alerting", "ccs-performance", "ccs-profiling",
-        "ccs-ci-cd", "ccs-containers-kubernetes",
+        "ccs-ci-cd", "ccs-containers-kubernetes", "ccs-concurrency-parallelism",
     ],
     "Data and AI": [
         "ccs-data-engineering", "ccs-data-modeling", "ccs-genai-engineering", "ccs-sql", "ccs-bigquery-dataform",

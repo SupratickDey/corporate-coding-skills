@@ -55,6 +55,8 @@ For each unit of behaviour, cover:
 - **Concurrency** where relevant: two requests racing on the same resource.
 - **Security-relevant behaviour**: authorization denied for the wrong tenant/user, not just allowed for the right one.
 
+The full catalogue of edges by domain (numbers, money, text, time, files, networks, resources, distributed systems) is in `ccs-edge-cases`; concurrency edges are in `ccs-concurrency-parallelism`.
+
 Do not test: third-party library internals, trivial getters/setters, private functions directly (test through the public interface), or framework behaviour.
 
 ## How to write a good test

@@ -23,6 +23,8 @@ Skills are instructions that agents follow literally, so every release is checke
 | Go code blocks (all skills) | Parsed with `gofmt -e` | No syntax errors |
 | Logger setup (`ccs-logging/references/logger-setup.md`) | Executed with structlog | JSON output with uppercase level, service metadata and redacted token |
 | Context assembler (`ccs-context-memory-management/references/llm-app-memory.md`) | Randomised property test, 2,000 cases | Assembled context never exceeds the budget |
+| Concurrency examples (`ccs-concurrency-parallelism/references/concurrency-patterns.md`) | Python lost-update demo run 3 times; Go counter under `go test -race`; Go worker pool 20 runs under `-race` with a goroutine-count leak check and `go vet` | Racy code loses updates and is flagged; fixed versions pass with no leaks |
+| Edge-case tests (`ccs-edge-cases/references/edge-case-tests.md`) | pytest with Hypothesis, plus 5 injected mutations | 19 passed; all 5 mutations caught |
 | Text style checker | Tested on violating files, commit messages, allow-listed locale files and `--fix` | Detects all classes; `--fix` never changes code syntax |
 | Installers | Installed and uninstalled into temporary home and project directories | Skills, agents and instruction files placed and removed correctly |
 

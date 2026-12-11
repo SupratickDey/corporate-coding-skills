@@ -1,0 +1,103 @@
+name: release
+
+# Creates a tagged GitHub release whenever the version in .claude-plugin/plugin.json
+# changes on main (or on manual dispatch), if that version has not been released yet.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .claude-plugin/plugin.json
+      - .github/release-notes/**
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Validate before releasing
+        run: |
+          pip install pyyaml==6.0.2
+          python3 scripts/validate_skills.py
+
+      - name: Read version
+        id: version
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          for manifest in .claude-plugin/marketplace.json gemini-extension.json; do
+            other="$(python3 -c "import json,sys; d=json.load(open('${manifest}')); print(d.get('version', '${version}'))")"
+            if [[ "${other}" != "${version}" ]]; then
+              echo "::error::${manifest} version ${other} does not match ${version}"
+              exit 1
+            fi
+          done
+          echo "tag=v${version}" >> "${GITHUB_OUTPUT}"
+
+      - name: Skip if already released
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; nothing to do."
+            echo "skip=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "skip=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Build release assets
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix="corporate-coding-skills-${TAG}/" -o "dist/corporate-coding-skills-${TAG}.zip" HEAD
+          (cd skills && zip -qr "../dist/skills-only-${TAG}.zip" ccs-*)
+          (cd dist && sha256sum ./*.zip > SHA256SUMS.txt)
+
+      - name: Release notes
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if [[ -f ".github/release-notes/${TAG}.md" ]]; then
+            cp ".github/release-notes/${TAG}.md" dist/notes.md
+          else
+            # Fall back to the matching CHANGELOG section
+            awk -v v="${TAG#v}" '$0 ~ "^## \\[" v "\\]" {found=1; next} found && /^## \[/ {exit} found {print}' CHANGELOG.md > dist/notes.md
+          fi
+          test -s dist/notes.md
+
+      - name: Create tag and release
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "${TAG}" \
+            --target "${GITHUB_SHA}" \
+            --title "${TAG} - Corporate Coding Skills" \
+            --notes-file dist/notes.md \
+            --latest \
+            "dist/corporate-coding-skills-${TAG}.zip" \
+            "dist/skills-only-${TAG}.zip" \
+            dist/SHA256SUMS.txt

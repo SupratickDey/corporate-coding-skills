@@ -285,6 +285,10 @@ The skills distil public standards and the practices of widely used open skill l
 - **Security and compliance**: OWASP Top 10, API Security Top 10, Top 10 for LLM Applications, ASVS, SAMM, NIST SP 800-218 (SSDF), NIST CSF 2.0, ISO/IEC 27001 and 27002, SOC 2, PCI DSS 4.0, SLSA, CIS Benchmarks, GDPR, DPDP Act 2023, CCPA, HIPAA.
 - **Engineering practice**: Conventional Commits, Semantic Versioning, Keep a Changelog, RFC 9457, Google AIP, CloudEvents, OpenTelemetry, Google SRE, the AWS, Google Cloud and Azure Well-Architected frameworks, Twelve-Factor App, ISO/IEC 25010, ISO/IEC/IEEE 29119, WCAG 2.2, ITIL 4, DORA.
 
+## Releases
+
+Releases are automated. Bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `gemini-extension.json`, add `.github/release-notes/vX.Y.Z.md` (or a `CHANGELOG.md` section), and merge to `main`. The `release` workflow validates the library, then creates the tag, the release notes and the zip assets with checksums.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: one skill per directory, frontmatter `name` equals the directory name, keep `SKILL.md` under 500 lines and move detail to `references/`, follow the section structure above, and run both scripts before opening a pull request.

@@ -47,27 +47,35 @@ if ($Target.Count -eq 0 -and -not $ProjectPath) { $Target = @('All') }
 $homeDir = [Environment]::GetFolderPath('UserProfile')
 
 function Get-SelectedSkill {
+    [CmdletBinding()]
+    [OutputType([System.IO.DirectoryInfo])]
+    param([string[]] $Names)
     $all = Get-ChildItem -LiteralPath $skillsSrc -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }
-    if ($Only) {
-        foreach ($name in $Only) {
+    if ($Names) {
+        foreach ($name in $Names) {
             if (-not ($all.Name -contains $name)) { throw "unknown skill: $name" }
         }
-        return $all | Where-Object { $Only -contains $_.Name }
+        return $all | Where-Object { $Names -contains $_.Name }
     }
     return $all
 }
 
 function Install-SkillSet {
-    param([Parameter(Mandatory)] [string] $Destination)
-    if ($PSCmdlet.ShouldProcess($Destination, 'Install skills')) {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)] [string] $Destination,
+        [string[]] $Names,
+        [switch] $AsLink
+    )
+    if ($PSCmdlet.ShouldProcess($Destination, 'Create skills folder')) {
         New-Item -ItemType Directory -Path $Destination -Force | Out-Null
     }
     $count = 0
-    foreach ($skill in Get-SelectedSkill) {
+    foreach ($skill in Get-SelectedSkill -Names $Names) {
         $dest = Join-Path $Destination $skill.Name
         if ($PSCmdlet.ShouldProcess($dest, 'Install skill')) {
             if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
-            if ($Link) {
+            if ($AsLink) {
                 New-Item -ItemType SymbolicLink -Path $dest -Target $skill.FullName | Out-Null
             }
             else {
@@ -80,9 +88,10 @@ function Install-SkillSet {
 }
 
 function Uninstall-SkillSet {
+    [CmdletBinding(SupportsShouldProcess)]
     param([Parameter(Mandatory)] [string] $Destination)
     if (-not (Test-Path -LiteralPath $Destination)) { return }
-    $items = Get-ChildItem -LiteralPath $Destination -Filter 'ccs-*'
+    $items = @(Get-ChildItem -LiteralPath $Destination -Filter 'ccs-*')
     foreach ($item in $items) {
         if ($PSCmdlet.ShouldProcess($item.FullName, 'Remove skill')) {
             Remove-Item -LiteralPath $item.FullName -Recurse -Force
@@ -92,21 +101,34 @@ function Uninstall-SkillSet {
 }
 
 function Invoke-Target {
-    param([Parameter(Mandatory)] [string] $Destination)
-    if ($Uninstall) { Uninstall-SkillSet -Destination $Destination } else { Install-SkillSet -Destination $Destination }
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)] [string] $Destination,
+        [string[]] $Names,
+        [switch] $AsLink,
+        [switch] $Remove
+    )
+    if ($Remove) {
+        Uninstall-SkillSet -Destination $Destination
+    }
+    else {
+        Install-SkillSet -Destination $Destination -Names $Names -AsLink:$AsLink
+    }
 }
+
+$targetArgs = @{ Names = $Only; AsLink = $Link; Remove = $Uninstall }
 
 $doClaude = $Target -contains 'Claude' -or $Target -contains 'All'
 $doAgents = $Target -contains 'Codex' -or $Target -contains 'Gemini' -or $Target -contains 'All'
 
-if ($doClaude) { Invoke-Target -Destination (Join-Path $homeDir '.claude/skills') }
-if ($doAgents) { Invoke-Target -Destination (Join-Path $homeDir '.agents/skills') }
+if ($doClaude) { Invoke-Target -Destination (Join-Path $homeDir '.claude/skills') @targetArgs }
+if ($doAgents) { Invoke-Target -Destination (Join-Path $homeDir '.agents/skills') @targetArgs }
 
 if ($ProjectPath) {
     if (-not (Test-Path -LiteralPath $ProjectPath -PathType Container)) { throw "project directory does not exist: $ProjectPath" }
     $project = (Resolve-Path -LiteralPath $ProjectPath).Path
-    Invoke-Target -Destination (Join-Path $project '.claude/skills')
-    Invoke-Target -Destination (Join-Path $project '.agents/skills')
+    Invoke-Target -Destination (Join-Path $project '.claude/skills') @targetArgs
+    Invoke-Target -Destination (Join-Path $project '.agents/skills') @targetArgs
     if (-not $Uninstall) {
         $files = @{
             'AGENTS.md' = Join-Path $repoDir 'context/STANDARDS.md'

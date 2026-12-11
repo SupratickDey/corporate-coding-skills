@@ -191,6 +191,7 @@ Before you report a task complete:
 | What to monitor, alert rules, dashboards, on-call | `ccs-monitoring-alerting` |
 | CPU and memory profiling, leaks, memory-efficient code | `ccs-profiling` |
 | Comments, docstrings, text style (no em dashes, no emojis), message wording | `ccs-code-comments-and-style` |
+| Analysing a decision, challenging LLM suggestions, pushback, asking clarifying questions, second opinions | `ccs-critical-analysis` |
 | Using LLMs and AI agents, context efficiency, subagent orchestration | `ccs-ai-assisted-development` |
 | Agent context windows, instruction and memory files, handoffs, LLM product memory | `ccs-context-memory-management` |
 | Threads, async, parallelism, race conditions, deadlocks, leaks, distributed locks | `ccs-concurrency-parallelism` |

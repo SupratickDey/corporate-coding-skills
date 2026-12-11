@@ -45,7 +45,7 @@ This library fixes that by giving every agent the same playbook, written the way
 - **Security and compliance are first-class.** Secure coding (OWASP Top 10, API Top 10, LLM risks, GDPR/DPDP/CCPA/HIPAA data handling), security testing and DevSecOps, and an IT standards skill. That skill maps the work to ISO/IEC 27001, NIST SSDF, NIST CSF, OWASP ASVS, SOC 2, PCI DSS, SLSA, CIS, ISO/IEC 25010, ISO/IEC 29119, WCAG 2.2, ITIL 4 and DORA metrics, and lists the evidence engineers must leave for audits.
 - **Every popular language and data platform.** Python, JavaScript/TypeScript, Java, Kotlin, C#, Go, Rust, C, C++, PHP, Ruby, Swift, Dart/Flutter, Scala, Elixir, R, React, HTML/CSS, SQL, BigQuery and Dataform, Snowflake, ClickHouse, dbt, Bash, PowerShell and Terraform/OpenTofu.
 - **A professional codebase by default.** No em dashes, en dashes or emojis anywhere (code, comments, logs, UI text, docs, commits), enforced by a checker that ships with the library and runs in this repository's own CI.
-- **Ready-made subagents.** The Claude Code plugin includes a code reviewer, a security reviewer, a test engineer and a performance investigator, so writing and reviewing are done by separate agents.
+- **Ready-made subagents.** The Claude Code plugin includes a code reviewer, a security reviewer, a test engineer, a performance investigator and an adversarial critical reviewer, so writing and reviewing are done by separate agents.
 - **Every skill ends with a verification checklist.** 100% of skills define a done checklist, so agents verify their work instead of claiming success.
 - **Anti-rationalization tables.** Over 200 common excuses ("it is just a script", "we will add tests later") are paired with the reason they fail, which keeps agents from talking themselves out of the rules.
 
@@ -133,6 +133,7 @@ Then run `/skills list` to confirm.
 | `ccs-code-comments-and-style` | When and how to comment, doc comments, TODO format, absolute ban on em dashes and emojis, message wording, a text style checker for pre-commit and CI |
 | `ccs-ai-assisted-development` | Responsible LLM usage, agent security, context and memory efficiency, subagent orchestration patterns, token and cost discipline |
 | `ccs-context-memory-management` | Context budgeting, CLAUDE.md, AGENTS.md and GEMINI.md hierarchies, compaction, plan and handoff files, subagent isolation, and memory design for LLM products |
+| `ccs-critical-analysis` | Detailed analysis before acting: claim ledgers, real alternatives, pre-mortems, verifying every LLM suggestion, resisting sycophancy, when and how to ask the user or consult a second model |
 
 ### Security, quality and compliance
 
@@ -274,7 +275,7 @@ docs/
   stats.json              Generated statistics
   dashboard.html          Generated dashboard with full data table
   assets/                 README screenshots
-agents/                   Claude Code subagents: code reviewer, security reviewer, test engineer, performance investigator
+agents/                   Claude Code subagents: code, security, critical reviewers, test engineer, performance investigator
 AGENTS.md, CLAUDE.md      Instructions for agents working on this repository
 ```
 

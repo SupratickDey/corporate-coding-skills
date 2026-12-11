@@ -32,7 +32,7 @@ CATEGORIES: dict[str, list[str]] = {
         "ccs-engineering-standards", "ccs-plan-and-implement", "ccs-test-driven-development",
         "ccs-systematic-debugging", "ccs-code-review", "ccs-refactoring", "ccs-documentation",
         "ccs-git-workflow", "ccs-code-comments-and-style", "ccs-ai-assisted-development",
-        "ccs-context-memory-management",
+        "ccs-context-memory-management", "ccs-critical-analysis",
     ],
     "Security, quality and compliance": [
         "ccs-secure-coding", "ccs-security-testing", "ccs-it-standards-compliance", "ccs-quality-assurance",

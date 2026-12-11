@@ -105,6 +105,7 @@ Prefix every comment with a label so authors know what blocks merge.
 - Respond to every comment: fix it, or explain why not. Resolve threads only after the reviewer agrees, or when the fix is obvious.
 - Do not push large unrelated changes after review has started; it resets the reviewer's context.
 - Disagree openly and with reasons. Escalate to the tech lead if stuck, not around the reviewer.
+- Verify review findings before applying them, including findings from AI reviewers: reproduce the issue and confirm the cited line says what the finding claims. Accept, reject with evidence, or investigate (see `ccs-critical-analysis`).
 
 ## Reviewing AI-generated code
 

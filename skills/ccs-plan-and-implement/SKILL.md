@@ -24,6 +24,7 @@ Skip the written spec for a trivial, well-specified change (rename, one-line fix
    - Read the relevant data models, interfaces and tests.
    - Identify the build, test and lint commands and run them once to get a baseline. Record pre-existing failures so you do not get blamed for them, and so you do not "fix" them out of scope.
 3. List what you do not know. Ask the human only the questions whose answers change the design. Batch them; do not drip-feed questions.
+4. For Standard and Deep decisions (see `ccs-critical-analysis`), compare at least two real options plus the status quo and challenge the leading one before writing the spec. Treat suggested designs, including LLM-generated ones, as hypotheses to verify.
 
 Questions worth asking:
 - What is the expected behaviour for empty, invalid, duplicate and very large inputs?

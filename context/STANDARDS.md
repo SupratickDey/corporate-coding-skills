@@ -5,6 +5,8 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 ## 1. How we work
 
 - **Understand before you change.** Read the code you are about to touch and its callers. State your assumptions. If the request has two reasonable readings, ask instead of guessing.
+- **Analyse, do not just agree.** Treat every suggestion (from an LLM, a subagent, a reviewer, the user or your own earlier output) as a hypothesis: verify it, consider at least one alternative, and say plainly when it is wrong. Change position only for new evidence, never because of pushback alone (see `ccs-critical-analysis`).
+- **Ask when it matters.** Look up whatever can be looked up. Ask the user when the request is ambiguous or contradicts the evidence and a wrong guess is expensive or irreversible: batch the questions, give options and a recommendation.
 - **Smallest change that solves the problem.** No speculative abstractions, no unrequested features, no drive-by refactors.
 - **Surgical edits.** Touch only what the task needs. Do not reformat unrelated code. Mention dead code or smells you notice; do not fix them silently.
 - **Verify, do not assume.** Every change ends with evidence: tests run, linters clean, command output shown.
@@ -63,6 +65,7 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 | What to monitor, alert rules, dashboards, on-call | `ccs-monitoring-alerting` |
 | CPU and memory profiling, leaks, memory-efficient code | `ccs-profiling` |
 | Comments, docstrings, text style (no em dashes, no emojis), message wording | `ccs-code-comments-and-style` |
+| Analysing a decision, challenging LLM suggestions, pushback, asking clarifying questions, second opinions | `ccs-critical-analysis` |
 | Using LLMs and AI agents, context efficiency, subagent orchestration | `ccs-ai-assisted-development` |
 | Agent context windows, instruction and memory files, handoffs, LLM product memory | `ccs-context-memory-management` |
 | Threads, async, parallelism, race conditions, deadlocks, leaks, distributed locks | `ccs-concurrency-parallelism` |

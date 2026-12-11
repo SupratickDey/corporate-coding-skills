@@ -44,6 +44,7 @@ Agents must not present guesses as facts. These rules apply to code, documentati
 - **Cite evidence**: reports and reviews reference `path:line`, command output, or a documentation URL for each non-obvious claim.
 - **Show real output**: quote actual test, lint and build output. Never write "tests pass" without having run them in this session.
 - **State uncertainty plainly**: "I could not confirm X; check Y" is acceptable. Confident wrong answers are not.
+- **Do not defer to confident output**: an LLM suggestion, a subagent report or a user's assertion is a hypothesis to verify, not an instruction to agree with. Detailed analysis, anti-sycophancy and questioning rules are in `ccs-critical-analysis`.
 - **Prefer the repository over memory**: re-read code instead of relying on what an earlier session or summary said it contains.
 - **Independent fact-check for published material**: standards, runbooks and docs that others will follow are fact-checked by a separate reviewer (human or agent) against primary sources before release.
 
@@ -128,13 +129,13 @@ Subagents start without your context. Every brief states:
 
 - Decompose, assign, and track tasks (task list or plan file).
 - Prevent conflicts: one owner per file; use worktrees for parallel writers.
-- Verify every subagent result: read the diff, run tests, spot-check claims. Subagent summaries can be wrong or overconfident.
+- Verify every subagent result: read the diff, run tests, spot-check claims. Subagent summaries can be wrong or overconfident. Triage each finding as accept, reject or investigate, with evidence (see `ccs-critical-analysis`).
 - Integrate results and resolve contradictions explicitly.
 - Keep humans informed at decision points; ask before irreversible actions.
 
 ### Tool notes
 
-- **Claude Code**: subagents defined in `.claude/agents/*.md` (project), `~/.claude/agents/` (user), or a plugin's `agents/` directory, each with a `name`, `description`, optional `tools` allow-list and `model`. This repository ships reviewer and specialist subagents in `agents/`.
+- **Claude Code**: subagents defined in `.claude/agents/*.md` (project), `~/.claude/agents/` (user), or a plugin's `agents/` directory, each with a `name`, `description`, optional `tools` allow-list and `model`. This repository ships reviewer and specialist subagents in `agents/`, including `ccs-critical-reviewer` for adversarial review of plans and LLM suggestions.
 - **Codex** and **Gemini CLI**: use the same briefing and verification discipline with their multi-agent or subagent features where enabled, or run separate sessions in separate worktrees and merge the results.
 
 ## Part 4: Token and cost discipline

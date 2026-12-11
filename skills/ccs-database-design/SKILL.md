@@ -32,6 +32,19 @@ For query style see `ccs-sql`; for warehouses see `ccs-data-engineering` and `cc
 
 Default to the boring, well-understood choice. Record anything else in an ADR.
 
+## Schema creation workflow
+
+Application (OLTP) databases are normalised for integrity; analytical databases are modelled dimensionally for querying. Never use one schema for both. This skill covers the application side; `ccs-data-modeling` covers the analytical side.
+
+1. **Conceptual model**: list entities, relationships and business rules with domain experts (event storming output, glossary terms).
+2. **Logical model**: attributes, keys, cardinalities and normal form, drawn as an ERD in code (Mermaid `erDiagram`, DBML) and committed with the design doc.
+3. **Normalise to 3NF/BCNF**: remove repeating groups (1NF), partial dependencies (2NF), transitive dependencies (3NF), and non-key determinants (BCNF). Keep deliberate historical snapshots (price and address at order time) and document them.
+4. **Physical model**: types, constraints, indexes for known queries, partitioning for very large tables, tenant isolation, retention.
+5. **Review** against the checklist below and the data classification; record decisions in an ADR.
+6. **Migrations**: express the physical model as versioned migration files and apply them through the pipeline.
+
+A complete worked example (normalisation walkthrough, ERD, full PostgreSQL DDL with composite tenant keys, constraints, row-level security, indexes and migration conventions) is in `references/oltp-schema-design.md`.
+
 ## Modelling rules
 
 - Start in third normal form for OLTP. Denormalize deliberately for proven read performance, and document how the copy is kept consistent.

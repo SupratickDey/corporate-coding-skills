@@ -1,13 +1,13 @@
 {
   "totals": {
-    "skills": 53,
+    "skills": 54,
     "language_and_stack_skills": 26,
-    "engineering_standard_skills": 27,
-    "words": 74282,
-    "code_examples": 151,
-    "checklist_items": 366,
-    "rationalizations": 204,
-    "reference_files": 9,
+    "engineering_standard_skills": 28,
+    "words": 84135,
+    "code_examples": 209,
+    "checklist_items": 381,
+    "rationalizations": 209,
+    "reference_files": 19,
     "skills_with_checklist_pct": 100,
     "agents_supported": 3
   },
@@ -15,7 +15,7 @@
     {
       "category": "Engineering workflow",
       "skills": 8,
-      "words": 11653
+      "words": 11668
     },
     {
       "category": "Security, quality and compliance",
@@ -25,7 +25,7 @@
     {
       "category": "Architecture and design",
       "skills": 9,
-      "words": 12611
+      "words": 15087
     },
     {
       "category": "Delivery and operations",
@@ -34,13 +34,13 @@
     },
     {
       "category": "Data and AI",
-      "skills": 7,
-      "words": 10150
+      "skills": 8,
+      "words": 13819
     },
     {
       "category": "Languages and frameworks",
       "skills": 18,
-      "words": 22491
+      "words": 26184
     },
     {
       "category": "Scripting and infrastructure as code",
@@ -161,10 +161,10 @@
       "name": "ccs-cpp",
       "category": "Languages and frameworks",
       "description": "Modern C++ coding standard (C++20/23) per C++ Core Guidelines - CMake and package managers (vcpkg, Conan), compiler warnings and hardening, clang-format and clang-tidy, naming, RAII and smart pointers, ownership and lifetimes, value semantics and move, const correctness, error handling with exceptions or std::expected, templates and concepts, ranges, concurrency with std::jthread and atomics, undefined behaviour avoidance, sanitizers, testing with GoogleTest or Catch2, and performance. Use when writing, reviewing, refactoring or setting up C++ code, libraries, game or engine code, high-performance services or C++ CI.",
-      "words": 1154,
+      "words": 1699,
       "skill_md_lines": 129,
-      "reference_files": 0,
-      "code_examples": 1,
+      "reference_files": 1,
+      "code_examples": 6,
       "checklist_items": 6,
       "rationalizations": 3,
       "has_checklist": true
@@ -173,10 +173,10 @@
       "name": "ccs-csharp",
       "category": "Languages and frameworks",
       "description": "C# and .NET coding standard (.NET 8/9/10 LTS) - SDK-style projects, Directory.Build.props and central package management, nullable reference types, analyzers and .editorconfig, naming, records and pattern matching, exceptions, async/await rules, dependency injection, options pattern, ASP.NET Core minimal APIs and controllers, EF Core pitfalls, logging with ILogger, testing with xUnit, FluentAssertions and Testcontainers, performance and security. Use when writing, reviewing, refactoring or setting up C# code, ASP.NET Core services, .NET libraries, workers or .NET CI.",
-      "words": 1120,
+      "words": 1587,
       "skill_md_lines": 145,
-      "reference_files": 0,
-      "code_examples": 1,
+      "reference_files": 1,
+      "code_examples": 7,
       "checklist_items": 6,
       "rationalizations": 4,
       "has_checklist": true
@@ -197,7 +197,7 @@
       "name": "ccs-data-engineering",
       "category": "Data and AI",
       "description": "Data engineering standard for batch and streaming pipelines - layered architecture (raw, staging, core, marts), idempotent and incremental loads, schema contracts and evolution, data quality checks, late and duplicate data handling, orchestration (Airflow, Cloud Composer, Dagster, Prefect), backfills, lineage, cost control and governance. Use when building or changing ETL/ELT pipelines, dbt or Dataform projects, Spark or Beam jobs, Kafka or Pub/Sub consumers, or warehouse and lakehouse models.",
-      "words": 1290,
+      "words": 1296,
       "skill_md_lines": 139,
       "reference_files": 0,
       "code_examples": 0,
@@ -206,14 +206,26 @@
       "has_checklist": true
     },
     {
+      "name": "ccs-data-modeling",
+      "category": "Data and AI",
+      "description": "Analytical data modelling standard for warehouses and lakehouses - choosing between dimensional (Kimball star schema), Data Vault 2.0, One Big Table and activity schema; declaring the grain; fact table types (transaction, periodic snapshot, accumulating snapshot, factless); dimension design (conformed, role-playing, junk, degenerate, outrigger, bridge, date and time dimensions); surrogate keys; slowly changing dimensions types 0 to 7; additive, semi-additive and non-additive measures; the bus matrix; late-arriving data; and physical design for BigQuery, Snowflake, ClickHouse, Databricks and Redshift. Use when designing or reviewing warehouse schemas, marts, fact and dimension tables, dbt or Dataform mart models, or translating an application (OLTP) schema into an analytical model.",
+      "words": 3658,
+      "skill_md_lines": 154,
+      "reference_files": 1,
+      "code_examples": 10,
+      "checklist_items": 7,
+      "rationalizations": 5,
+      "has_checklist": true
+    },
+    {
       "name": "ccs-database-design",
       "category": "Architecture and design",
       "description": "Relational and NoSQL database design standard - data modelling, normalization and denormalization, keys and identifiers, constraints, indexing strategy, transactions and isolation levels, zero-downtime schema migrations (expand and contract), connection pooling, ORM usage rules, multi-tenancy, soft deletes, auditing, backups, and choosing between PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, DynamoDB, Firestore, Redis and Cassandra. Use when designing tables or collections, writing migrations, adding indexes, choosing a datastore, or diagnosing database correctness and locking problems.",
-      "words": 1572,
-      "skill_md_lines": 145,
-      "reference_files": 0,
-      "code_examples": 0,
-      "checklist_items": 7,
+      "words": 4048,
+      "skill_md_lines": 158,
+      "reference_files": 1,
+      "code_examples": 4,
+      "checklist_items": 15,
       "rationalizations": 4,
       "has_checklist": true
     },
@@ -221,7 +233,7 @@
       "name": "ccs-dbt",
       "category": "Data and AI",
       "description": "dbt (dbt Core, dbt Fusion and dbt Cloud) standard - project structure (staging, intermediate, marts), naming, sources and freshness, model materializations (view, table, incremental, ephemeral, snapshot), incremental strategies per warehouse, model contracts and versions, tests (generic, singular, unit tests) and packages (dbt-utils, dbt-expectations, elementary), documentation and exposures, Jinja and macros, selectors and slim CI with state:modified and defer, environments and targets, semantic layer and metrics, and performance per adapter (BigQuery, Snowflake, Databricks, Redshift, Postgres, ClickHouse). Use when creating or reviewing dbt models, tests, macros, YAML properties, dbt project configuration or dbt CI/CD.",
-      "words": 1401,
+      "words": 1406,
       "skill_md_lines": 221,
       "reference_files": 0,
       "code_examples": 4,
@@ -257,8 +269,8 @@
       "name": "ccs-engineering-standards",
       "category": "Engineering workflow",
       "description": "Baseline corporate engineering standards for any coding task in any language. Use at the start of every code change, bug fix, refactor or review to apply the rules on scope, verification, definition of done, error handling, naming, configuration, secrets and writing style, and to route to the right ccs-* language or workflow skill.",
-      "words": 2222,
-      "skill_md_lines": 202,
+      "words": 2237,
+      "skill_md_lines": 203,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 15,
@@ -329,10 +341,10 @@
       "name": "ccs-java",
       "category": "Languages and frameworks",
       "description": "Java coding standard (21 LTS+) - Gradle or Maven builds with version catalogs, formatting with google-java-format or Spotless, Checkstyle, Error Prone, SpotBugs, naming, records, sealed types and pattern matching, Optional and null handling, exceptions, immutability, collections and streams, concurrency with virtual threads and structured concurrency, Spring Boot service conventions, JPA pitfalls, logging with SLF4J, testing with JUnit 5, AssertJ, Mockito and Testcontainers, and security. Use when writing, reviewing, refactoring or setting up Java code, Spring Boot services, libraries or Java CI.",
-      "words": 1275,
+      "words": 1720,
       "skill_md_lines": 156,
-      "reference_files": 0,
-      "code_examples": 1,
+      "reference_files": 1,
+      "code_examples": 7,
       "checklist_items": 6,
       "rationalizations": 4,
       "has_checklist": true
@@ -353,10 +365,10 @@
       "name": "ccs-kotlin",
       "category": "Languages and frameworks",
       "description": "Kotlin coding standard for JVM backends and Android - Gradle Kotlin DSL, ktlint or ktfmt and detekt, naming, null safety, data and value classes, sealed hierarchies, immutability, extension functions, scope functions, error handling with exceptions and Result, coroutines and structured concurrency with Flow, Spring Boot and Ktor conventions, Android with Jetpack Compose architecture, and testing with JUnit 5, Kotest and MockK. Use when writing, reviewing, refactoring or setting up Kotlin code, Android apps, Kotlin backends or Kotlin Multiplatform modules.",
-      "words": 1059,
+      "words": 1561,
       "skill_md_lines": 117,
-      "reference_files": 0,
-      "code_examples": 1,
+      "reference_files": 1,
+      "code_examples": 6,
       "checklist_items": 6,
       "rationalizations": 3,
       "has_checklist": true
@@ -437,10 +449,10 @@
       "name": "ccs-php",
       "category": "Languages and frameworks",
       "description": "PHP coding standard (8.3+) - Composer, PSR-1, PSR-4 autoloading and PER Coding Style (PSR-12 successor), PHP-CS-Fixer or PHP_CodeSniffer, PHPStan or Psalm at high levels, strict types, typed properties, enums and readonly classes, exceptions, dependency injection, Laravel and Symfony conventions, database access with PDO, Eloquent and Doctrine pitfalls, security (SQL injection, XSS, CSRF, file uploads, sessions), testing with PHPUnit or Pest, and performance with OPcache. Use when writing, reviewing, refactoring or setting up PHP code, Laravel or Symfony applications, WordPress plugins or PHP CI.",
-      "words": 1057,
+      "words": 1433,
       "skill_md_lines": 139,
-      "reference_files": 0,
-      "code_examples": 1,
+      "reference_files": 1,
+      "code_examples": 7,
       "checklist_items": 6,
       "rationalizations": 3,
       "has_checklist": true
@@ -545,10 +557,10 @@
       "name": "ccs-ruby",
       "category": "Languages and frameworks",
       "description": "Ruby and Rails coding standard - Ruby 3.3+, Bundler, RuboCop with rubocop-rails and rubocop-rspec, naming, idioms, frozen string literals, error handling, Sorbet or RBS typing, Rails conventions (skinny controllers, service objects, strong parameters, ActiveRecord pitfalls and N+1, migrations), background jobs with Sidekiq or GoodJob, security with Brakeman, testing with RSpec or Minitest and FactoryBot, and performance. Use when writing, reviewing, refactoring or setting up Ruby code, Rails applications, gems or Ruby CI.",
-      "words": 942,
+      "words": 1311,
       "skill_md_lines": 109,
-      "reference_files": 0,
-      "code_examples": 0,
+      "reference_files": 1,
+      "code_examples": 6,
       "checklist_items": 6,
       "rationalizations": 3,
       "has_checklist": true
@@ -557,10 +569,10 @@
       "name": "ccs-rust",
       "category": "Languages and frameworks",
       "description": "Rust coding standard - Cargo workspaces, rust-toolchain pinning, rustfmt and clippy (pedantic where sensible), naming per RFC 430, ownership and borrowing idioms, error handling with thiserror and anyhow, Result and Option combinators, traits and generics, unsafe code policy, async with Tokio, concurrency, API design per Rust API Guidelines, logging with tracing, testing (unit, integration, doc tests, proptest, insta), cargo audit and cargo deny, and performance. Use when writing, reviewing, refactoring or setting up Rust crates, services, CLIs or Rust CI.",
-      "words": 1126,
+      "words": 1532,
       "skill_md_lines": 147,
-      "reference_files": 0,
-      "code_examples": 2,
+      "reference_files": 1,
+      "code_examples": 7,
       "checklist_items": 6,
       "rationalizations": 3,
       "has_checklist": true
@@ -629,10 +641,10 @@
       "name": "ccs-swift",
       "category": "Languages and frameworks",
       "description": "Swift coding standard for iOS, macOS and server-side Swift - Swift 6 strict concurrency, Swift Package Manager, SwiftFormat or swift-format and SwiftLint, API Design Guidelines naming, value types, optionals, error handling with typed throws, protocols and generics, async/await, actors and Sendable, SwiftUI architecture and state management, Keychain and data protection, networking, testing with Swift Testing and XCTest, accessibility and performance. Use when writing, reviewing, refactoring or setting up Swift code, iOS or macOS apps, Swift packages, Vapor services or Swift CI.",
-      "words": 1090,
+      "words": 1673,
       "skill_md_lines": 137,
-      "reference_files": 0,
-      "code_examples": 1,
+      "reference_files": 1,
+      "code_examples": 6,
       "checklist_items": 6,
       "rationalizations": 3,
       "has_checklist": true

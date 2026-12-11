@@ -5,7 +5,7 @@ description: Java coding standard (21 LTS+) - Gradle or Maven builds with versio
 
 # Java Standard
 
-Modern, immutable-by-default Java. Google Java Style and Effective Java (3rd ed.) are the foundation.
+Modern, immutable-by-default Java. Google Java Style and Effective Java (3rd ed.) are the foundation. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

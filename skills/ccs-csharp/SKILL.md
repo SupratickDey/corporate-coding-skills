@@ -5,7 +5,7 @@ description: C# and .NET coding standard (.NET 8/9/10 LTS) - SDK-style projects,
 
 # C# and .NET Standard
 
-Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and Framework Design Guidelines are the foundation.
+Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and Framework Design Guidelines are the foundation. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

@@ -14,7 +14,7 @@ Data pipelines are production software whose bugs are silent: wrong numbers look
 - dbt, Dataform, Spark, Beam/Dataflow, Flink, Airflow, Dagster, Prefect work.
 - Data quality incidents and backfills.
 
-Also load `ccs-sql` for SQL style and `ccs-bigquery-dataform` for BigQuery-specific rules.
+Also load `ccs-data-modeling` for fact and dimension design, `ccs-sql` for SQL style and `ccs-bigquery-dataform` for BigQuery-specific rules.
 
 ## Architecture
 

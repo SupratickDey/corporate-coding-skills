@@ -45,7 +45,7 @@ CATEGORIES: dict[str, list[str]] = {
         "ccs-observability", "ccs-performance", "ccs-ci-cd", "ccs-containers-kubernetes",
     ],
     "Data and AI": [
-        "ccs-data-engineering", "ccs-genai-engineering", "ccs-sql", "ccs-bigquery-dataform",
+        "ccs-data-engineering", "ccs-data-modeling", "ccs-genai-engineering", "ccs-sql", "ccs-bigquery-dataform",
         "ccs-snowflake", "ccs-clickhouse", "ccs-dbt",
     ],
     "Languages and frameworks": [

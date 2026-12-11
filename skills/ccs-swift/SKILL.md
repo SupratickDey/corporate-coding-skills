@@ -5,7 +5,7 @@ description: Swift coding standard for iOS, macOS and server-side Swift - Swift 
 
 # Swift Standard
 
-Safe, expressive Swift following the Swift API Design Guidelines. Clarity at the point of use is the top priority.
+Safe, expressive Swift following the Swift API Design Guidelines. Clarity at the point of use is the top priority. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

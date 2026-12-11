@@ -5,7 +5,7 @@ description: dbt (dbt Core, dbt Fusion and dbt Cloud) standard - project structu
 
 # dbt Standard
 
-dbt turns SQL transformations into a tested, documented, version-controlled software project. These rules follow dbt Labs' best practice guides. Also load `ccs-sql`, `ccs-data-engineering` and the warehouse skill (`ccs-bigquery-dataform`, `ccs-snowflake`, `ccs-clickhouse`).
+dbt turns SQL transformations into a tested, documented, version-controlled software project. These rules follow dbt Labs' best practice guides. Also load `ccs-data-modeling` (grain, facts, dimensions, SCDs), `ccs-sql`, `ccs-data-engineering` and the warehouse skill (`ccs-bigquery-dataform`, `ccs-snowflake`, `ccs-clickhouse`).
 
 ## Project structure
 

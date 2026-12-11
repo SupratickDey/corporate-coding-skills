@@ -1,6 +1,6 @@
 {
   "name": "corporate-coding-skills",
   "version": "1.0.0",
-  "description": "Corporate coding standards for AI coding agents: engineering workflow, testing, review, security and 23 language and stack skills.",
+  "description": "Corporate coding standards for AI coding agents: engineering workflow, testing, review, security and 26 language and stack skills.",
   "contextFileName": "context/STANDARDS.md"
 }

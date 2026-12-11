@@ -5,7 +5,7 @@ description: Kotlin coding standard for JVM backends and Android - Gradle Kotlin
 
 # Kotlin Standard
 
-Idiomatic, null-safe, immutable Kotlin. Kotlin coding conventions and Android Kotlin style guide are the foundation.
+Idiomatic, null-safe, immutable Kotlin. Kotlin coding conventions and Android Kotlin style guide are the foundation. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

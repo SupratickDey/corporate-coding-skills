@@ -182,7 +182,8 @@ Before you report a task complete:
 | Service boundaries, sagas, resilience patterns | `ccs-microservices-design` |
 | Kafka, RabbitMQ, Pub/Sub, SQS, events and queues | `ccs-messaging-queues` |
 | HTTP, gRPC, GraphQL, webhook API design | `ccs-api-design` |
-| Schema design, indexes, migrations, datastore choice | `ccs-database-design` |
+| Normalised application schema design, indexes, migrations, datastore choice | `ccs-database-design` |
+| Analytical models: star schemas, facts, dimensions, SCDs, Data Vault | `ccs-data-modeling` |
 | Catalogs, lineage, data contracts, service catalog | `ccs-metadata-management` |
 | Logging, metrics, tracing, SLOs, alerts | `ccs-observability` |
 | Refactoring or legacy code | `ccs-refactoring` |

@@ -5,7 +5,7 @@ description: Ruby and Rails coding standard - Ruby 3.3+, Bundler, RuboCop with r
 
 # Ruby and Rails Standard
 
-Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Guide (enforced by RuboCop) are the foundation.
+Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Guide (enforced by RuboCop) are the foundation. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

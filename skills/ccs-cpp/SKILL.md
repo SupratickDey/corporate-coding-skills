@@ -5,7 +5,7 @@ description: Modern C++ coding standard (C++20/23) per C++ Core Guidelines - CMa
 
 # C++ Standard
 
-Modern C++ with value semantics, RAII and zero raw ownership. The C++ Core Guidelines are the foundation; the Guidelines Support Library (GSL) helps where needed.
+Modern C++ with value semantics, RAII and zero raw ownership. The C++ Core Guidelines are the foundation; the Guidelines Support Library (GSL) helps where needed. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

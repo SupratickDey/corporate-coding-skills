@@ -5,7 +5,7 @@ description: PHP coding standard (8.3+) - Composer, PSR-1, PSR-4 autoloading and
 
 # PHP Standard
 
-Modern, strictly typed PHP. PHP-FIG standards (PSR-1, PSR-4, PER Coding Style) and PHP The Right Way are the foundation.
+Modern, strictly typed PHP. PHP-FIG standards (PSR-1, PSR-4, PER Coding Style) and PHP The Right Way are the foundation. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

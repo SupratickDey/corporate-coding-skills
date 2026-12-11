@@ -2,14 +2,14 @@
 
 Production-grade engineering standards packaged as **Agent Skills** for **Claude Code**, **OpenAI Codex** and **Gemini CLI**. One library covers the full software lifecycle (planning, testing, debugging, review, security, compliance, architecture, delivery and operations) and 26 languages and data platforms. It turns a coding agent into an engineer that follows your organisation's rules by default.
 
-![Skills](https://img.shields.io/badge/skills-53-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
+![Skills](https://img.shields.io/badge/skills-54-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
 
 ![Library overview: stat tiles, skills by category and most detailed skills](docs/assets/overview.png)
 
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 53 | 26 | 27 | 74,282 | 151 | 366 | 204 |
+| 54 | 26 | 28 | 84,135 | 209 | 381 | 209 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.
@@ -35,13 +35,13 @@ Coding agents are fast, but without guidance they default to generic habits: the
 This library fixes that by giving every agent the same playbook, written the way senior engineers actually work:
 
 - **One source of truth, three agents.** The same `SKILL.md` files work in Claude Code, Codex and Gemini CLI through the open Agent Skills format.
-- **Progressive disclosure.** Agents see only each skill's name and description until a task needs it, so 53 skills cost almost no context.
+- **Progressive disclosure.** Agents see only each skill's name and description until a task needs it, so 54 skills cost almost no context.
 - **Built to be followed, not admired.** Every skill has a workflow, concrete rules, good and bad code, a verification checklist, and a table of common excuses with rebuttals.
 - **Generic and adoptable.** No company names or proprietary tools. Fork it, set your own baseline in one file, and roll it out.
 
 ## Key insights
 
-- **Covers the whole lifecycle, not just syntax.** 27 of the 53 skills are cross-language standards: planning, TDD, debugging, review, refactoring, documentation, git, API and database design, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
+- **Covers the whole lifecycle, not just syntax.** 28 of the 54 skills are cross-language standards: planning, TDD, debugging, review, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
 - **Security and compliance are first-class.** Secure coding (OWASP Top 10, API Top 10, LLM risks, GDPR/DPDP/CCPA/HIPAA data handling), security testing and DevSecOps, and an IT standards skill. That skill maps the work to ISO/IEC 27001, NIST SSDF, NIST CSF, OWASP ASVS, SOC 2, PCI DSS, SLSA, CIS, ISO/IEC 25010, ISO/IEC 29119, WCAG 2.2, ITIL 4 and DORA metrics, and lists the evidence engineers must leave for audits.
 - **Every popular language and data platform.** Python, JavaScript/TypeScript, Java, Kotlin, C#, Go, Rust, C, C++, PHP, Ruby, Swift, Dart/Flutter, Scala, Elixir, R, React, HTML/CSS, SQL, BigQuery and Dataform, Snowflake, ClickHouse, dbt, Bash, PowerShell and Terraform/OpenTofu.
 - **Every skill ends with a verification checklist.** 100% of skills define a done checklist, so agents verify their work instead of claiming success.
@@ -145,7 +145,7 @@ Then run `/skills list` to confirm.
 | `ccs-system-design` | Tier 1 to Tier 3 criticality with required SLOs, DR and controls; 3-tier architecture; scaling; capacity; design review template |
 | `ccs-microservices-design` | Bounded contexts, modular monolith first, data ownership, resilience patterns, sagas, outbox |
 | `ccs-api-design` | REST, gRPC, GraphQL, events and webhooks; RFC 9457 errors; pagination; idempotency; versioning |
-| `ccs-database-design` | Modelling, constraints, indexing, transactions, zero-downtime migrations, multi-tenancy |
+| `ccs-database-design` | Schema creation workflow, normalisation to BCNF, full worked PostgreSQL schema, constraints, indexing, zero-downtime migrations, multi-tenancy |
 | `ccs-messaging-queues` | Kafka, RabbitMQ, Pub/Sub, SQS, Service Bus; delivery semantics, ordering, DLQs, schemas |
 | `ccs-naming-conventions` | One naming standard for code, files, repos, DB objects, APIs, events, metrics, cloud resources, Kubernetes |
 | `ccs-project-structure` | Repository files, hexagonal layout, reference layouts for every major stack, monorepo vs polyrepo |
@@ -166,6 +166,7 @@ Then run `/skills list` to confirm.
 | Skill | Use it for |
 | --- | --- |
 | `ccs-data-engineering` | Layered pipelines, idempotent incremental loads, contracts, quality tests, orchestration, streaming |
+| `ccs-data-modeling` | Kimball star schemas, grain, fact and dimension types, SCD types 0 to 7, Data Vault, OBT, platform physical design, worked mart from the application schema |
 | `ccs-genai-engineering` | Prompts as code, structured outputs, RAG, agents and tools, prompt injection defence, evals, cost |
 | `ccs-sql` | Formatting, CTEs, NULL semantics, window functions, parameterization, plans, dialect notes |
 | `ccs-bigquery-dataform` | Partitioning, clustering, cost control, security, Dataform SQLX, assertions, unit tests, releases |
@@ -253,7 +254,7 @@ To rename the prefix, replace `ccs-` across `skills/`, `context/` and `README.md
   marketplace.json        Claude Code marketplace (this repo is installable directly)
 gemini-extension.json     Gemini CLI extension manifest (skills/ plus context file)
 context/STANDARDS.md      Always-on baseline, shipped as AGENTS.md and Gemini context
-skills/ccs-*/             53 skills: SKILL.md plus optional references/
+skills/ccs-*/             54 skills: SKILL.md plus optional references/
 templates/                CLAUDE.md and GEMINI.md templates for projects
 install.sh, install.ps1   Installers for macOS, Linux and Windows
 scripts/

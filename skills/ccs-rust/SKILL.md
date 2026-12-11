@@ -5,7 +5,7 @@ description: Rust coding standard - Cargo workspaces, rust-toolchain pinning, ru
 
 # Rust Standard
 
-Safe, explicit, idiomatic Rust. The Rust API Guidelines, the Rust Book and Clippy are the foundation.
+Safe, explicit, idiomatic Rust. The Rust API Guidelines, the Rust Book and Clippy are the foundation. Worked examples (services, error mapping, concurrency, data access and tests) are in `references/examples.md`.
 
 ## Toolchain baseline
 

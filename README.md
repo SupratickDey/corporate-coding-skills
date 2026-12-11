@@ -2,14 +2,14 @@
 
 Production-grade engineering standards packaged as **Agent Skills** for **Claude Code**, **OpenAI Codex** and **Gemini CLI**. One library covers the full software lifecycle (planning, testing, debugging, review, security, compliance, architecture, delivery and operations) and 26 languages and data platforms. It turns a coding agent into an engineer that follows your organisation's rules by default.
 
-![Skills](https://img.shields.io/badge/skills-54-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
+![Skills](https://img.shields.io/badge/skills-59-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
 
 ![Library overview: stat tiles, skills by category and most detailed skills](docs/assets/overview.png)
 
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 54 | 26 | 28 | 84,135 | 209 | 381 | 209 |
+| 59 | 26 | 33 | 94,695 | 240 | 412 | 233 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.
@@ -35,15 +35,17 @@ Coding agents are fast, but without guidance they default to generic habits: the
 This library fixes that by giving every agent the same playbook, written the way senior engineers actually work:
 
 - **One source of truth, three agents.** The same `SKILL.md` files work in Claude Code, Codex and Gemini CLI through the open Agent Skills format.
-- **Progressive disclosure.** Agents see only each skill's name and description until a task needs it, so 54 skills cost almost no context.
+- **Progressive disclosure.** Agents see only each skill's name and description until a task needs it, so 59 skills cost almost no context.
 - **Built to be followed, not admired.** Every skill has a workflow, concrete rules, good and bad code, a verification checklist, and a table of common excuses with rebuttals.
 - **Generic and adoptable.** No company names or proprietary tools. Fork it, set your own baseline in one file, and roll it out.
 
 ## Key insights
 
-- **Covers the whole lifecycle, not just syntax.** 28 of the 54 skills are cross-language standards: planning, TDD, debugging, review, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
+- **Covers the whole lifecycle, not just syntax.** 33 of the 59 skills are cross-language standards: planning, TDD, debugging, review, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
 - **Security and compliance are first-class.** Secure coding (OWASP Top 10, API Top 10, LLM risks, GDPR/DPDP/CCPA/HIPAA data handling), security testing and DevSecOps, and an IT standards skill. That skill maps the work to ISO/IEC 27001, NIST SSDF, NIST CSF, OWASP ASVS, SOC 2, PCI DSS, SLSA, CIS, ISO/IEC 25010, ISO/IEC 29119, WCAG 2.2, ITIL 4 and DORA metrics, and lists the evidence engineers must leave for audits.
 - **Every popular language and data platform.** Python, JavaScript/TypeScript, Java, Kotlin, C#, Go, Rust, C, C++, PHP, Ruby, Swift, Dart/Flutter, Scala, Elixir, R, React, HTML/CSS, SQL, BigQuery and Dataform, Snowflake, ClickHouse, dbt, Bash, PowerShell and Terraform/OpenTofu.
+- **A professional codebase by default.** No em dashes, en dashes or emojis anywhere (code, comments, logs, UI text, docs, commits), enforced by a checker that ships with the library and runs in this repository's own CI.
+- **Ready-made subagents.** The Claude Code plugin includes a code reviewer, a security reviewer, a test engineer and a performance investigator, so writing and reviewing are done by separate agents.
 - **Every skill ends with a verification checklist.** 100% of skills define a done checklist, so agents verify their work instead of claiming success.
 - **Anti-rationalization tables.** Over 200 common excuses ("it is just a script", "we will add tests later") are paired with the reason they fail, which keeps agents from talking themselves out of the rules.
 
@@ -63,7 +65,7 @@ Or copy the skills into your user or project folder:
 ```bash
 git clone https://github.com/SupratickDey/corporate-coding-skills.git
 cd corporate-coding-skills
-./install.sh --claude                       # ~/.claude/skills
+./install.sh --claude                       # ~/.claude/skills and ~/.claude/agents
 ./install.sh --project ~/src/my-service     # my-service/.claude/skills and .agents/skills
 ```
 
@@ -109,7 +111,7 @@ Then run `/skills list` to confirm.
 | `--project DIR` | Install into a repository and create `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` when absent |
 | `--link` | Symlink instead of copy, so `git pull` updates every agent |
 | `--only ccs-python,ccs-go` | Install a subset |
-| `--uninstall` | Remove installed `ccs-*` skills |
+| `--uninstall` | Remove installed `ccs-*` skills and agents |
 | `--dry-run` | Show what would change |
 
 ## Skill catalog
@@ -128,6 +130,8 @@ Then run `/skills list` to confirm.
 | `ccs-refactoring` | Smells and refactorings, characterization tests, strangler fig, branch by abstraction |
 | `ccs-documentation` | README, ADR, runbook and postmortem templates, docstring formats per language |
 | `ccs-git-workflow` | Trunk-based branching, Conventional Commits, PR template, SemVer, recovery recipes |
+| `ccs-code-comments-and-style` | When and how to comment, doc comments, TODO format, absolute ban on em dashes and emojis, message wording, a text style checker for pre-commit and CI |
+| `ccs-ai-assisted-development` | Responsible LLM usage, agent security, context and memory efficiency, subagent orchestration patterns, token and cost discipline |
 
 ### Security, quality and compliance
 
@@ -156,7 +160,10 @@ Then run `/skills list` to confirm.
 
 | Skill | Use it for |
 | --- | --- |
-| `ccs-observability` | Structured logs, OpenTelemetry, RED and USE, SLOs and burn-rate alerts, dashboards, health checks |
+| `ccs-observability` | OpenTelemetry instrumentation, RED and USE, SLO design, dashboards, health checks |
+| `ccs-logging` | Structured JSON logs, levels, message wording, redaction, correlation, audit and security events, retention, logger setup per language |
+| `ccs-monitoring-alerting` | What to monitor per component, SLO burn-rate alerts, a ready alert catalog, synthetics, dashboards, on-call hygiene |
+| `ccs-profiling` | CPU and memory profiling per language, leak hunting, GC and container limits, continuous profiling, memory-efficient code |
 | `ccs-performance` | Measure first, profilers per language, common bottlenecks, caching rules, load testing, cloud cost |
 | `ccs-ci-cd` | Stages and gates, build once and promote, OIDC, SLSA, deployment strategies, change management |
 | `ccs-containers-kubernetes` | Secure Dockerfiles, pod security, probes, resources, network policies, GitOps |
@@ -254,7 +261,7 @@ To rename the prefix, replace `ccs-` across `skills/`, `context/` and `README.md
   marketplace.json        Claude Code marketplace (this repo is installable directly)
 gemini-extension.json     Gemini CLI extension manifest (skills/ plus context file)
 context/STANDARDS.md      Always-on baseline, shipped as AGENTS.md and Gemini context
-skills/ccs-*/             54 skills: SKILL.md plus optional references/
+skills/ccs-*/             59 skills: SKILL.md plus optional references/
 templates/                CLAUDE.md and GEMINI.md templates for projects
 install.sh, install.ps1   Installers for macOS, Linux and Windows
 scripts/
@@ -264,6 +271,7 @@ docs/
   stats.json              Generated statistics
   dashboard.html          Generated dashboard with full data table
   assets/                 README screenshots
+agents/                   Claude Code subagents: code reviewer, security reviewer, test engineer, performance investigator
 AGENTS.md, CLAUDE.md      Instructions for agents working on this repository
 ```
 
@@ -271,7 +279,7 @@ AGENTS.md, CLAUDE.md      Instructions for agents working on this repository
 
 Every pull request runs `.github/workflows/validate.yml`:
 
-- `scripts/validate_skills.py`: frontmatter, names that match directories, description length, `SKILL.md` under 500 lines, references that exist, cross-references to real skills, no em dashes, arrow characters or emojis, manifest versions in sync.
+- `scripts/validate_skills.py`: frontmatter, names that match directories, description length, `SKILL.md` under 500 lines, references that exist, cross-references to real skills, manifest versions in sync, and no em dashes, en dashes, emojis, arrows, smart quotes or invisible characters in any text file of the repository.
 - `claude plugin validate .` for the Claude Code plugin and marketplace manifests.
 - ShellCheck on `install.sh` and PSScriptAnalyzer on `install.ps1`.
 - `scripts/build_stats.py --no-png` to confirm statistics regenerate.

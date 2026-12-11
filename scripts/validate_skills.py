@@ -7,7 +7,7 @@ Checks:
   * SKILL.md stays under 500 lines (progressive disclosure: move detail to references/)
   * every `references/...` path mentioned in SKILL.md exists
   * every `ccs-*` skill referenced in any markdown file exists
-  * no em dashes, en dashes, arrow characters or emojis in any markdown or JSON file
+  * no em dashes, en dashes, arrows, emojis, smart quotes or invisible characters in any text file
   * JSON manifests parse and agree on versions
 
 Exit code 0 when everything passes, 1 otherwise.
@@ -29,15 +29,20 @@ SKILL_REF_RE = re.compile(r"`(ccs-[a-z0-9-]+)`")
 REFERENCE_PATH_RE = re.compile(r"`?(references/[A-Za-z0-9_./-]+\.md)`?")
 BANNED_CHARS = re.compile(
     "["
-    "–—"            # en dash, em dash
-    "←-⇿"           # arrows block
-    "⟰-⟿"           # supplemental arrows A
-    "⤀-⥿"           # supplemental arrows B
-    "⬀-⯿"           # misc symbols and arrows
+    "\u2013\u2014"            # en dash, em dash
+    "\u2018\u2019\u201c\u201d"  # smart quotes
+    "\u2026\u00a0"            # ellipsis character, non-breaking space
+    "\u200b-\u200d"           # zero-width characters
+    "\u202a-\u202e\u2066-\u2069"  # bidirectional controls
+    "\u2190-\u21ff"           # arrows block
+    "\u27f0-\u27ff"           # supplemental arrows A
+    "\u2900-\u297f"           # supplemental arrows B
+    "\u2b00-\u2bff"           # misc symbols and arrows
     "\U0001f300-\U0001faff"   # emoji and pictographs
-    "☀-➿"           # misc symbols and dingbats
+    "\u2600-\u27bf"           # misc symbols and dingbats
     "]"
 )
+BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".zip", ".pdf", ".woff", ".woff2"}
 MAX_LINES = 500
 MAX_DESCRIPTION = 1024
 
@@ -93,6 +98,16 @@ def main() -> int:
         for ref in set(SKILL_REF_RE.findall(text)):
             if ref not in known and not ref.endswith("-"):
                 errors.append(f"{rel}: references unknown skill `{ref}`")
+
+    # Professional text style applies to every text file in the repository, not only Markdown.
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or ".git" in path.parts or path.suffix.lower() in BINARY_SUFFIXES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        rel = path.relative_to(ROOT)
         for lineno, line in enumerate(text.splitlines(), start=1):
             match = BANNED_CHARS.search(line)
             if match:

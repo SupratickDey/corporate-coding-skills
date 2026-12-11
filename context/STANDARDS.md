@@ -29,8 +29,10 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 
 ## 4. Writing style (comments, docs, commits, PRs, agent reports)
 
-- Concise, plain, authoritative. Explain *why*, not what the code already says.
-- No em dashes (use a hyphen or rewrite), no arrow characters (write "to" or "then"), no emojis.
+- Concise, plain, authoritative, professional. Explain *why*, not what the code already says.
+- **No em dashes, en dashes or emojis anywhere in the codebase**: not in code, comments, strings, logs, error messages, UI text, docs, commits or PRs. Also no arrow characters, smart quotes or invisible characters. Enforce with `check_text_style.py` from `ccs-code-comments-and-style`.
+- Comments explain intent and constraints; no commented-out code; `TODO(PROJ-123): reason` format only.
+- Logs are structured JSON with constant lowercase messages and data in fields; never log secrets or personal data (see `ccs-logging`).
 - Commits follow Conventional Commits and reference the work item, for example `feat(billing): add proration for mid-cycle upgrades (PROJ-142)`.
 
 ## 5. Skill map
@@ -56,7 +58,12 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 | Normalised application schema design, indexes, migrations, datastore choice | `ccs-database-design` |
 | Analytical models: star schemas, facts, dimensions, SCDs, Data Vault | `ccs-data-modeling` |
 | Catalogs, lineage, data contracts, service catalog | `ccs-metadata-management` |
-| Logging, metrics, tracing, SLOs, alerts | `ccs-observability` |
+| Instrumentation, tracing, SLO design | `ccs-observability` |
+| Log statements, logger setup, audit logs, redaction | `ccs-logging` |
+| What to monitor, alert rules, dashboards, on-call | `ccs-monitoring-alerting` |
+| CPU and memory profiling, leaks, memory-efficient code | `ccs-profiling` |
+| Comments, docstrings, text style (no em dashes, no emojis), message wording | `ccs-code-comments-and-style` |
+| Using LLMs and AI agents, context efficiency, subagent orchestration | `ccs-ai-assisted-development` |
 | Refactoring or legacy code | `ccs-refactoring` |
 | READMEs, ADRs, runbooks, postmortems, docstrings | `ccs-documentation` |
 | Slow code, memory, cloud cost | `ccs-performance` |

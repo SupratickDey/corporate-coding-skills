@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-11
+
+### Added
+
+- `ccs-code-comments-and-style`: commenting standard, doc comments, task markers, message wording, and an absolute ban on em dashes, en dashes, emojis, arrows, smart quotes and invisible characters anywhere in a codebase, with `check_text_style.py` for pre-commit and CI.
+- `ccs-logging`: structured logging, levels, wording, redaction, correlation, audit and security events, retention, and logger setup for Python, Go, Node.js, Java, .NET and Rust.
+- `ccs-monitoring-alerting`: monitoring per component type, SLO burn-rate alerts, a starter alert catalog with example rules, synthetics, dashboards and on-call hygiene.
+- `ccs-profiling`: CPU and memory profiling methodology, leak hunting, runtime and container memory settings, continuous profiling, memory-efficient coding, and commands per language.
+- `ccs-ai-assisted-development`: responsible LLM usage, agent security, context and memory efficiency, subagent orchestration patterns, and token and cost discipline.
+- Claude Code subagents in `agents/`: code reviewer, security reviewer, test engineer and performance investigator. Installers deploy them.
+
+### Changed
+
+- The validator now checks every text file in the repository (not only Markdown and JSON) for banned characters, including smart quotes and invisible characters.
+- Baseline standards state the text style rules as absolute and point to the logging, monitoring and profiling skills.
+
+### Fixed
+
+- Two Python scripts contained literal en and em dash characters in their source; they now use ASCII escape sequences.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

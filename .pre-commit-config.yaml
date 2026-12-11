@@ -1,0 +1,18 @@
+repos:
+  - repo: local
+    hooks:
+      - id: text-style
+        name: no em dashes, emojis, arrows or smart quotes
+        entry: python3 skills/ccs-code-comments-and-style/scripts/check_text_style.py
+        language: system
+        types: [text]
+      - id: commit-message-style
+        name: commit message text style
+        entry: python3 skills/ccs-code-comments-and-style/scripts/check_text_style.py
+        language: system
+        stages: [commit-msg]
+      - id: validate-skills
+        name: validate skills
+        entry: python3 scripts/validate_skills.py
+        language: system
+        pass_filenames: false

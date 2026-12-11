@@ -31,7 +31,7 @@ CATEGORIES: dict[str, list[str]] = {
     "Engineering workflow": [
         "ccs-engineering-standards", "ccs-plan-and-implement", "ccs-test-driven-development",
         "ccs-systematic-debugging", "ccs-code-review", "ccs-refactoring", "ccs-documentation",
-        "ccs-git-workflow",
+        "ccs-git-workflow", "ccs-code-comments-and-style", "ccs-ai-assisted-development",
     ],
     "Security, quality and compliance": [
         "ccs-secure-coding", "ccs-security-testing", "ccs-it-standards-compliance", "ccs-quality-assurance",
@@ -42,7 +42,8 @@ CATEGORIES: dict[str, list[str]] = {
         "ccs-metadata-management", "ccs-cloud-architecture",
     ],
     "Delivery and operations": [
-        "ccs-observability", "ccs-performance", "ccs-ci-cd", "ccs-containers-kubernetes",
+        "ccs-observability", "ccs-logging", "ccs-monitoring-alerting", "ccs-performance", "ccs-profiling",
+        "ccs-ci-cd", "ccs-containers-kubernetes",
     ],
     "Data and AI": [
         "ccs-data-engineering", "ccs-data-modeling", "ccs-genai-engineering", "ccs-sql", "ccs-bigquery-dataform",

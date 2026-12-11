@@ -100,6 +100,27 @@ function Uninstall-SkillSet {
     Write-Information "removed $($items.Count) skills from $Destination" -InformationAction Continue
 }
 
+function Sync-AgentSet {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)] [string] $Destination,
+        [switch] $Remove
+    )
+    $agentsSrc = Join-Path $repoDir 'agents'
+    if (-not (Test-Path -LiteralPath $agentsSrc)) { return }
+    if ($Remove) {
+        if (-not (Test-Path -LiteralPath $Destination)) { return }
+        foreach ($item in @(Get-ChildItem -LiteralPath $Destination -Filter 'ccs-*.md')) {
+            if ($PSCmdlet.ShouldProcess($item.FullName, 'Remove agent')) { Remove-Item -LiteralPath $item.FullName -Force }
+        }
+        return
+    }
+    if ($PSCmdlet.ShouldProcess($Destination, 'Install agents')) {
+        New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+        Copy-Item -Path (Join-Path $agentsSrc 'ccs-*.md') -Destination $Destination -Force
+    }
+}
+
 function Invoke-Target {
     [CmdletBinding(SupportsShouldProcess)]
     param(
@@ -121,13 +142,17 @@ $targetArgs = @{ Names = $Only; AsLink = $Link; Remove = $Uninstall }
 $doClaude = $Target -contains 'Claude' -or $Target -contains 'All'
 $doAgents = $Target -contains 'Codex' -or $Target -contains 'Gemini' -or $Target -contains 'All'
 
-if ($doClaude) { Invoke-Target -Destination (Join-Path $homeDir '.claude/skills') @targetArgs }
+if ($doClaude) {
+    Invoke-Target -Destination (Join-Path $homeDir '.claude/skills') @targetArgs
+    Sync-AgentSet -Destination (Join-Path $homeDir '.claude/agents') -Remove:$Uninstall
+}
 if ($doAgents) { Invoke-Target -Destination (Join-Path $homeDir '.agents/skills') @targetArgs }
 
 if ($ProjectPath) {
     if (-not (Test-Path -LiteralPath $ProjectPath -PathType Container)) { throw "project directory does not exist: $ProjectPath" }
     $project = (Resolve-Path -LiteralPath $ProjectPath).Path
     Invoke-Target -Destination (Join-Path $project '.claude/skills') @targetArgs
+    Sync-AgentSet -Destination (Join-Path $project '.claude/agents') -Remove:$Uninstall
     Invoke-Target -Destination (Join-Path $project '.agents/skills') @targetArgs
     if (-not $Uninstall) {
         $files = @{

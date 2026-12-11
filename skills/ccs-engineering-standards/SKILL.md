@@ -127,9 +127,10 @@ Accepted abbreviations: `id`, `url`, `http`, `db`, `ctx`, `cfg`, `err`, `req`, `
 Applies to comments, docstrings, READMEs, ADRs, commit messages, PR descriptions and agent reports.
 
 - Concise, plain, authoritative. Lead with the conclusion.
-- No em dashes; use a hyphen, a comma, or a new sentence.
-- No arrow characters; write "to", "then" or "returns".
-- No emojis.
+- No em dashes or en dashes; use a hyphen, a comma, or a new sentence.
+- No emojis anywhere: code, comments, strings, logs, error messages, UI text, docs, commits, PRs.
+- No arrow characters, smart quotes or invisible characters; write "to", "then" or "returns".
+- These rules are absolute and enforced by `check_text_style.py` (see `ccs-code-comments-and-style`).
 - Use bullet points for lists, tables for comparisons, code blocks for anything copyable.
 - Prefer active voice and concrete numbers ("p95 dropped from 840 ms to 210 ms") over adjectives ("much faster").
 
@@ -185,7 +186,12 @@ Before you report a task complete:
 | Normalised application schema design, indexes, migrations, datastore choice | `ccs-database-design` |
 | Analytical models: star schemas, facts, dimensions, SCDs, Data Vault | `ccs-data-modeling` |
 | Catalogs, lineage, data contracts, service catalog | `ccs-metadata-management` |
-| Logging, metrics, tracing, SLOs, alerts | `ccs-observability` |
+| Instrumentation, tracing, SLO design | `ccs-observability` |
+| Log statements, logger setup, audit logs, redaction | `ccs-logging` |
+| What to monitor, alert rules, dashboards, on-call | `ccs-monitoring-alerting` |
+| CPU and memory profiling, leaks, memory-efficient code | `ccs-profiling` |
+| Comments, docstrings, text style (no em dashes, no emojis), message wording | `ccs-code-comments-and-style` |
+| Using LLMs and AI agents, context efficiency, subagent orchestration | `ccs-ai-assisted-development` |
 | Refactoring or legacy code | `ccs-refactoring` |
 | READMEs, ADRs, runbooks, postmortems, docstrings | `ccs-documentation` |
 | Slow code, memory, cloud cost | `ccs-performance` |

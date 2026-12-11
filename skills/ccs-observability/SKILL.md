@@ -5,7 +5,7 @@ description: Observability standard - structured JSON logging with levels and co
 
 # Observability
 
-If you cannot see it, you cannot operate it. Every production service must answer three questions quickly: Is it healthy? What is broken? Why?
+If you cannot see it, you cannot operate it. Every production service must answer three questions quickly: Is it healthy? What is broken? Why? This skill covers instrumentation and SLO design; detailed rules live in `ccs-logging` (log statements and audit logs), `ccs-monitoring-alerting` (what to watch and alert on) and `ccs-profiling` (CPU and memory).
 
 ## When to use
 

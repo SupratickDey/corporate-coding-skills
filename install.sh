@@ -6,17 +6,17 @@
 #   ./install.sh [--claude] [--codex] [--gemini] [--all] [--project DIR] [--link] [--only a,b] [--uninstall] [--dry-run]
 #
 # Targets:
-#   --claude        User scope for Claude Code:        ~/.claude/skills/
+#   --claude        User scope for Claude Code:        ~/.claude/skills/ and ~/.claude/agents/
 #   --codex         User scope for Codex CLI:          ~/.agents/skills/   (also read by Gemini CLI)
 #   --gemini        User scope for Gemini CLI:         ~/.agents/skills/   (alias of --codex location)
 #   --all           All of the above (default when no target is given)
-#   --project DIR   Repository scope: DIR/.claude/skills and DIR/.agents/skills, plus AGENTS.md,
+#   --project DIR   Repository scope: DIR/.claude/skills, DIR/.claude/agents and DIR/.agents/skills, plus AGENTS.md,
 #                   CLAUDE.md and GEMINI.md if they do not already exist
 #
 # Options:
 #   --link          Symlink skills instead of copying (stays in sync with this checkout)
 #   --only LIST     Comma-separated skill names to install (default: all)
-#   --uninstall     Remove previously installed ccs-* skills from the selected targets
+#   --uninstall     Remove previously installed ccs-* skills and agents from the selected targets
 #   --dry-run       Print actions without changing anything
 #   -h, --help      Show this help
 
@@ -25,6 +25,7 @@ set -Eeuo pipefail
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPO_DIR
 readonly SKILLS_SRC="${REPO_DIR}/skills"
+readonly AGENTS_SRC="${REPO_DIR}/agents"
 
 log() { printf '%s\n' "$*" >&2; }
 die() { log "error: $*"; exit 1; }
@@ -128,10 +129,38 @@ apply() {
   if [[ "${uninstall}" == true ]]; then uninstall_from "${dest}"; else install_into "${dest}"; fi
 }
 
+# Claude Code subagents (agents/*.md). Codex and Gemini CLI use the skills only.
+apply_agents() {
+  local dest="$1" file count=0
+  [[ -d "${AGENTS_SRC}" ]] || return 0
+  if [[ "${uninstall}" == true ]]; then
+    [[ -d "${dest}" ]] || return 0
+    for file in "${dest}"/ccs-*.md; do
+      [[ -e "${file}" || -L "${file}" ]] || continue
+      run rm -f -- "${file}"
+      count=$((count + 1))
+    done
+    log "removed ${count} agents from ${dest}"
+    return 0
+  fi
+  run mkdir -p -- "${dest}"
+  for file in "${AGENTS_SRC}"/ccs-*.md; do
+    [[ -f "${file}" ]] || continue
+    if [[ "${mode}" == "link" ]]; then
+      run ln -sfn -- "${file}" "${dest}/$(basename -- "${file}")"
+    else
+      run cp -- "${file}" "${dest}/"
+    fi
+    count=$((count + 1))
+  done
+  log "installed ${count} agents into ${dest} (${mode})"
+}
+
 [[ -d "${SKILLS_SRC}" ]] || die "skills directory not found at ${SKILLS_SRC}"
 
 if [[ "${want_claude}" == true ]]; then
   apply "${HOME}/.claude/skills"
+  apply_agents "${HOME}/.claude/agents"
 fi
 if [[ "${want_agents}" == true ]]; then
   apply "${HOME}/.agents/skills"
@@ -140,6 +169,7 @@ if [[ -n "${project_dir}" ]]; then
   [[ -d "${project_dir}" ]] || die "project directory does not exist: ${project_dir}"
   project_dir="$(cd -- "${project_dir}" && pwd)"
   apply "${project_dir}/.claude/skills"
+  apply_agents "${project_dir}/.claude/agents"
   apply "${project_dir}/.agents/skills"
   if [[ "${uninstall}" == false ]]; then
     write_if_absent "${REPO_DIR}/context/STANDARDS.md" "${project_dir}/AGENTS.md"

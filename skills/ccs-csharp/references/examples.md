@@ -4,6 +4,9 @@
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddAuthorization();
+builder.Services.AddValidation();   // .NET 10+; on .NET 8/9 use an endpoint filter or FluentValidation
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddScoped<RefundService>();

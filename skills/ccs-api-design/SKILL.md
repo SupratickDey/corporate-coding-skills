@@ -87,14 +87,14 @@ APIs are contracts that outlive the code behind them. Design them deliberately, 
 - Sparse fieldsets if payloads are large: `?fields=id,status,total`.
 
 ### Idempotency and concurrency
-- All POST endpoints that create or charge accept an `Idempotency-Key` header. Store key, request hash and response for at least 24 hours; replay the stored response for repeats; return `409` (or `422`) if the same key arrives with a different body.
+- All POST endpoints that create or charge accept an `Idempotency-Key` header. Store key, request hash and response for at least 24 hours; replay the stored response for repeats; return `422` if the same key arrives with a different body and `409` (with `Retry-After`) while the original request is still in progress.
 - Optimistic concurrency with `ETag` and `If-Match` on updates; return `412` on mismatch.
 
 ### Versioning and evolution
 - Major version in the path (`/v1/`) for public HTTP APIs. Additive changes do not bump the version.
 - **Non-breaking**: adding optional request fields, adding response fields, adding endpoints, adding enum values (if clients were told to tolerate unknowns).
 - **Breaking**: removing or renaming fields, changing types or meaning, making optional fields required, changing status codes, tightening validation, changing defaults, changing URL structure.
-- Deprecation: announce, mark in the spec (`deprecated: true`), send `Deprecation` and `Sunset` headers (RFC 8594), monitor usage, remove only after the sunset date and when usage is zero or contractually allowed.
+- Deprecation: announce, mark in the spec (`deprecated: true`), send `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers with a `Link` rel="deprecation", monitor usage, remove only after the sunset date and when usage is zero or contractually allowed.
 
 ### Security and limits
 - Authenticate every request (OAuth 2.1 bearer tokens or mTLS for service-to-service). Authorize at object level (see `ccs-secure-coding`).

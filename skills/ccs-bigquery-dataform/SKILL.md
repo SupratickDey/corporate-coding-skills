@@ -88,6 +88,7 @@ config {
     partitionBy: "DATE(order_ts)",
     clusterBy: ["customer_id", "status"],
     requirePartitionFilter: true,
+    updatePartitionFilter: "order_ts >= timestamp_sub(current_timestamp(), interval 35 day)",
     partitionExpirationDays: 2555,
     labels: { owner: "team-data-commerce", tier: "1" }
   },
@@ -105,7 +106,11 @@ config {
 
 pre_operations {
   declare lookback_ts default (
-    ${when(incremental(), `select timestamp_sub(max(order_ts), interval 3 day) from ${self()}`, `select timestamp("2000-01-01")`)}
+    ${when(incremental(),
+      `select coalesce(timestamp_sub(max(updated_at), interval 3 day), timestamp("2000-01-01"))
+       from ${self()}
+       where order_ts >= timestamp_sub(current_timestamp(), interval 35 day)`,
+      `select timestamp("2000-01-01")`)}
   );
 }
 
@@ -115,13 +120,16 @@ select
   customer_email,
   status,
   total_amount_minor,
-  order_ts
+  order_ts,
+  updated_at
 from ${ref("stg_shop__orders")}
-where order_ts >= lookback_ts
+where updated_at >= lookback_ts
 qualify row_number() over (partition by order_id order by updated_at desc) = 1
 ```
 
 Rules:
+- With `requirePartitionFilter`, every read of `${self()}` and the generated merge (`updatePartitionFilter`) must carry a partition predicate. Changes to rows older than that window (35 days here) need a separate, reviewed backfill path.
+- Base the incremental lookback on the change timestamp (`updated_at`), not the event timestamp, so late status changes are picked up.
 - Always use `${ref()}` (never hardcoded project.dataset.table names) so dependencies, environments and lineage work.
 - Every table has `description`, column descriptions, assertions on keys, and labels.
 - Incremental models: `uniqueKey` for merges, a lookback window for late data, partition filters in the incremental predicate, and a tested full-refresh path.

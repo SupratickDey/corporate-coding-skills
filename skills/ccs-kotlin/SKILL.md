@@ -88,7 +88,7 @@ fun RefundResult.message(): String = when (this) {
 - Architecture: UI (Jetpack Compose) to ViewModel (state holder, `StateFlow<UiState>`) to domain (use cases, optional) to data (repositories, data sources). Unidirectional data flow.
 - Compose: stateless composables with state hoisting; `remember`/`rememberSaveable` correctly; stable parameters; previews for key states; avoid heavy work in composition.
 - Dependency injection with Hilt (or Koin, consistently).
-- No secrets in the APK (they are extractable); use backend tokens. Use EncryptedSharedPreferences/DataStore with Keystore for sensitive local data; network security config disallowing cleartext.
+- No secrets in the APK (they are extractable); use backend tokens. Use DataStore with values encrypted by an Android Keystore-backed key (for example via Tink) for sensitive local data; do not adopt the deprecated EncryptedSharedPreferences; network security config disallowing cleartext.
 - Handle configuration changes and process death; test with UI tests (Compose testing, Espresso) and screenshot tests where valuable.
 - Strict mode in debug builds; R8 shrinking and obfuscation in release.
 

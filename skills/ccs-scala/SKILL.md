@@ -44,7 +44,7 @@ enum RefundError:
   case NotFound(id: OrderId)
   case WindowExpired(id: OrderId)
 
-def requestRefund(id: OrderId, now: Instant): IO[Either[RefundError, Refund]] = ...
+def requestRefund(id: OrderId, now: Instant): IO[Either[RefundError, Refund]] = ???
 ```
 
 ## Errors

@@ -27,6 +27,7 @@ Server sketch:
 1. Look up `(tenant_id, idempotency_key)`.
 2. If found and request hash matches, return the stored status and body.
 3. If found and hash differs, return 422.
+3b. If found in `IN_PROGRESS` state, return 409 with `Retry-After`.
 4. Otherwise insert a row in `IN_PROGRESS` state (unique constraint guards races), process, store the response, mark `COMPLETED`.
 
 ## 2. Cursor pagination

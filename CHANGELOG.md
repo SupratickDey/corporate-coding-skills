@@ -21,6 +21,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - Two Python scripts contained literal en and em dash characters in their source; they now use ASCII escape sequences.
+- Independent reviewer agents audited the language, data and operations skills; 60 findings were applied, including: a C# record example that did not compile, a PowerShell catch block using the wrong `$_`, BigQuery and Dataform incremental examples that conflicted with `requirePartitionFilter` and could duplicate rows on MERGE, Snowflake `INSERT OVERWRITE` semantics (it truncates the table), SCD2 handling in the star schema that dropped history, burn-rate alert maths and windows, Kubernetes pod vs container security context fields, a non-existent Kafka lag metric, deprecated dbt test syntax and snapshot configs, Rust SIGTERM handling, and several API and runtime version details.
 
 ## [1.0.0] - 2026-12-11
 

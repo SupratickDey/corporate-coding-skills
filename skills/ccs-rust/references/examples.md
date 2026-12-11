@@ -86,9 +86,21 @@ async fn main() -> anyhow::Result<()> {
 
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", config.port)).await?;
     axum::serve(listener, app)
-        .with_graceful_shutdown(async { let _ = tokio::signal::ctrl_c().await; })
+        .with_graceful_shutdown(shutdown_signal())
         .await
         .context("server error")
+}
+
+/// Completes on SIGINT (local) or SIGTERM (containers and orchestrators).
+async fn shutdown_signal() {
+    let ctrl_c = async { let _ = tokio::signal::ctrl_c().await; };
+    let terminate = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut sig) => { sig.recv().await; }
+            Err(e) => tracing::error!(error = %e, "cannot install SIGTERM handler"),
+        }
+    };
+    tokio::select! { _ = ctrl_c => {}, _ = terminate => {} }
 }
 ```
 

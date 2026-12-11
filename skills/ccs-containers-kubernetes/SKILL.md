@@ -78,20 +78,24 @@ Every Deployment/StatefulSet must define:
 
 - **Resources**: CPU and memory `requests` (based on measurements) and a memory `limit`. CPU limits are optional; avoid them for latency-sensitive services unless policy requires (they cause throttling).
 - **Probes**: `readinessProbe` and `livenessProbe` (and `startupProbe` for slow starters). Liveness must not depend on external services.
-- **Security context**:
+- **Security context** (pod level and container level; `allowPrivilegeEscalation`, `readOnlyRootFilesystem` and `capabilities` are valid only on containers):
   ```yaml
-  securityContext:
-    runAsNonRoot: true
-    runAsUser: 10001
-    allowPrivilegeEscalation: false
-    readOnlyRootFilesystem: true
-    capabilities: { drop: ["ALL"] }
-    seccompProfile: { type: RuntimeDefault }
+  spec:
+    securityContext:              # pod level
+      runAsNonRoot: true
+      runAsUser: 10001
+      seccompProfile: { type: RuntimeDefault }
+    containers:
+      - name: app
+        securityContext:          # container level
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
   ```
   Mount an `emptyDir` for any path that needs writes (`/tmp`).
 - **Replicas** of at least 2 for production services, with `topologySpreadConstraints` or pod anti-affinity across zones.
 - **PodDisruptionBudget** so voluntary disruptions keep capacity.
-- **Graceful shutdown**: handle SIGTERM, set `terminationGracePeriodSeconds`, and add a short `preStop` sleep if the load balancer needs time to deregister.
+- **Graceful shutdown**: handle SIGTERM, set `terminationGracePeriodSeconds`, and add a short `preStop` delay if the load balancer needs time to deregister. Use the native sleep action (`lifecycle: { preStop: { sleep: { seconds: 5 } } }`, Kubernetes 1.30+) because distroless images have no `sleep` binary.
 - **Autoscaling**: HorizontalPodAutoscaler on CPU or, better, on request rate or queue depth (KEDA for event-driven).
 - **Labels**: `app.kubernetes.io/name`, `app.kubernetes.io/version`, `app.kubernetes.io/part-of`, `app.kubernetes.io/managed-by`, plus `team` and `environment`.
 - **Image** referenced by digest or immutable tag; `imagePullPolicy: IfNotPresent`.

@@ -23,7 +23,7 @@ Workspace lints example:
 
 ```toml
 [workspace.lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "forbid"   # use "deny" in crates that need a reviewed #[allow(unsafe_code)] module
 missing_docs = "warn"
 
 [workspace.lints.clippy]
@@ -33,6 +33,8 @@ panic = "warn"
 todo = "deny"
 dbg_macro = "deny"
 ```
+
+Each member crate opts in with `[lints] workspace = true` in its own `Cargo.toml`.
 
 ## Naming (RFC 430)
 
@@ -69,8 +71,8 @@ pub enum RefundError {
     Storage(#[from] sqlx::Error),
 }
 
-pub async fn request_refund(repo: &impl OrderRepo, clock: &impl Clock, id: OrderId) -> Result<Refund, RefundError> {
-    let order = repo.get(&id).await?.ok_or_else(|| RefundError::NotFound(id.clone()))?;
+pub async fn request_refund(repo: &impl OrderRepo, clock: &impl Clock, tenant: &TenantId, id: OrderId) -> Result<Refund, RefundError> {
+    let order = repo.get(tenant, &id).await?.ok_or_else(|| RefundError::NotFound(id.clone()))?;
     if clock.now() - order.placed_at > chrono::Duration::days(30) {
         return Err(RefundError::WindowExpired(id));
     }
@@ -125,7 +127,7 @@ pub async fn request_refund(repo: &impl OrderRepo, clock: &impl Clock, id: Order
 
 - `cargo audit` and `cargo deny` gates; minimize dependencies and features (`default-features = false`).
 - Validate all external input (serde with `deny_unknown_fields` where strict); bound sizes when deserializing.
-- Use vetted crypto crates (`ring`, `rustls`, RustCrypto) and `rand::rngs::OsRng` for secrets; constant-time comparisons with `subtle`.
+- Use vetted crypto crates (`ring`, `rustls`, RustCrypto) and `rand::rng()` (a CSPRNG) or `getrandom::fill` for secrets; constant-time comparisons with `subtle`.
 - Avoid integer overflow surprises: use `checked_*`/`saturating_*` for untrusted arithmetic; enable `overflow-checks` in release for safety-critical code.
 
 ## Review checklist

@@ -186,7 +186,7 @@ def test_money_roundtrip(amount) -> None:
 
 | Anti-pattern | Fix |
 | --- | --- |
-| Mutable default argument `def f(items=[])` | `def f(items: list[str] | None = None)` then `items = items or []` |
+| Mutable default argument `def f(items=[])` | `def f(items: list[str] | None = None)` then `if items is None: items = []` |
 | `datetime.now()` (naive) | `datetime.now(tz=UTC)`; store UTC |
 | Float for money | `Decimal` with explicit quantize, or integer minor units |
 | `if len(x) == 0` | `if not x` |

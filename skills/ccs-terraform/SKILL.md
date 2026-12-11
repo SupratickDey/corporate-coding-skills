@@ -76,8 +76,8 @@ variable "environment" {
 
 variable "buckets" {
   type = map(object({
-    location      = string
-    storage_class = optional(string, "STANDARD")
+    location       = string
+    storage_class  = optional(string, "STANDARD")
     retention_days = optional(number)
   }))
   description = "Buckets to create, keyed by logical name."

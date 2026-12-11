@@ -73,10 +73,10 @@ Standardize on **OpenTelemetry** for instrumentation so backends can change with
 ## Tracing
 
 - Auto-instrument HTTP servers and clients, gRPC, database drivers and message clients with OpenTelemetry instrumentation libraries.
-- Add manual spans for significant internal operations (external API calls, heavy computation, LLM calls) with useful attributes (`order.id`, `llm.model`, `llm.tokens.input`).
+- Add manual spans for significant internal operations (external API calls, heavy computation, LLM calls) with useful attributes (`order.id`, and OpenTelemetry GenAI conventions such as `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`).
 - Propagate W3C Trace Context (`traceparent`) across every hop, including message queues (inject into message attributes).
 - Record exceptions on spans and set span status to error.
-- Sampling: head-based (e.g., 10%) plus tail-based retention of all errors and slow traces where the backend supports it.
+- Sampling: either head-based (parent-based ratio, for example 10%), or, where all errors and slow traces must be kept, export 100% from SDKs to an OpenTelemetry Collector running tail-based sampling (keep errors and slow traces, sample the rest). Traces dropped by a head sampler never reach a tail sampler.
 - Put `trace_id` in every log line to jump between logs and traces.
 
 ## SLIs, SLOs and error budgets
@@ -89,7 +89,7 @@ Standardize on **OpenTelemetry** for instrumentation so backends can change with
 ## Alerting
 
 - **Alert on symptoms, not causes**: page on SLO burn rate, not on CPU at 80%.
-- Use multi-window, multi-burn-rate alerts (for example, 2% of monthly budget burned in 1 hour for paging; 10% in 6 hours for tickets).
+- Use multi-window, multi-burn-rate alerts: for example, page when 2% of the 30-day budget burns in 1 hour (burn rate 14.4) or 5% in 6 hours (burn rate 6); ticket when 10% burns in 3 days (burn rate 1). Pair each long window with a short window of one twelfth its length so alerts stop soon after errors stop.
 - Every alert is **actionable**, has an **owner**, a **severity**, and a **runbook link**. If nobody needs to act, it is not an alert; make it a dashboard.
 - Page only for user-impacting issues that need action now. Everything else becomes a ticket.
 - Review noisy alerts monthly; delete or tune alerts that fired without action.
@@ -101,7 +101,10 @@ alert: CheckoutAvailabilityBurnRateFast
 expr: |
   (sum(rate(http_server_requests_total{route="/checkout",status_class="5xx"}[1h]))
    / sum(rate(http_server_requests_total{route="/checkout"}[1h]))) > (14.4 * 0.001)
-for: 5m
+  and
+  (sum(rate(http_server_requests_total{route="/checkout",status_class="5xx"}[5m]))
+   / sum(rate(http_server_requests_total{route="/checkout"}[5m]))) > (14.4 * 0.001)
+for: 2m
 labels: { severity: page, team: payments }
 annotations:
   summary: "Checkout is burning its error budget 14x faster than allowed"

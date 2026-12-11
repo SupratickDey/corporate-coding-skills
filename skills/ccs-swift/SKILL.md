@@ -66,6 +66,8 @@ final class OrdersViewModel {
             state = .loaded(try await repository.recentOrders())
         } catch is CancellationError {
             state = .idle
+        } catch let error as URLError where error.code == .cancelled {
+            state = .idle
         } catch {
             state = .failed(error)
         }

@@ -152,7 +152,7 @@ Use `pydantic-settings` to load and validate environment variables once at start
 - Fixtures in `conftest.py`, scoped carefully (`function` default; `session` only for immutable expensive resources).
 - `@pytest.mark.parametrize` for tables; `pytest.raises(Error, match=...)` for exceptions.
 - `freezegun` or injected clocks for time; `respx`/`responses` for HTTP; Testcontainers for DB.
-- Configure `filterwarnings = error` to catch deprecations early.
+- Configure `filterwarnings = ["error"]` under `[tool.pytest.ini_options]` to catch deprecations early.
 - Run with `pytest -q --cov=src --cov-report=term-missing -p no:cacheprovider` in CI; randomize order with `pytest-randomly`.
 
 ## Performance

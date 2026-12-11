@@ -39,7 +39,7 @@ shopt -s inherit_errexit 2>/dev/null || true
 readonly SCRIPT_NAME="${0##*/}"
 readonly DEFAULT_DAYS=14
 
-log()  { printf '%s [%s] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "${*:2}" >&2; }
+log()  { local level="$1"; shift; printf '%s [%s] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${level}" "$(IFS=' '; printf '%s' "$*")" >&2; }
 info() { log INFO "$@"; }
 err()  { log ERROR "$@"; }
 die()  { err "$@"; exit 1; }
@@ -159,7 +159,7 @@ main "$@"
 @test "fails with usage error when no directory given" {
   run ./rotate-logs.sh
   [ "$status" -eq 2 ]
-  [[ "$output" == *"Usage:"* ]]
+  [[ "$output" == *"Usage:"* ]] || false
 }
 ```
 

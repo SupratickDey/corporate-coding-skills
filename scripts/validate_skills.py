@@ -89,7 +89,7 @@ def main() -> int:
             if not (SKILLS_DIR / name / ref).is_file():
                 errors.append(f"{name}: referenced file {ref} does not exist")
 
-    known = set(skill_names)
+    known = set(skill_names) | {p.stem for p in (ROOT / "agents").glob("ccs-*.md")}
     for md in ROOT.rglob("*.md"):
         if ".git" in md.parts:
             continue

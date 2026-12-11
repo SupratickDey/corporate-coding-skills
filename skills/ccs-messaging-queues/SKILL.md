@@ -92,7 +92,7 @@ Producer side (no lost or phantom events):
 ```sql
 BEGIN;
 UPDATE invoices SET status = 'ISSUED' WHERE id = :id;
-INSERT INTO outbox (id, aggregate_id, type, payload, created_at)
+INSERT INTO outbox (id, aggregate_id, event_type, payload, created_at)
 VALUES (:event_id, :id, 'billing.invoice.issued', :payload, now());
 COMMIT;
 -- A relay (Debezium CDC or a poller) publishes outbox rows, then marks them sent.
@@ -123,7 +123,7 @@ ON CONFLICT (message_id) DO NOTHING;
 ## RabbitMQ specifics
 
 - Durable queues, persistent messages, publisher confirms, manual acks.
-- Quorum queues for durability; avoid classic mirrored queues.
+- Quorum queues (or streams) for durability; classic mirrored queues were removed in RabbitMQ 4.0.
 - Dead-letter exchanges with TTL-based delayed retries.
 - One channel per thread; reuse connections.
 

@@ -19,7 +19,7 @@ Snowflake separates storage and compute; cost is driven mostly by warehouse upti
 
 - Never use `ACCOUNTADMIN` for daily work; limit it to two or three break-glass users with MFA. Use `SYSADMIN` for object ownership and `SECURITYADMIN`/`USERADMIN` for grants and users.
 - **Access roles** own privileges on objects (`AR_MARTS_FINANCE_READ`, `AR_MARTS_FINANCE_WRITE`); **functional roles** represent jobs (`FR_FINANCE_ANALYST`, `FR_TRANSFORMER`) and are granted access roles. Users and service accounts get functional roles only.
-- Use future grants (or managed access schemas) so new objects inherit privileges.
+- Use future grants so new objects inherit privileges, and managed access schemas so only the schema owner (or a role with MANAGE GRANTS) can grant on objects.
 - Service users use key-pair authentication or OAuth (workload identity federation where available); humans use SSO with MFA. Disable password authentication for service users.
 - Network policies restricting access to known IP ranges or private connectivity (PrivateLink/Private Service Connect).
 
@@ -43,7 +43,7 @@ Snowflake separates storage and compute; cost is driven mostly by warehouse upti
 ### Query best practices
 
 - Select needed columns (columnar storage); filter on columns that prune micro-partitions; avoid functions on filter columns.
-- Use `QUALIFY` for window filters; `MERGE` for upserts; `INSERT OVERWRITE` for full partition-like replacement.
+- Use `QUALIFY` for window filters; `MERGE` for upserts; `INSERT OVERWRITE` only for full-table replacement (it truncates the entire table); to replace a date range use `DELETE ... WHERE <range>` plus `INSERT` in one transaction, or `MERGE`.
 - Avoid row-by-row operations, cursors in procedures and exploding joins; check the **Query Profile** for "Bytes spilled to remote storage", poor pruning ("Partitions scanned" close to "Partitions total"), and exploding joins.
 - Result cache returns identical queries for free within 24 hours if data is unchanged; do not defeat it with volatile functions unnecessarily.
 - Use bind variables from applications (connectors support `?`/`:1`/`%s` bindings); never string concatenation.

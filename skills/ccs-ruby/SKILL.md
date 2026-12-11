@@ -74,7 +74,7 @@ Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Gu
 - CSRF protection on (`protect_from_forgery`); secure session cookies; Content Security Policy configured.
 - Avoid `send`/`public_send`/`constantize` with user input; avoid `Marshal.load` and `YAML.load` on untrusted data (use `YAML.safe_load`).
 - Shell out with argument arrays (`system("convert", input, output)`) or Open3; never interpolated strings.
-- Rate limiting with Rack::Attack or Rails 8 `rate_limit`.
+- Rate limiting with Rack::Attack or Rails 7.2+ `rate_limit`.
 
 ## Testing
 

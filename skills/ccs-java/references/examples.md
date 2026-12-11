@@ -87,6 +87,7 @@ List<Rate> fetchRates(List<String> currencies) throws InterruptedException {
             try {
                 rates.add(f.get(5, TimeUnit.SECONDS));
             } catch (ExecutionException | TimeoutException e) {
+                futures.forEach(x -> x.cancel(true));   // otherwise executor.close() waits for every remaining task
                 throw new RatesUnavailableException("rate lookup failed", e);
             }
         }

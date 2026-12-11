@@ -70,11 +70,11 @@ dbt snapshot capturing history from staging:
 ```sql
 {% snapshot snp_customers %}
 {{ config(
-    target_schema = 'snapshots',
+    schema = 'snapshots',
     unique_key = 'customer_id',
     strategy = 'check',
     check_cols = ['segment', 'country_code', 'city'],
-    invalidate_hard_deletes = true
+    hard_deletes = 'invalidate'
 ) }}
 select customer_id, tenant_id, full_name, segment, country_code, city
 from {{ ref('stg_app__customers') }}
@@ -93,7 +93,10 @@ with versions as (
         segment,
         country_code,
         city,
-        dbt_valid_from                                         as valid_from,
+        -- The first version must cover history before the snapshot started, or older facts
+        -- would find no matching version and fall to the Unknown member.
+        case when row_number() over (partition by customer_id order by dbt_valid_from) = 1
+             then cast('1900-01-01' as timestamp) else dbt_valid_from end as valid_from,
         coalesce(dbt_valid_to, cast('9999-12-31' as timestamp)) as valid_to,
         dbt_valid_to is null                                   as is_current
     from {{ ref('snp_customers') }}
@@ -248,9 +251,18 @@ select
         rows between unbounded preceding and current row
     )                                                    as lifetime_net_amount_inr_minor
 from {{ ref('dim_date') }} as d
-cross join (select distinct customer_id, customer_key from {{ ref('dim_customer') }} where is_current) as c
-left join {{ ref('fct_order_lines') }} as f
-    on f.order_date_key = d.date_key and f.customer_key = c.customer_key
+cross join (
+    select customer_id, customer_key from {{ ref('dim_customer') }}
+    where is_current and customer_id is not null            -- excludes the Unknown member
+) as c
+left join (
+    -- Map every fact row to its durable customer_id, so revenue booked under earlier
+    -- SCD2 versions is counted for the customer.
+    select f.order_date_key, dc.customer_id, f.order_line_id, f.net_amount_inr_minor
+    from {{ ref('fct_order_lines') }} as f
+    join {{ ref('dim_customer') }} as dc on dc.customer_key = f.customer_key
+) as f
+    on f.order_date_key = d.date_key and f.customer_id = c.customer_id
 where d.calendar_date between date '2024-01-01' and current_date
 group by d.date_key, d.calendar_date, c.customer_id, c.customer_key
 ```
@@ -270,13 +282,13 @@ models:
       - name: customer_key
         data_tests:
           - not_null
-          - relationships: { to: ref('dim_customer'), field: customer_key }
+          - relationships: { arguments: { to: ref('dim_customer'), field: customer_key } }
       - name: order_date_key
         data_tests:
-          - relationships: { to: ref('dim_date'), field: date_key }
+          - relationships: { arguments: { to: ref('dim_date'), field: date_key } }
       - name: net_amount_inr_minor
         data_tests:
-          - dbt_utils.expression_is_true: { expression: ">= 0" }
+          - dbt_utils.expression_is_true: { arguments: { expression: ">= 0" } }
 
   - name: dim_customer
     data_tests:

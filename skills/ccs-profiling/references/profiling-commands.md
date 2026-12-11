@@ -135,4 +135,4 @@ kubectl describe pod <pod> -n prod | grep -A5 "Last State"           # OOMKilled
 kubectl debug -it <pod> -n prod --image=busybox --target=<container> # ephemeral debug container sharing the process namespace
 ```
 
-Metrics to compare: `container_memory_working_set_bytes` (what the OOM killer uses) vs the limit, and `container_cpu_cfs_throttled_periods_total` for CPU throttling.
+Metrics to compare: `container_memory_working_set_bytes` (used by kubelet eviction and the best proxy for OOM kills; the kernel OOM killer acts on the cgroup memory charge) vs the limit, and `container_cpu_cfs_throttled_periods_total` for CPU throttling.

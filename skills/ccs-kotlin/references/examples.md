@@ -133,14 +133,20 @@ class RefundServiceTest {
     }
 }
 
-@Test
-fun `emits loading then content`() = runTest {
-    val vm = OrdersViewModel(FakeOrdersRepository(listOf(order1)))
-    vm.state.test {
-        assertEquals(OrdersUiState(), awaitItem())
-        vm.load()
-        assertTrue(awaitItem().isLoading)
-        assertEquals(listOf(order1), awaitItem().orders)
+class OrdersViewModelTest {
+    @BeforeEach fun setUp() { Dispatchers.setMain(StandardTestDispatcher()) }   // viewModelScope needs Main
+    @AfterEach fun tearDown() { Dispatchers.resetMain() }
+
+    @Test
+    fun `emits loading then content`() = runTest {
+        // The fake suspends briefly (delay(1)) so the loading state is observable.
+        val vm = OrdersViewModel(FakeOrdersRepository(listOf(order1), latency = 1.milliseconds))
+        vm.state.test {
+            assertEquals(OrdersUiState(), awaitItem())
+            vm.load()
+            assertTrue(awaitItem().isLoading)
+            assertEquals(listOf(order1), awaitItem().orders)
+        }
     }
 }
 ```

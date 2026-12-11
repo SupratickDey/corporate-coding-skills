@@ -30,6 +30,8 @@ merge mart_commerce.fct_orders as t
 using (
   select * from stg_shop.orders_changes
   where _ingested_at >= timestamp_sub(current_timestamp(), interval 1 day)
+    and order_ts >= timestamp_sub(current_timestamp(), interval 7 day)  -- must match the target window below;
+                                                                         -- older changes go through a backfill
 ) as s
 on t.order_id = s.order_id
    and t.order_ts >= timestamp_sub(current_timestamp(), interval 7 day)  -- prunes target partitions
@@ -113,6 +115,7 @@ select
 from `region-asia-south1`.INFORMATION_SCHEMA.JOBS
 where creation_time >= timestamp_sub(current_timestamp(), interval 7 day)
   and job_type = 'QUERY'
+  and statement_type != 'SCRIPT'   -- script parents duplicate their child statements' bytes
 order by total_bytes_billed desc
 limit 50;
 ```

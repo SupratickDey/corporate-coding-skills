@@ -72,7 +72,7 @@ Use sampling profilers in production-like environments; instrumenting profilers 
   - JVM: `-XX:MaxRAMPercentage=70` (not a fixed `-Xmx` unrelated to the limit); choose G1 or ZGC by latency needs.
   - Go: `GOMEMLIMIT` set to about 90% of the container limit; tune `GOGC` only with evidence.
   - Node.js: `--max-old-space-size` below the limit (leave room for native memory and buffers).
-  - .NET: server GC with `DOTNET_GCHeapHardLimitPercent` when needed.
+  - .NET: container-aware by default (GC heap hard limit 75% of the container limit); override with `DOTNET_GCHeapHardLimitPercent`, whose value is hexadecimal (for example `0x46` for 70%).
   - Python: memory is mostly native; limit worker counts and per-worker memory; recycle workers (`max_requests`) only as a temporary mitigation for leaks.
 - CPU limits cause throttling; watch `container_cpu_cfs_throttled_seconds_total` and prefer requests without tight limits for latency-sensitive services (see `ccs-containers-kubernetes`).
 

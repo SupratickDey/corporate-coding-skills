@@ -23,7 +23,7 @@ Clear, functional, fault-tolerant Elixir built on OTP principles. The community 
 
 - Modules `PascalCase` (`Billing.Invoices`); functions and variables `snake_case`; atoms `:snake_case`.
 - Predicate functions end with `?` (`valid?/1`); functions that raise end with `!` (`fetch!/1`) and should have a non-raising counterpart returning tagged tuples.
-- Guard-safe predicates start with `is_` (`is_positive/1` defmacro guards).
+- Guard-safe predicates start with `is_` (`is_positive/1` defined with `defguard`).
 - Pipelines (`|>`) start with a bare value and contain at least two steps; do not pipe into anonymous functions or case statements in ways that hurt readability.
 - Pattern match in function heads; keep function clauses grouped and ordered from specific to general.
 - `@moduledoc` and `@doc` for public modules and functions with doctests where helpful; `@moduledoc false` for internals.
@@ -81,7 +81,7 @@ end
 ## Security
 
 - Sobelow clean; CSRF protection on browser pipelines; secure cookies; CSP headers via `put_secure_browser_headers`.
-- Never `Code.eval_string` or `:erlang.binary_to_term/1` on untrusted input (use `binary_to_term(bin, [:safe])` if required).
+- Never `Code.eval_string` or `:erlang.binary_to_term/1` on untrusted input (`[:safe]` still decodes executable terms such as funs); if unavoidable use `Plug.Crypto.non_executable_binary_to_term(bin, [:safe])`, and prefer JSON or signed tokens.
 - Escape output (HEEx does by default; `raw/1` only with sanitized content).
 - Secrets via runtime config (`config/runtime.exs`) from environment; never compiled into releases.
 - Rate limiting (Hammer or plug-based) on public endpoints.

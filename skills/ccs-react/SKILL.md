@@ -71,7 +71,7 @@ Never copy server data into global client state stores by hand.
 - Mark server-only modules with `import "server-only"`; only `NEXT_PUBLIC_` env vars reach the browser, so never put secrets there.
 - Use `loading.tsx`, `error.tsx`, `not-found.tsx` and Suspense boundaries for states.
 - Images with `next/image`, fonts with `next/font`, metadata API for SEO.
-- Configure security headers (CSP with nonces, HSTS) in middleware or config.
+- Configure security headers (CSP with nonces, HSTS) in `proxy.ts` (named `middleware.ts` before Next.js 16) or `next.config` headers.
 
 ## Forms
 

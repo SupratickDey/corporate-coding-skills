@@ -21,11 +21,19 @@ def redact(_, __, event_dict: dict) -> dict:
 
 
 def configure_logging(level: str, service: str, version: str, environment: str) -> None:
+    def static_fields(_, __, event_dict: dict) -> dict:
+        # Static metadata is added here, not bound with contextvars, because per-request
+        # clear_contextvars() would wipe it and new threads would not inherit it.
+        event_dict["level"] = event_dict["level"].upper()
+        event_dict.update(service=service, version=version, environment=environment)
+        return event_dict
+
     logging.basicConfig(stream=sys.stdout, level=level, format="%(message)s")
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,            # request_id, tenant_id bound per request
             structlog.processors.add_log_level,
+            static_fields,                                      # uppercase level, service metadata on every line
             structlog.processors.TimeStamper(fmt="iso", utc=True, key="timestamp"),
             redact,
             structlog.processors.dict_tracebacks,
@@ -35,9 +43,9 @@ def configure_logging(level: str, service: str, version: str, environment: str) 
         wrapper_class=structlog.make_filtering_bound_logger(logging.getLevelName(level)),
         cache_logger_on_first_use=True,
     )
-    structlog.contextvars.bind_contextvars(service=service, version=version, environment=environment)
 
 
+configure_logging("INFO", service="billing-api", version="1.14.2", environment="prod")   # once, at startup
 log = structlog.get_logger()
 log.info("order placed", order_id="ord_123", line_count=3)
 ```
@@ -161,4 +169,5 @@ def test_tokens_are_redacted(capsys):
     out = capsys.readouterr().out
     assert "abc.def.ghi" not in out
     assert '"token": "[REDACTED]"' in out
+    assert '"level": "INFO"' in out
 ```

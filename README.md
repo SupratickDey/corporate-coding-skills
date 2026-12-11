@@ -9,7 +9,7 @@ Production-grade engineering standards packaged as **Agent Skills** for **Claude
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 59 | 26 | 33 | 94,695 | 240 | 412 | 233 |
+| 59 | 26 | 33 | 95,677 | 240 | 412 | 233 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.

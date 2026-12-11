@@ -66,8 +66,8 @@ export async function fetchJson<T>(url: string, schema: z.ZodType<T>, attempts =
       return schema.parse(await res.json());
     } catch (err) {
       lastError = err;
-      if (err instanceof DomainError) throw err;
-      await new Promise((r) => setTimeout(r, 2 ** i * 200 + Math.random() * 100));
+      if (err instanceof DomainError || err instanceof z.ZodError) throw err;   // not transient
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 2 ** i * 200 + Math.random() * 100));
     }
   }
   throw new Error(`fetch ${url} failed after ${attempts} attempts`, { cause: lastError });

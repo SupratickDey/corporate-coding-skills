@@ -62,14 +62,15 @@ function Remove-AcmeStaleBackup {
         Get-ChildItem -LiteralPath $Path -Filter '*.bak' -File -Recurse |
             Where-Object { $_.LastWriteTimeUtc -lt $cutoff } |
             ForEach-Object {
-                if ($PSCmdlet.ShouldProcess($_.FullName, 'Remove backup')) {
+                $file = $_   # inside catch, $_ becomes the error record
+                if ($PSCmdlet.ShouldProcess($file.FullName, 'Remove backup')) {
                     try {
-                        Remove-Item -LiteralPath $_.FullName -ErrorAction Stop
-                        [pscustomobject]@{ Path = $_.FullName; Removed = $true; Error = $null }
+                        Remove-Item -LiteralPath $file.FullName -ErrorAction Stop
+                        [pscustomobject]@{ Path = $file.FullName; Removed = $true; Error = $null }
                     }
                     catch {
-                        Write-Error -Message "Failed to remove $($_.TargetObject): $($_.Exception.Message)" -ErrorAction Continue
-                        [pscustomobject]@{ Path = $_.FullName; Removed = $false; Error = $_.Exception.Message }
+                        Write-Error -Message "Failed to remove $($file.FullName): $($_.Exception.Message)" -ErrorAction Continue
+                        [pscustomobject]@{ Path = $file.FullName; Removed = $false; Error = $_.Exception.Message }
                     }
                 }
             }
@@ -92,7 +93,7 @@ function Remove-AcmeStaleBackup {
 - `$ErrorActionPreference = 'Stop'` at script scope (or `-ErrorAction Stop` on individual calls) so non-terminating errors can be caught.
 - `try { } catch [SpecificException] { } finally { }`; catch specific exception types first; rethrow with `throw` to preserve the error record.
 - Use `$PSCmdlet.ThrowTerminatingError()` in advanced functions for terminating errors with proper error records; `Write-Error` for non-terminating errors the caller may continue past.
-- Check `$LASTEXITCODE` after calling native executables (they do not throw); in 7.3+ consider `$PSNativeCommandUseErrorActionPreference = $true`.
+- Check `$LASTEXITCODE` after calling native executables (they do not throw); in 7.4+ set `$PSNativeCommandUseErrorActionPreference = $true`.
 - Never empty `catch {}` blocks.
 
 ## Modules
@@ -100,7 +101,7 @@ function Remove-AcmeStaleBackup {
 - One module per domain; public functions in `Public/`, private in `Private/`, dot-sourced by the `.psm1`; explicit `FunctionsToExport` in the manifest (no wildcards).
 - Manifest with version, author, `RequiredModules` with versions, `CompatiblePSEditions`, `PowerShellVersion`.
 - Semantic versioning; publish via pipeline to an internal feed (Azure Artifacts, Nexus, PSResourceGet repository).
-- Pin dependency versions with `#Requires -Modules @{ ModuleName = 'Az.Accounts'; ModuleVersion = '3.0.0' }` or `RequiredModules`.
+- Pin dependency versions with `#Requires -Modules @{ ModuleName = 'Az.Accounts'; RequiredVersion = '3.0.0' }` (`ModuleVersion` is only a minimum) or `RequiredModules`.
 
 ## Secrets and credentials
 

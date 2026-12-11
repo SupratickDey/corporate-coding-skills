@@ -148,11 +148,15 @@ models:
       - name: customer_id
         data_type: string
         data_tests:
-          - relationships: { to: ref('dim_customers'), field: customer_id }
+          - relationships: { arguments: { to: ref('dim_customers'), field: customer_id } }
       - name: status
         data_type: string
         data_tests:
-          - accepted_values: { values: ['PLACED', 'PAID', 'SHIPPED', 'CANCELLED'] }
+          - accepted_values: { arguments: { values: ['PLACED', 'PAID', 'SHIPPED', 'CANCELLED'] } }
+      - name: ordered_at
+        data_type: timestamp
+      - name: paid_amount_minor
+        data_type: int64      # adapter-specific type names: int64 on BigQuery, number on Snowflake
 
 unit_tests:
   - name: test_paid_amount_ignores_failed_payments
@@ -170,7 +174,8 @@ unit_tests:
 
 ## Contracts, versions and access
 
-- Enforce **model contracts** on public marts (column names, data types, constraints).
+- Enforce **model contracts** on public marts (column names, data types, constraints). An enforced contract must declare every column the model returns, with adapter-specific `data_type` names.
+- Since dbt 1.10, pass generic test arguments under `arguments:` (required in dbt Fusion).
 - Use **model versions** for breaking changes to contracted models, with a deprecation date on old versions.
 - Set `access: public | protected | private` and groups for multi-team projects; use dbt Mesh (cross-project refs) for large organisations.
 
@@ -183,7 +188,7 @@ unit_tests:
 ## Environments and CI/CD
 
 - Targets: `dev` (per-developer schema, for example `dbt_<user>`), `ci` (ephemeral schema per PR), `prod`.
-- Credentials from environment variables (`{{ env_var('DBT_SNOWFLAKE_PASSWORD') }}`) or OAuth/key-pair; never committed in `profiles.yml`.
+- Credentials from secret environment variables (`{{ env_var('DBT_ENV_SECRET_SNOWFLAKE_PRIVATE_KEY') }}`; the `DBT_ENV_SECRET_` prefix makes dbt scrub values from logs), using key-pair or OAuth rather than passwords; never committed in `profiles.yml`.
 - **Slim CI** on every PR: `dbt build --select state:modified+ --defer --state <prod-manifest>` so only changed models and their children build, deferring unchanged parents to production.
 - Production runs via dbt Cloud jobs or an orchestrator (Airflow with Cosmos, Dagster, Prefect) using `dbt build` (runs, tests, snapshots, seeds in DAG order) with selectors per schedule.
 - Run `dbt source freshness` before downstream models.

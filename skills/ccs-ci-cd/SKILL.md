@@ -62,7 +62,7 @@ The pipeline is the only path to production. It must be fast, deterministic, sec
 | --- | --- | --- |
 | Rolling | Replace instances gradually | Default for stateless services with backward-compatible changes |
 | Blue-green | Deploy new stack, switch traffic, keep old for rollback | Need instant rollback; can afford double capacity briefly |
-| Canary | Send a small percentage of traffic (1%, 5%, 25%, 100%) to the new version with automated analysis | High-traffic, high-risk services; Argo Rollouts, Flagger, Cloud Deploy, App Mesh |
+| Canary | Send a small percentage of traffic (1%, 5%, 25%, 100%) to the new version with automated analysis | High-traffic, high-risk services; Argo Rollouts, Flagger, Cloud Deploy, AWS CodeDeploy or ECS blue/green, Istio or Linkerd traffic splitting |
 | Feature flags | Deploy dark, release by flag | Decouple deploy from release; gradual exposure per segment |
 
 Automated rollback: if error rate, latency or SLO burn breaches thresholds during rollout, roll back automatically and alert.
@@ -153,6 +153,7 @@ test:
   stage: test
   script: [make test]
   artifacts:
+    when: always              # keep reports from failing jobs too
     reports: { junit: reports/junit.xml }
 deploy_prod:
   stage: deploy

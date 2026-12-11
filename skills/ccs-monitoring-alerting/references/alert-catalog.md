@@ -53,11 +53,13 @@ Runbook prompts: recent deploys (roll back first if correlated), dependency dash
     runbook_url: "https://runbooks.example.com/payments/checkout#latency"
 ```
 
+This rule requires a histogram bucket at exactly the SLO threshold. OpenTelemetry's default HTTP duration buckets jump from 0.25 s to 0.5 s, so configure a 0.4 s boundary (SDK View or client bucket settings) and confirm the `le="0.4"` series exists before relying on the alert.
+
 ## Async processing
 
 ```yaml
 - alert: InvoiceConsumerLagHigh
-  expr: max(kafka_consumergroup_lag_seconds{group="notifications-invoice-mailer"}) > 600
+  expr: max(kafka_consumergroup_group_max_lag_seconds{group="notifications-invoice-mailer"}) > 600   # kafka-lag-exporter metric
   for: 10m
   labels: { severity: ticket, team: notifications }
   annotations:

@@ -81,8 +81,12 @@ private:
 ## 4. Thread-safe cache with cooperative cancellation
 
 ```cpp
+#include <chrono>
+#include <condition_variable>
 #include <mutex>
+#include <optional>
 #include <shared_mutex>
+#include <string>
 #include <stop_token>
 #include <thread>
 #include <unordered_map>
@@ -113,7 +117,11 @@ public:
 private:
     void run(std::stop_token stop) {
         while (!stop.stop_requested()) {
-            for (auto& [currency, rate] : client_.fetch_all()) cache_.put(currency, rate);
+            try {   // an exception escaping a thread calls std::terminate
+                for (auto& [currency, rate] : client_.fetch_all()) cache_.put(currency, rate);
+            } catch (const std::exception& e) {
+                log_error("rate refresh failed", e.what());
+            }
             std::unique_lock lock{mutex_};
             wakeup_.wait_for(lock, stop, std::chrono::seconds{30}, [] { return false; });  // wakes early on stop
         }

@@ -86,6 +86,7 @@ Rules:
 | 2 | New row per change with `valid_from`, `valid_to`, `is_current` | Attributes whose history matters for reporting (customer segment, region, product category) |
 | 3 | Previous value in an extra column | A single planned reorganisation (old and new territory) |
 | 4 | Mini-dimension for rapidly changing attributes | Demographic bands, scores |
+| 5 | Mini-dimension (Type 4) plus a Type 1 outrigger of the current mini-dimension key on the base dimension | Current band reporting without joining through the fact |
 | 6 | Type 1 current values alongside Type 2 history (1+2+3) | Report on both "as was" and "as is" |
 | 7 | Dual foreign keys: surrogate (as was) plus durable key (as is) | Flexible as-was and as-is reporting from the same fact |
 

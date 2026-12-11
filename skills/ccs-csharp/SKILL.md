@@ -16,7 +16,7 @@ Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and
 | Settings | `<Nullable>enable</Nullable>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<AnalysisLevel>latest-recommended</AnalysisLevel>`, `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`, `<ImplicitUsings>enable</ImplicitUsings>` |
 | Style | `.editorconfig` with naming and formatting rules; `dotnet format` in CI |
 | Analyzers | Built-in .NET analyzers, StyleCop.Analyzers or Roslynator (team choice), SonarAnalyzer, security analyzers |
-| Tests | xUnit (or NUnit consistently), FluentAssertions or Shouldly, NSubstitute or Moq, Testcontainers, `WebApplicationFactory` |
+| Tests | xUnit (or NUnit consistently), FluentAssertions (v7, or v8+ with a commercial licence) or Shouldly, NSubstitute or Moq, Testcontainers, `WebApplicationFactory` |
 | Vulnerabilities | `dotnet list package --vulnerable --include-transitive` in CI, NuGet audit enabled |
 
 ## Naming
@@ -38,12 +38,16 @@ Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and
 - Avoid `dynamic` and reflection-heavy magic in business code.
 
 ```csharp
-public sealed record Money(decimal Amount, string Currency)
+public sealed record Money
 {
-    public Money
+    public decimal Amount { get; }
+    public string Currency { get; }
+
+    public Money(decimal amount, string currency)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(Amount);
-        if (Currency.Length != 3) throw new ArgumentException("ISO 4217 code required", nameof(Currency));
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        if (currency.Length != 3) throw new ArgumentException("ISO 4217 code required", nameof(currency));
+        (Amount, Currency) = (amount, currency);
     }
 }
 

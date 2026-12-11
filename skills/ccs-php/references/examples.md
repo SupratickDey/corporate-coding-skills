@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Billing\RefundReason;
 use App\Billing\RefundService;
 use App\Http\Requests\CreateRefundRequest;
 use App\Http\Resources\RefundResource;
@@ -85,7 +86,7 @@ final readonly class RefundService
             return $payment->refunds()->create([
                 'amount_minor' => $payment->refundableAmountMinor(),
                 'reason' => $reason,
-                'status' => RefundStatus::Requested,
+                'status' => RefundStatus::Pending,
             ]);
         });
     }

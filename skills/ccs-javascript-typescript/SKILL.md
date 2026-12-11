@@ -139,7 +139,7 @@ export type CreateRefund = z.infer<typeof CreateRefund>;
 | Regex from user input | Escape, or use linear-time matching; limit input length |
 | JWTs in `localStorage` | `HttpOnly` secure cookies |
 | `npm install` of unvetted packages | Check maintainers, downloads, install scripts; `--ignore-scripts` in CI where possible |
-| Path joins with user input | `path.resolve` then verify prefix |
+| Path joins with user input | `const rel = path.relative(base, path.resolve(base, input))`, then reject if `rel.startsWith('..')` or `path.isAbsolute(rel)` (a plain prefix check lets `/data2` pass for `/data`) |
 
 ## Performance
 

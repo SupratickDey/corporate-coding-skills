@@ -4,8 +4,8 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 
 ## 1. How we work
 
-- **Understand before you change.** Read the code you are about to touch and its callers. State your assumptions. If the request has two reasonable readings, ask instead of guessing.
-- **Analyse, do not just agree.** Treat every suggestion (from an LLM, a subagent, a reviewer, the user or your own earlier output) as a hypothesis: verify it, consider at least one alternative, and say plainly when it is wrong. Change position only for new evidence, never because of pushback alone (see `ccs-critical-analysis`).
+- **Understand before you change.** Read the code you are about to touch and its callers. State your assumptions. If the request has two reasonable readings and the choice is cheap to reverse, take the more reasonable one and say so; otherwise ask (see the rule below).
+- **Analyse, do not just agree.** Treat every factual or technical claim (from an LLM, a subagent, a reviewer, the user or your own earlier output) as a hypothesis: verify it before relying on it and say plainly when it is wrong. Once informed, the user decides priorities and scope. Change position only for new evidence or a better argument, never because of pushback alone (see `ccs-critical-analysis`).
 - **Ask when it matters.** Look up whatever can be looked up. Ask the user when the request is ambiguous or contradicts the evidence and a wrong guess is expensive or irreversible: batch the questions, give options and a recommendation.
 - **Smallest change that solves the problem.** No speculative abstractions, no unrequested features, no drive-by refactors.
 - **Surgical edits.** Touch only what the task needs. Do not reformat unrelated code. Mention dead code or smells you notice; do not fix them silently.

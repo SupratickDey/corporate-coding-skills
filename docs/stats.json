@@ -1,21 +1,21 @@
 {
   "totals": {
-    "skills": 62,
+    "skills": 63,
     "language_and_stack_skills": 26,
-    "engineering_standard_skills": 36,
-    "words": 107450,
-    "code_examples": 267,
-    "checklist_items": 437,
-    "rationalizations": 250,
-    "reference_files": 26,
+    "engineering_standard_skills": 37,
+    "words": 112569,
+    "code_examples": 278,
+    "checklist_items": 448,
+    "rationalizations": 261,
+    "reference_files": 27,
     "skills_with_checklist_pct": 100,
     "agents_supported": 3
   },
   "by_category": [
     {
       "category": "Engineering workflow",
-      "skills": 11,
-      "words": 20053
+      "skills": 12,
+      "words": 25172
     },
     {
       "category": "Security, quality and compliance",
@@ -53,8 +53,8 @@
       "name": "ccs-ai-assisted-development",
       "category": "Engineering workflow",
       "description": "Standard for using LLMs and AI coding agents (Claude Code, Codex, Gemini CLI, Copilot, Cursor) in software development - responsible LLM usage policy (approved tools, data classification, secrets and personal data, IP and licensing, attribution, human ownership), security of agent workflows (prompt injection, tool permissions, MCP servers, sandboxing, destructive commands), context and memory efficiency (instruction files, progressive disclosure, compaction, handoffs), subagent orchestration patterns (explore, plan, implement, review; parallel fan-out; independent verification), and token and cost discipline. Use when working with or configuring AI coding agents, writing AGENTS.md or CLAUDE.md files, delegating to subagents, reviewing AI-generated code, or setting team policy for LLM use.",
-      "words": 2229,
-      "skill_md_lines": 174,
+      "words": 2288,
+      "skill_md_lines": 175,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 8,
@@ -161,8 +161,8 @@
       "name": "ccs-code-review",
       "category": "Engineering workflow",
       "description": "Corporate code review standard for reviewers and authors - review order, severity labels, correctness, security, design, test and readability checklists, comment etiquette and approval rules. Use when reviewing a pull request or diff, self-reviewing before opening a PR, or responding to review feedback.",
-      "words": 1503,
-      "skill_md_lines": 157,
+      "words": 1536,
+      "skill_md_lines": 158,
       "reference_files": 0,
       "code_examples": 1,
       "checklist_items": 33,
@@ -215,6 +215,18 @@
       "code_examples": 6,
       "checklist_items": 6,
       "rationalizations": 3,
+      "has_checklist": true
+    },
+    {
+      "name": "ccs-critical-analysis",
+      "category": "Engineering workflow",
+      "description": "Detailed critical analysis and independent judgement for engineering work - framing problems, separating verified facts from assumptions, generating and challenging alternatives, pre-mortems, and decision records. Use when analysing a requirement, design, bug, incident or trade-off; when evaluating any LLM suggestion (your own earlier output, a subagent, an AI code reviewer, Copilot or ChatGPT output pasted by a user); when someone pushes back or asserts an unverified claim; and when deciding whether to ask the user or consult another model before acting. Covers anti-sycophancy rules, how to disagree with evidence, when and how to ask clarifying questions, and how to brief and reconcile a second-opinion LLM.",
+      "words": 4974,
+      "skill_md_lines": 194,
+      "reference_files": 1,
+      "code_examples": 11,
+      "checklist_items": 11,
+      "rationalizations": 11,
       "has_checklist": true
     },
     {
@@ -329,8 +341,8 @@
       "name": "ccs-engineering-standards",
       "category": "Engineering workflow",
       "description": "Baseline corporate engineering standards for any coding task in any language. Use at the start of every code change, bug fix, refactor or review to apply the rules on scope, verification, definition of done, error handling, naming, configuration, secrets and writing style, and to route to the right ccs-* language or workflow skill.",
-      "words": 2369,
-      "skill_md_lines": 212,
+      "words": 2385,
+      "skill_md_lines": 213,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 15,
@@ -545,8 +557,8 @@
       "name": "ccs-plan-and-implement",
       "category": "Engineering workflow",
       "description": "Plan and deliver a feature or multi-step code change with discipline - clarify requirements, write a short spec and a step plan with verification per step, then implement in small vertical slices that keep the build green. Use for new features, multi-file changes, migrations, or any task with unclear scope or more than one hour of work.",
-      "words": 1113,
-      "skill_md_lines": 132,
+      "words": 1150,
+      "skill_md_lines": 133,
       "reference_files": 0,
       "code_examples": 2,
       "checklist_items": 5,

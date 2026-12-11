@@ -10,7 +10,7 @@ Use for Standard and Deep decisions. Paste into the PR description, a design doc
 # Analysis: <decision in one line>
 
 ## Recommendation
-<One or two sentences.> Confidence: <Verified | Likely | Assumption-based>.
+<One or two sentences.> Confidence: <Verified | Likely | Assumption | Unknown>.
 
 ## Problem framing
 - Decision to make:
@@ -63,7 +63,7 @@ List every claim the conclusion rests on. Verify the decisive ones first, cheape
 | 3 | Only the billing service reads this table | Engineer's memory | Likely | `rg "orders_legacy"` across repositories shows one reader | Yes |
 | 4 | Users rarely change their time zone | Assumption | Assumption | Product analytics query, owner: product | No |
 
-Status values: Verified, Likely, Assumption, Unknown. A decision should not rest on a decisive claim that is still Unknown.
+Status values: Verified, Likely, Assumption, Unknown, Refuted. A decision should not rest on a decisive claim that is still Unknown.
 
 ## 3. Pre-mortem prompts
 
@@ -82,7 +82,7 @@ Answer each in one line; turn every credible answer into a mitigation, a test, o
 | # | Suggestion | Verdict | Evidence | Action |
 | ---: | --- | --- | --- | --- |
 | 1 | Use `functools.cache` for thread-safe lazy initialisation | Reject | Python docs: call-once behaviour is not guaranteed | Use a lock; add a concurrent first-call test |
-| 2 | Fencing predicate should be `<=` not `<` | Accept | PostgreSQL 16 run: tokens 42, 42, 41, 43 gave 1, 0, 0, 1 with `<` | Changed; re-run gives 1, 1, 0, 1 |
+| 2 | Fencing predicate should be `fence_token <= :token`, not `<` | Accept | PostgreSQL 16 run: tokens 42, 42, 41, 43 gave 1, 0, 0, 1 with `<` | Changed; re-run gives 1, 1, 0, 1 |
 | 3 | Add a cache in front of the pricing API | Investigate | No latency measurements yet | Profile first (`ccs-profiling`); decide after |
 
 Every row has a verdict and evidence. "Accept all" and "reject all" are not triage.
@@ -125,6 +125,8 @@ If <premise> still matters for your case, tell me where it comes from; otherwise
 
 ## 6. Briefs for consulting another LLM
 
+Before sending any brief, remove everything the receiving tool is not approved for (`ccs-ai-assisted-development`): secrets, credentials, personal or production data, and confidential code unless the tool is approved for it.
+
 ### Independent second opinion
 
 ```text
@@ -136,7 +138,7 @@ Questions:
 3. What are the strongest arguments against each option?
 4. Which claims below are wrong or unverified? <claim ledger without statuses>
 Output: findings with evidence (path:line, command output or documentation URL) and a confidence label
-(Verified, Likely, Assumption, Unknown) for every claim. Maximum 400 words.
+(Verified, Likely, Assumption, Unknown, Refuted) for every claim. Maximum 400 words.
 ```
 
 Do not include your recommendation or your reasoning; a brief that reveals the expected answer tends to get it back.
@@ -147,9 +149,9 @@ Do not include your recommendation or your reasoning; a brief that reveals the e
 Goal: find the strongest reasons this plan will fail or is wrong. Agreement is not useful output.
 Plan: <the plan or decision, with its stated assumptions>
 Context: <files, constraints, data>
-Return: load-bearing claims with your verification status, challenges ranked by severity,
-alternatives not considered, questions only the user can answer, and a verdict
-(proceed, proceed with changes, stop and ask).
+Return, verdict first: a verdict (proceed, proceed with changes, stop and ask), load-bearing claims
+with your verification status, challenges ranked by severity, alternatives not considered,
+and questions only the user can answer.
 ```
 
 ### Fact-check of published material
@@ -197,14 +199,14 @@ This is a hypothetical scenario; the numbers and file names illustrate the metho
 
 **Request:** "ChatGPT says we should store user preferences as a JSONB column instead of the `user_preferences` table. Do it."
 
-**Frame.** Decision: storage model for preferences. Criteria: query patterns stay fast, data integrity holds, migration is safe. Constraints: 3.2 million users; the analytics team reads preferences nightly.
+**Frame.** Decision: storage model for preferences. Criteria: query patterns stay fast, data integrity holds, migration is safe. Constraints: 3.2 million users.
 
 **Claim ledger.**
 
 | Claim | Status | Check |
 | --- | --- | --- |
 | JSONB is faster for our reads | Unknown | `EXPLAIN ANALYZE` on the top three queries in staging |
-| No other system reads `user_preferences` | Assumption, then false | `rg user_preferences` found the nightly analytics export |
+| No other system reads `user_preferences` | Refuted | `rg user_preferences` found the nightly analytics export |
 | Preference keys are a small, fixed set | Verified | Schema has 14 columns with check constraints |
 
 **Alternatives.** (A) Keep the table. (B) Move to JSONB. (C) Keep the table and add a JSONB column only for rarely used, unstructured settings.

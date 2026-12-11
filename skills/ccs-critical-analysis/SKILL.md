@@ -23,8 +23,9 @@ Agreement is cheap and often wrong. LLMs, including the agent following this ski
 4. **Disagree specifically and respectfully**: the claim, the evidence against it, the consequence if it is wrong, and the alternative. Never just "I disagree" and never a silent workaround.
 5. **Label what you know.** Separate verified facts, inferences, assumptions and opinions, and mark confidence (see "Communicating the analysis").
 6. **Prefer a decisive check over debate.** Running the test, reading the source or benchmarking usually ends the discussion faster than arguing.
-7. **The user owns priorities; you own the accuracy of facts.** Once the user has the facts, their choice on values, scope, cost and risk appetite stands. Non-negotiables in `ccs-engineering-standards` (secrets, personal data, destructive operations) still require escalation, not silent compliance.
+7. **The user owns priorities; you own the accuracy of facts.** Once the user has the facts, their choice on values, scope, cost and risk appetite stands. State a concern once, record the decision and the accepted risk in the PR description, and do not re-argue it without new evidence. Non-negotiables (section 3 of the project `AGENTS.md` baseline: secrets, personal data, destructive operations) do not yield to preference: decline that part, explain why, and offer a compliant alternative; destructive operations proceed only after explicit confirmation of the exact action in this session.
 8. **Match depth to stakes.** Do not run a full analysis on a typo, and do not skip it on a schema migration.
+9. **Do not manufacture disagreement.** Contrarianism is as unhelpful as sycophancy. When a suggestion survives the checks, agree plainly and cite what you checked.
 
 ## Depth: match the analysis to the stakes
 
@@ -32,7 +33,7 @@ Agreement is cheap and often wrong. LLMs, including the agent following this ski
 | --- | --- | --- |
 | Quick | Reversible, local, cheap to redo (a helper function, a log message, a test fixture) | Verify the one or two claims the change depends on; consider one alternative |
 | Standard | A feature, an API change, a design inside one service, a bug with unclear cause | The full workflow below; two or three options; a short written record in the PR description |
-| Deep | Irreversible or expensive to reverse (data model, migrations, public API contracts, Tier 1 systems, security controls, vendor choice), or the user will act on the recommendation directly | The full workflow plus a pre-mortem, an independent review by a separate agent or human, and an ADR (`ccs-documentation`) |
+| Deep | Irreversible or expensive to reverse (data model, migrations, public API contracts, Tier 1 systems, security controls, vendor choice), or the user will act directly on a recommendation that is expensive to reverse | The full workflow plus a pre-mortem, an independent review by a separate agent or human, and an ADR (`ccs-documentation`) |
 
 Escalate a level when you find a surprise: the evidence contradicts the request, the blast radius is larger than assumed, or two credible sources disagree.
 
@@ -40,7 +41,7 @@ Escalate a level when you find a surprise: the evidence contradicts the request,
 
 1. **Frame.** Restate the problem in your own words: the decision to be made, the success criteria, the constraints (scale, latency, budget, deadline, compliance, team skills) and what is out of scope. If you cannot restate it precisely, you do not understand it yet: investigate or ask.
 2. **Gather evidence.** Read the code and its callers, the data, the logs and the official documentation for the versions actually in use. Reproduce bugs. Measure performance. Record where each fact came from (`path:line`, command output, documentation URL).
-3. **List the load-bearing claims.** Write down every claim the conclusion depends on and classify each as Verified, Likely, Assumption or Unknown (template: claim ledger in `references/analysis-templates.md`). Verify the claims that would change the decision, cheapest first.
+3. **List the load-bearing claims.** Write down every claim the conclusion depends on and classify each as Verified, Likely, Assumption, Unknown or Refuted (template: claim ledger in `references/analysis-templates.md`). Verify the claims that would change the decision, cheapest first.
 4. **Generate real alternatives before choosing.** At least two credible options plus the status quo ("do nothing" or "defer"). Evaluating only the first idea is anchoring, not analysis.
 5. **Challenge the leading option.** Steelman the alternatives first, then attack your favourite:
    - Failure modes, boundary and failure inputs (`ccs-edge-cases`), concurrency (`ccs-concurrency-parallelism`), security (`ccs-secure-coding`).
@@ -103,7 +104,8 @@ How to ask well:
 - **Batch the questions**: one to four, most important first. Avoid drip-feeding one question per turn.
 - **Make each question answerable**: concrete options, the consequence of each, your recommendation and why.
 - **Say why it matters** in one line, so the user can judge how carefully to answer.
-- **Use the agent's structured question tool** when it has one (for example `AskUserQuestion` in Claude Code); otherwise numbered questions in plain text.
+- **Use the agent's structured question tool** when it has one (for example `AskUserQuestion` in Claude Code, which takes one to four questions per call); otherwise numbered questions in plain text.
+- **Subagents return questions to the caller.** A subagent usually cannot ask the user directly (in Claude Code, `AskUserQuestion` is not available to subagents spawned through the Agent tool), so it lists its questions in its report and the orchestrator decides which to ask.
 - **Do not ask what you will ignore**, and do not ask permission for work the user clearly requested.
 
 Question templates are in `references/analysis-templates.md`.
@@ -121,6 +123,7 @@ Do not use a second model to replace running code or reading documentation, to o
 
 How to brief it:
 
+- **Respect data classification.** Send only what `ccs-ai-assisted-development` allows for that tool: never secrets, credentials, personal or production data, and confidential code only to tools approved for it. Prefer a subagent inside the same approved tool over pasting into an external chat model.
 - **Fresh context and read-only tools.** Give it the problem, the constraints and the evidence, not your conclusion.
 - **Neutral, not leading.** Ask "What is wrong with this plan, what alternatives were missed, and what evidence would change the answer?", never "Confirm this is correct."
 - **Demand evidence**: each claim with `path:line`, command output or a documentation URL, plus a confidence label.
@@ -145,14 +148,15 @@ Confidence vocabulary, used consistently:
 | Likely | Strong inference from verified facts, not directly checked |
 | Assumption | Taken as true to proceed; must be listed and confirmed later |
 | Unknown | Not established; say what would establish it |
+| Refuted | Checked and found false; keep it in the record with the evidence so it is not reintroduced |
 
 ## Examples
 
 **Rejecting a plausible suggestion with evidence.** An LLM reviewer suggests `functools.cache` to make lazy initialisation thread-safe. Bad response: apply it. Good response: check the Python documentation, which states that call-once behaviour is not guaranteed: the wrapped function can run more than once if another thread calls it before the first call has completed and been cached. Reply: "Rejected. `functools.cache` does not guarantee a single call under concurrency (Python docs). Using a `threading.Lock` around the check instead; added a test with concurrent first calls."
 
-**Holding a position under pushback.** User: "Floats are fine for invoice totals, just use them." Good response: "Binary floats cannot represent most decimal amounts exactly (`0.1 + 0.2 != 0.3`), so totals drift and fail reconciliation. I recommend integer minor units or `Decimal`. If you still want floats for this internal estimate tool, I will document the limitation; for invoices I would need your confirmation because the error reaches customers." The facts are stated once, the decision is handed back, and nothing is silently changed.
+**Holding a position under pushback.** User: "Floats are fine for invoice totals, just use them." Good response: "Binary floats cannot represent most decimal amounts exactly (`0.1 + 0.2 != 0.3`), so totals drift and fail reconciliation. I recommend integer minor units or `Decimal`. If this is only an internal estimate that never reaches an invoice, floats are acceptable and I will document the limitation; for invoice totals I will keep integer minor units unless you confirm floats after reading this, because the error reaches customers." The facts are stated once, the decision is handed back, and nothing is silently changed.
 
-**Accepting a correction.** A fact-checker reports that an SQL fencing predicate uses `<` and rejects the current lease holder's second write. Verify on a real database: tokens 42, 42, 41, 43 give `UPDATE 1, 0, 0, 1`. The finding is correct; change to `<=`, re-run (1, 1, 0, 1), and record the fix. Agreement followed evidence, not the reviewer's confidence.
+**Accepting a correction.** A fact-checker reports that an SQL fencing predicate (`WHERE fence_token < :token`, starting token 0) rejects the current lease holder's second write. Verify on a real database: tokens 42, 42, 41, 43 give `UPDATE 1, 0, 0, 1`. The finding is correct; change to `<=`, re-run (1, 1, 0, 1), and record the fix. Agreement followed evidence, not the reviewer's confidence.
 
 **Asking a good question.** Bad: "How should I handle deletes?" Good: "The `orders` table has 4.1 million rows referenced by `invoices`. Options: (1) soft delete with `deleted_at`, keeps invoices valid, needs query filters; (2) hard delete with cascade, removes invoice history, which conflicts with the 7-year retention rule in `docs/retention.md`. I recommend (1). Which do you want?"
 
@@ -171,17 +175,19 @@ More worked examples, including a full analysis record, are in `references/analy
 | "There is obviously only one way to do this" | Without a second option there is nothing to compare against; obvious choices are where anchoring hides |
 | "It worked in my head" | Mental simulation misses edge cases; run it |
 | "The summary from earlier said this was verified" | Summaries compress and drift; re-check load-bearing facts before building on them |
+| "I should object to something, or I will look sycophantic" | Manufactured objections cost as much as false agreement; when the check passes, agree plainly and cite what you checked |
 | "The second model approved my plan" | A leading brief gets agreement; the brief must ask for flaws and the reply still needs verification |
 
 ## Verification checklist
 
 - [ ] The problem, decision, success criteria and constraints are restated in my own words.
-- [ ] Every load-bearing claim is labelled Verified, Likely, Assumption or Unknown, and the decisive ones are Verified with a cited source.
+- [ ] Every load-bearing claim is labelled Verified, Likely, Assumption, Unknown or Refuted, and the decisive ones are Verified with a cited source.
 - [ ] At least two real alternatives plus the status quo were considered, and the leading option was challenged (failure modes, edge cases, security, scale, rollback, pre-mortem).
 - [ ] Every LLM suggestion used (including my own earlier output and subagent reports) was verified individually; rejected ones have a stated reason.
 - [ ] Any change of position is explained by new evidence or a better argument.
+- [ ] Every objection rests on evidence; none was raised only to avoid appearing agreeable.
 - [ ] False or unverified premises in the request were pointed out before answering.
 - [ ] Questions were asked only for information that is not discoverable and that changes the outcome, batched, with options and a recommendation.
-- [ ] Any second-model consultation used a neutral brief, and its reply was triaged like any other suggestion.
+- [ ] Any second-model consultation used a neutral brief, sent only data allowed for that tool, and its reply was triaged like any other suggestion.
 - [ ] The output leads with the recommendation, confidence, evidence, rejected alternatives, risks and open questions.
 - [ ] Depth matched the stakes; deep-level decisions have an independent review and an ADR.

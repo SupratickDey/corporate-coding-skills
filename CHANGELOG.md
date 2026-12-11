@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-11
+
+### Added
+
+- `ccs-critical-analysis`: detailed analysis before acting and independent judgement. Covers framing, claim ledgers (Verified, Likely, Assumption, Unknown), generating real alternatives, challenging the leading option with a pre-mortem, depth matched to stakes (Quick, Standard, Deep), verifying every LLM suggestion (including the agent's own earlier output, subagent reports and AI code reviews), resisting sycophancy and pressure, when and how to ask the user questions, and when and how to consult a second model with a neutral brief. The reference file has templates for analysis records, triage tables, question formats, second-opinion and adversarial briefs, disagreement reconciliation and professional pushback, plus a worked example.
+- `ccs-critical-reviewer` subagent: a read-only adversarial reviewer for plans, designs and LLM suggestions that verifies load-bearing claims, attacks the leading option, lists missed alternatives and user-only questions, and returns a verdict.
+
+### Changed
+
+- `context/STANDARDS.md` baseline adds two always-on rules: analyse rather than agree, and ask when a wrong guess is expensive.
+- `ccs-ai-assisted-development`, `ccs-code-review` and `ccs-plan-and-implement` require triaging suggestions and review findings with evidence and link to the new skill.
+
+### Fixed
+
+- Independent adversarial review (13 findings, all applied before release):
+  - The existing baseline rule "ask instead of guessing" contradicted the new "ask when it matters" rule; ambiguity that is cheap to reverse is now resolved by stating the assumption.
+  - The baseline "analyse, do not just agree" rule is scoped to factual and technical claims; the user decides priorities and scope once informed.
+  - Second-model briefs must respect data classification from `ccs-ai-assisted-development`.
+  - Added a rule, a rationalization and a checklist item against manufacturing disagreement to look independent.
+  - Non-negotiables now point to the correct baseline section and say exactly how to handle them; a concern is stated once and the accepted risk recorded.
+  - Narrowed the Deep-level trigger, added a Refuted confidence label, made the worked example and the float and fencing examples self-consistent and reproducible, put the reviewer agent's verdict first, and noted that subagents cannot ask the user directly (`AskUserQuestion` is not available to subagents in Claude Code).
+
 ## [1.3.0] - 2026-12-11
 
 ### Added

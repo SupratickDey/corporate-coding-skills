@@ -25,12 +25,10 @@ jobs:
         run: pip install pyyaml==6.0.2 shellcheck-py==0.10.0.1
       - name: Validate skills and manifests
         run: python3 scripts/validate_skills.py
-      - name: Regenerate statistics (no screenshots)
-        run: python3 scripts/build_stats.py --no-png
       - name: Statistics are up to date
-        run: git diff --exit-code -- docs/stats.json README.md
-      - name: ShellCheck installer
-        run: shellcheck install.sh
+        run: scripts/check_stats_fresh.sh
+      - name: ShellCheck scripts
+        run: shellcheck install.sh scripts/check_stats_fresh.sh
 
   claude-plugin:
     runs-on: ubuntu-latest
@@ -51,7 +49,18 @@ jobs:
       - name: PSScriptAnalyzer
         shell: pwsh
         run: |
-          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $ErrorActionPreference = 'Stop'
+          # The PowerShell Gallery occasionally fails a lookup; retry before failing the job.
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+              Install-Module PSScriptAnalyzer -Repository PSGallery -Force -Scope CurrentUser
+              break
+            } catch {
+              if ($attempt -eq 3) { throw }
+              Write-Warning "PSScriptAnalyzer install attempt $attempt failed: $_"
+              Start-Sleep -Seconds (10 * $attempt)
+            }
+          }
           $results = Invoke-ScriptAnalyzer -Path ./install.ps1 -Severity Warning,Error
           $results | Format-Table -AutoSize
           if ($results) { exit 1 }

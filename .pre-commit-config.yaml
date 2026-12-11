@@ -16,3 +16,8 @@ repos:
         entry: python3 scripts/validate_skills.py
         language: system
         pass_filenames: false
+      - id: stats-up-to-date
+        name: statistics up to date
+        entry: scripts/check_stats_fresh.sh
+        language: system
+        pass_filenames: false

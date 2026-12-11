@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- CI: two `validate` runs on checkpoint commits failed because the statistics were not regenerated before committing. `scripts/check_stats_fresh.sh` is now the single freshness check, run by CI, by the release workflow before tagging, and by a new pre-commit hook; `AGENTS.md` requires it before every commit, including checkpoints.
+- CI: the PowerShell job retries `Install-Module PSScriptAnalyzer` up to three times, because a transient PowerShell Gallery lookup failure failed one run.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added

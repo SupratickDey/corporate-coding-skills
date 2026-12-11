@@ -19,6 +19,10 @@ This repository is a library of Agent Skills. You are editing documentation that
 - Every rule should be specific enough to verify. Prefer "set `AUTO_SUSPEND = 60`" over "configure suspension appropriately".
 - Cross-reference other skills by name in backticks (`ccs-secure-coding`); the validator checks they exist.
 
+## Before every commit (including checkpoint commits)
+
+Run `python3 scripts/validate_skills.py` and `scripts/check_stats_fresh.sh`. CI fails the push if `docs/stats.json` or the README statistics block is stale, so a checkpoint that skips this breaks the `validate` workflow. Install the hooks once with `pre-commit install --hook-type pre-commit --hook-type commit-msg`.
+
 ## Before you finish
 
 1. `python3 scripts/validate_skills.py` passes.

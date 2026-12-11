@@ -37,6 +37,7 @@ jobs:
         run: |
           pip install pyyaml==6.0.2
           python3 scripts/validate_skills.py
+          scripts/check_stats_fresh.sh
 
       - name: Read version
         id: version

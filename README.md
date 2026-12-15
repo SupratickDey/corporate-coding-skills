@@ -9,7 +9,7 @@ Production-grade engineering standards packaged as **Agent Skills** for **Claude
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 66 | 26 | 40 | 119,806 | 285 | 480 | 285 |
+| 66 | 26 | 40 | 120,751 | 285 | 480 | 285 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.
@@ -41,7 +41,7 @@ This library fixes that by giving every agent the same playbook, written the way
 
 ## Key insights
 
-- **Covers the whole lifecycle, not just syntax.** 40 of the 66 skills are cross-language standards: planning, critical analysis, subagent-driven development, code and PR review, review feedback, TDD, debugging, review, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
+- **Covers the whole lifecycle, not just syntax.** 40 of the 66 skills are cross-language standards: planning, critical analysis, subagent-driven development, TDD, debugging, code review, PR review and review feedback, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
 - **Security and compliance are first-class.** Secure coding (OWASP Top 10, API Top 10, LLM risks, GDPR/DPDP/CCPA/HIPAA data handling), security testing and DevSecOps, and an IT standards skill. That skill maps the work to ISO/IEC 27001, NIST SSDF, NIST CSF, OWASP ASVS, SOC 2, PCI DSS, SLSA, CIS, ISO/IEC 25010, ISO/IEC 29119, WCAG 2.2, ITIL 4 and DORA metrics, and lists the evidence engineers must leave for audits.
 - **Every popular language and data platform.** Python, JavaScript/TypeScript, Java, Kotlin, C#, Go, Rust, C, C++, PHP, Ruby, Swift, Dart/Flutter, Scala, Elixir, R, React, HTML/CSS, SQL, BigQuery and Dataform, Snowflake, ClickHouse, dbt, Bash, PowerShell and Terraform/OpenTofu.
 - **A professional codebase by default.** No em dashes, en dashes or emojis anywhere (code, comments, logs, UI text, docs, commits), enforced by a checker that ships with the library and runs in this repository's own CI.

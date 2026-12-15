@@ -25,12 +25,13 @@ Append one line per event; never rewrite earlier lines. The first line names the
 
 Started 2026-12-15T13:29:56Z on branch feature/proj-123-export at 3f2a9c1.
 Plan: docs/plans/proj-123-export.md
+Start commit: 3f2a9c1
 
 Task 1: pending - CSV serializer
 Task 2: pending - export endpoint
 Task 3: pending - audit logging
 Ruling: tasks 2 and 3 both edit app/routes.py; run them in order, task 3 rebases on task 2 - cost if wrong: one rework round
-Task 1: base 3f2a9c1, dispatched (implementer: small model)
+Task 1: base 3f2a9c1, dispatched (implementer: small model, agent id recorded for resuming)
 Task 1: review - spec PASS, quality 1 major (unescaped delimiter in quoted fields)
 Task 1: fix round 1/5 (1 addressed, 0 open; commits 7d1e2f0..8a9b0c1)
 Task 1: minor (deferred): rename helper _fmt to format_cell
@@ -123,9 +124,17 @@ Every claim cites path:line, command output or a documentation URL.
 When `scripts/review-package.sh` cannot run (for example on Windows without Git Bash), produce the same file with git directly:
 
 ```powershell
-$range = "$Base..$Head"
-& { git log --format=medium $range; git diff --stat $range; git diff -U10 $range } |
-    Out-File -Encoding utf8 "$Scratch/review-$Base..$Head.diff"
+$Scratch = '<scratchpad>'; $Base = git rev-parse '<BASE>'; $Head = git rev-parse 'HEAD'
+git merge-base --is-ancestor $Base $Head; if ($LASTEXITCODE -ne 0) { throw 'HEAD is not a descendant of BASE' }
+if ((git rev-list --count "$Base..$Head") -eq '0') { throw 'empty commit range' }
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$name = "review-$($Base.Substring(0,7))..$($Head.Substring(0,7)).diff"
+& {
+    "# Review package: $Base..$Head"; ''
+    '## Commits'; git -c color.ui=never log --no-color --format=medium "$Base..$Head"; ''
+    '## Files changed'; git -c color.ui=never diff --no-color --no-ext-diff --stat "$Base..$Head"; ''
+    '## Diff'; git -c color.ui=never diff --no-color --no-ext-diff -U10 "$Base..$Head"
+} | Out-File -Encoding utf8 (Join-Path $Scratch $name)
 ```
 
 Create the scratchpad by hand in the same place: `<repo-root>/.agent-scratch/<task-slug>/`, with a `.gitignore` containing `*` in `.agent-scratch/`.

@@ -9,7 +9,7 @@ The skills in this repository are original text that distils the public standard
 - Claude Code skills and plugins: https://code.claude.com/docs/en/skills and https://code.claude.com/docs/en/plugins-reference
 - OpenAI Codex skills: https://developers.openai.com/codex/skills
 - Gemini CLI skills and extensions: https://geminicli.com/docs/cli/skills/ and https://geminicli.com/docs/extensions/reference
-- obra/superpowers, MIT License (workflow skills: planning, TDD, systematic debugging, verification; the subagent-driven-development, dispatching-parallel-agents and using-git-worktrees skills informed `ccs-subagent-driven-development`, reviewed at commit 522986d): https://github.com/obra/superpowers
+- obra/superpowers, MIT License (workflow skills: planning, TDD, systematic debugging, verification; the subagent-driven-development, dispatching-parallel-agents and using-git-worktrees skills informed `ccs-subagent-driven-development`, and the receiving-code-review and requesting-code-review skills informed `ccs-review-feedback` and `ccs-code-review`, reviewed at commit 522986d): https://github.com/obra/superpowers
 - Claude Code subagents (frontmatter fields, nested spawning, `isolation: worktree`): https://code.claude.com/docs/en/sub-agents
 - Karpathy-inspired coding guidelines (think before coding, simplicity, surgical changes, goal-driven execution): https://github.com/forrestchang/andrej-karpathy-skills
 - addyosmani/agent-skills (production engineering skills, anti-rationalization tables): https://github.com/addyosmani/agent-skills

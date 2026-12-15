@@ -30,26 +30,29 @@ head=$3
 
 [[ -d "${scratch}" && -w "${scratch}" ]] || { echo "review-package: scratchpad not found or not writable: ${scratch}" >&2; exit 2; }
 git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "review-package: not inside a git working tree" >&2; exit 2; }
-git rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { echo "review-package: bad BASE: ${base}" >&2; exit 2; }
-git rev-parse --verify --quiet "${head}^{commit}" >/dev/null || { echo "review-package: bad HEAD: ${head}" >&2; exit 2; }
+base_sha=$(git rev-parse --verify --quiet "${base}^{commit}") || { echo "review-package: bad BASE: ${base}" >&2; exit 2; }
+head_sha=$(git rev-parse --verify --quiet "${head}^{commit}") || { echo "review-package: bad HEAD: ${head}" >&2; exit 2; }
 
 # A HEAD from the wrong branch gives an empty range or one not rooted at BASE; refuse both.
-git merge-base --is-ancestor "${base}" "${head}" || { echo "review-package: HEAD is not a descendant of BASE: ${base}..${head}" >&2; exit 3; }
-commits=$(git rev-list --count "${base}..${head}")
+git merge-base --is-ancestor "${base_sha}" "${head_sha}" || { echo "review-package: HEAD is not a descendant of BASE: ${base}..${head}" >&2; exit 3; }
+commits=$(git rev-list --count "${base_sha}..${head_sha}")
 [[ "${commits}" -gt 0 ]] || { echo "review-package: empty commit range: ${base}..${head}" >&2; exit 3; }
+range="${base_sha}..${head_sha}"
 
-out="${scratch}/review-$(git rev-parse --short "${base}")..$(git rev-parse --short "${head}").diff"
+out="${scratch}/review-$(git rev-parse --short "${base_sha}")..$(git rev-parse --short "${head_sha}").diff"
 {
-  echo "# Review package: ${base}..${head}"
+  # Resolved SHAs keep the header valid after HEAD moves; the -c and --no-* options keep
+  # user configuration (colour, external diff tools) out of the package.
+  echo "# Review package: ${range}"
   echo
   echo "## Commits"
-  git log --format=medium "${base}..${head}"
+  git -c color.ui=never --no-pager log --no-color --format=medium "${range}"
   echo
   echo "## Files changed"
-  git diff --stat "${base}..${head}"
+  git -c color.ui=never --no-pager diff --no-color --no-ext-diff --stat "${range}"
   echo
   echo "## Diff"
-  git diff -U10 "${base}..${head}"
+  git -c color.ui=never --no-pager diff --no-color --no-ext-diff -U10 "${range}"
 } > "${out}"
 
 echo "wrote ${out}: ${commits} commit(s), $(wc -c < "${out}" | tr -d ' ') bytes"

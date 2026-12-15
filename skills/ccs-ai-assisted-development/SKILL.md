@@ -115,7 +115,7 @@ Subagents start without your context. Every brief states:
 3. **Scope and permissions**: which files or directories it may change (or "read-only"), what it must not touch.
 4. **Standards**: which `ccs-*` skills apply.
 5. **Done criteria**: tests to pass, checks to run.
-6. **Output format**: what to return (findings list with `path:line`, a summary of changes, a patch), and a length limit.
+6. **Output format**: the report file path in the task scratchpad for the full result (findings with `path:line`, a summary of changes), and what to return in the reply (status and a short summary), with a length limit.
 
 ### Orchestration patterns
 
@@ -136,7 +136,7 @@ Subagents start without your context. Every brief states:
 ### Tool notes
 
 - **Claude Code**: subagents defined in `.claude/agents/*.md` (project), `~/.claude/agents/` (user), or a plugin's `agents/` directory, each with a `name`, `description`, optional `tools` allow-list and `model`. This repository ships reviewer and specialist subagents in `agents/`, including `ccs-critical-reviewer` for adversarial review of plans and LLM suggestions.
-- **Claude Code subagent settings**: keep `Agent` out of the `tools` list of implementer and reviewer agents so they cannot spawn their own subagents, and do not set `isolation: worktree`, which gives the agent a temporary worktree branched from the default branch rather than the session's `HEAD`.
+- **Claude Code subagent settings**: keep `Agent` out of the `tools` list of implementer and reviewer agents so they cannot spawn their own subagents, and do not set `isolation: worktree`, which by default gives the agent a temporary worktree branched from the default branch rather than the session's `HEAD`.
 - **Codex** and **Gemini CLI**: use the same briefing, scratchpad and verification discipline with their multi-agent or subagent features where enabled. Without such features, run the tasks in sequence in one session and checkout rather than in parallel copies.
 
 ## Part 4: Token and cost discipline

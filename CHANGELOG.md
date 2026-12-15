@@ -2,7 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.5.0] - 2026-12-15
+
+### Added
+
+- `ccs-subagent-driven-development`: orchestrating subagents in one checkout with one git-ignored scratchpad (`.agent-scratch/<task-slug>/`) instead of a clone or worktree per agent, adapted from the Superpowers subagent-driven-development, dispatching-parallel-agents and using-git-worktrees skills. Covers the progress ledger, briefs, reports and review packages as files, sequential implementers, rules for safe parallel work in one checkout, per-task review with two verdicts, a five-round fix loop, a final whole-branch review with one fix wave, model selection, resuming after compaction, bounded waiting and cleanup. Ships `scripts/scratchpad.sh` and `scripts/review-package.sh` (ShellCheck clean, tested for concurrency, worktrees, submodules, detached and unborn HEAD, bad ranges and user git configuration) and a reference with brief, report, ledger and reviewer templates.
+- `ccs-pr-review`: the pull request review workflow. Covers fetching the PR head into the current checkout with a force-push-safe refspec, pinning the reviewed SHA, diffing from the merge base, running PR code safely, posting one batched review with inline comments through the GitHub REST API, choosing the verdict, re-reviewing with incremental diffs or `git range-diff`, merge readiness, and special PR types including CI changes.
+- `ccs-review-feedback`: handling review comments as the author, adapted from the Superpowers receiving-code-review skill. Covers collecting inline, review and conversation comments, clarifying before implementing, verifying each item, YAGNI checks, evidence-based pushback, thread replies, fixup commits during review, and agent authorisation.
+
+### Changed
+
+- The baseline (`context/STANDARDS.md`) adds "one checkout, one scratchpad for agents". `ccs-ai-assisted-development`, `ccs-context-memory-management`, `ccs-git-workflow` and `ccs-plan-and-implement` no longer recommend a worktree per parallel agent, and now point to the new skill.
+- `ccs-code-review` links the two new review skills, adds "Requesting a review from an agent", and says an agent gives a recommended verdict while a human sets the actual one.
+- All five subagents work in the checkout they are given, never clone, create worktrees or dispatch subagents, and may write only the report file named in their brief.
+- `.gitignore` ignores `.agent-scratch/`.
 
 ### Fixed
 

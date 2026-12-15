@@ -33,7 +33,11 @@ if [[ ! "${slug}" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]]; then
   exit 2
 fi
 
-root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "scratchpad: not inside a git working tree" >&2; exit 2; }
+if ! root=$(git rev-parse --show-toplevel 2>&1); then
+  # Show git's own reason (for example "dubious ownership"), not a generic message.
+  echo "scratchpad: git cannot use this directory: $(printf '%s\n' "${root}" | head -n 1)" >&2
+  exit 2
+fi
 base="${root}/.agent-scratch"
 dir="${base}/${slug}"
 

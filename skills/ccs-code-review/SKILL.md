@@ -132,7 +132,7 @@ When an agent performs a review, report findings in this structure, highest seve
 
 ```markdown
 ## Summary
-One paragraph: what the PR does and the overall verdict (approve / request changes / comment).
+One paragraph: what the PR does and the recommended verdict (approve / request changes / comment); a human reviewer sets the actual verdict.
 
 ## Findings
 1. blocker: path/to/file.py:42 - <problem>. <why it matters>. Suggested fix: <fix>.

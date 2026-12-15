@@ -110,6 +110,7 @@ Rules while implementing:
 ## Working with long tasks and context limits
 
 - Keep the plan in a file (`PLAN.md` in the branch or the PR description) and update it as you go, so a fresh session or another engineer can resume.
+- To execute a multi-task plan with subagents, follow `ccs-subagent-driven-development`: one checkout, one git-ignored scratchpad with a progress ledger, one implementer at a time, and a fresh review per task.
 - When handing off, write a short handoff note: goal, done, in progress, next step, open questions, commands to run.
 - Never rely on memory of an earlier session for facts; re-read the code.
 

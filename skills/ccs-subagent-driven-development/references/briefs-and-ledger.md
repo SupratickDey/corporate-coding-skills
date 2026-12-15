@@ -1,0 +1,131 @@
+# Briefs, reports and ledger templates
+
+Templates for `ccs-subagent-driven-development`. Every file below lives in the task scratchpad printed by `scripts/scratchpad.sh` (`<repo-root>/.agent-scratch/<task-slug>/`).
+
+## Scratchpad layout
+
+```text
+.agent-scratch/
+  .gitignore                     contains "*" so nothing here is ever committed
+  proj-123-export/
+    ledger.md                    progress, rulings, deferred findings (append-only)
+    task-1-brief.md              requirements for task 1, written by the orchestrator
+    task-1-report.md             implementer report plus any fix reports, written by the implementer
+    review-a1b2c3d..e4f5a6b.diff review package, written by scripts/review-package.sh
+    task-1-review.md             reviewer verdicts, written by the reviewer
+    research-<topic>.md          output of a read-only investigator
+```
+
+## Ledger
+
+Append one line per event; never rewrite earlier lines. The first line names the task.
+
+```markdown
+# Ledger: proj-123-export
+
+Started 2026-12-15T13:29:56Z on branch feature/proj-123-export at 3f2a9c1.
+Plan: docs/plans/proj-123-export.md
+
+Task 1: pending - CSV serializer
+Task 2: pending - export endpoint
+Task 3: pending - audit logging
+Ruling: tasks 2 and 3 both edit app/routes.py; run them in order, task 3 rebases on task 2 - cost if wrong: one rework round
+Task 1: base 3f2a9c1, dispatched (implementer: small model)
+Task 1: review - spec PASS, quality 1 major (unescaped delimiter in quoted fields)
+Task 1: fix round 1/5 (1 addressed, 0 open; commits 7d1e2f0..8a9b0c1)
+Task 1: minor (deferred): rename helper _fmt to format_cell
+Task 1: complete (commits 3f2a9c1..8a9b0c1, review clean)
+```
+
+Ruling format: `Ruling: <decision> - <reason> - cost if wrong: <impact>`.
+
+## Implementer brief
+
+```markdown
+# Task N brief: <task name>
+
+## Where this fits
+<One line: the feature and how this task contributes.>
+
+## Requirements (binding)
+<The task's full text from the plan, with exact values, formats, signatures and test cases.>
+
+## Global constraints (binding)
+<Copied verbatim from the plan: values, formats, interfaces, definition of done.>
+
+## Interfaces from earlier tasks
+<Names, signatures and file paths this task uses. Nothing else from earlier tasks.>
+
+## Rulings
+<How the orchestrator resolved any ambiguity in this task.>
+
+## Scope
+- May change: <exact files or directories>
+- Must not change: <files, public interfaces, configuration>
+- Standards: <ccs-* skills that apply, for example ccs-python, ccs-test-driven-development>
+
+## Rules
+- Work in the current checkout on the current branch: <absolute path>. Do not clone, create a worktree or switch branches.
+- Do not dispatch subagents, including reviewers; review happens after your report.
+- If anything is unclear, return NEEDS_CONTEXT with your questions instead of guessing.
+- Run the focused tests while iterating and <test command> before committing.
+- Commit with a message following ccs-git-workflow.
+
+## Report
+Write the full report to <scratchpad>/task-N-report.md: what changed and why, files touched, tests added, the exact test command and its output summary, self-review notes, concerns.
+Return only: status (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED), the commit range, a one-line test summary, and concerns in one line each.
+```
+
+## Task reviewer brief
+
+```markdown
+# Review of task N: <task name>
+
+Read these files:
+- Brief (the requirements): <scratchpad>/task-N-brief.md
+- Implementer report: <scratchpad>/task-N-report.md
+- Review package (commits, stat and diff): <scratchpad>/review-<base7>..<head7>.diff
+
+Global constraints (binding): <copied verbatim>
+
+You are read-only: do not edit files, commit or dispatch subagents.
+Return two verdicts:
+1. Spec compliance: PASS or FAIL, listing every requirement that is missing, wrong or exceeded.
+2. Quality: findings ranked blocker, major, minor, each as path:line, problem, evidence, suggested fix (ccs-code-review).
+Mark anything you cannot verify from the package as "cannot verify from diff" with what would verify it.
+Write the full review to <scratchpad>/task-N-review.md and return the two verdicts and the count of findings by severity.
+```
+
+## Scoped re-review brief
+
+```markdown
+# Re-review of task N fix round R
+
+Open findings (verbatim): <list>
+Read: <scratchpad>/task-N-brief.md, <scratchpad>/task-N-report.md, <scratchpad>/review-<fixbase7>..<head7>.diff
+For each finding, answer ADDRESSED or NOT ADDRESSED with evidence. Flag new problems only if they are in this fix diff; record anything else as an out-of-scope observation.
+Append your result to <scratchpad>/task-N-review.md and return the counts.
+```
+
+## Read-only investigator brief
+
+```markdown
+# Investigation: <question>
+
+Context: <symptoms, files, logs, constraints>
+You are read-only on the repository. Write only to <scratchpad>/research-<topic>.md.
+Return: the answer in two or three sentences, confidence (Verified, Likely, Assumption, Unknown), and the path of your notes file.
+Every claim cites path:line, command output or a documentation URL.
+```
+
+## Fallback without bash
+
+When `scripts/review-package.sh` cannot run (for example on Windows without Git Bash), produce the same file with git directly:
+
+```powershell
+$range = "$Base..$Head"
+& { git log --format=medium $range; git diff --stat $range; git diff -U10 $range } |
+    Out-File -Encoding utf8 "$Scratch/review-$Base..$Head.diff"
+```
+
+Create the scratchpad by hand in the same place: `<repo-root>/.agent-scratch/<task-slug>/`, with a `.gitignore` containing `*` in `.agent-scratch/`.

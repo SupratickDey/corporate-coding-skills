@@ -11,3 +11,4 @@ dist/
 *.skill
 .env
 .env.*
+.agent-scratch/

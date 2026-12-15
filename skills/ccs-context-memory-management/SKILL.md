@@ -124,6 +124,7 @@ Imports use `@path/to/file` (relative to the importing file), recursively up to 
 
 - Keep a `PLAN.md` (or the PR description) with goal, acceptance criteria, numbered steps with verification, status, decisions, and open questions. Update it as you go.
 - Record decisions with their reasons in the plan; promote lasting decisions to ADRs (see `ccs-documentation`).
+- When subagents do the work, keep the task's working memory in its git-ignored scratchpad (`.agent-scratch/<task-slug>/`): an append-only `ledger.md` with one line per completed task, fix round and ruling, plus brief, report and review files. After compaction, resume from the ledger and `git log`, never from recollection (see `ccs-subagent-driven-development`).
 - A handoff note lets a fresh session or another agent resume without the old context. It contains: goal, current state, what was done and verified, what is in progress, the next concrete step, open questions, and commands to run.
 - Delete or archive task files when the work merges, so they do not pollute future context.
 
@@ -131,7 +132,8 @@ Imports use `@path/to/file` (relative to the importing file), recursively up to 
 
 - Each subagent starts with a fresh context and the instruction files, not your conversation. Give it a complete brief (goal, files, constraints, standards, done criteria, output format, size limit).
 - Ask for compact output: findings with `path:line`, decisions, and evidence, not narration or full file dumps.
-- Parallel agents must not share mutable state implicitly; give each its own files or git worktree, and merge through the orchestrator.
+- Parallel agents must not share mutable state implicitly: give each its own output file in the scratchpad and its own listed source files, run writers in sequence when files overlap, and let the orchestrator commit. Do not give each agent a copy of the repository.
+- Pass briefs and results as files: anything pasted into a dispatch or printed back stays in the orchestrator's context for the rest of the session.
 - Verify subagent conclusions before acting on them; a summary is a lossy copy of what happened.
 
 ## Part 5: Memory in LLM applications

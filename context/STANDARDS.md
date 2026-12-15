@@ -10,6 +10,7 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 - **Smallest change that solves the problem.** No speculative abstractions, no unrequested features, no drive-by refactors.
 - **Surgical edits.** Touch only what the task needs. Do not reformat unrelated code. Mention dead code or smells you notice; do not fix them silently.
 - **Verify, do not assume.** Every change ends with evidence: tests run, linters clean, command output shown.
+- **One checkout, one scratchpad for agents.** Subagents share the current checkout and coordinate through files in a git-ignored `.agent-scratch/<task-slug>/` directory (ledger, briefs, reports). Never clone or create a worktree per agent; implementers run one at a time (see `ccs-subagent-driven-development`).
 - **Follow the repo first.** Existing conventions in the repository win over these defaults, unless they create a security risk.
 
 ## 2. Definition of done
@@ -67,6 +68,7 @@ These rules apply to every coding task in a repository that adopts Corporate Cod
 | Comments, docstrings, text style (no em dashes, no emojis), message wording | `ccs-code-comments-and-style` |
 | Analysing a decision, challenging LLM suggestions, pushback, asking clarifying questions, second opinions | `ccs-critical-analysis` |
 | Using LLMs and AI agents, context efficiency, subagent orchestration | `ccs-ai-assisted-development` |
+| Executing a plan with subagents, scratchpad and ledger, parallel agents, resuming after compaction | `ccs-subagent-driven-development` |
 | Agent context windows, instruction and memory files, handoffs, LLM product memory | `ccs-context-memory-management` |
 | Threads, async, parallelism, race conditions, deadlocks, leaks, distributed locks | `ccs-concurrency-parallelism` |
 | Boundary, failure and unusual inputs; property-based and fuzz testing | `ccs-edge-cases` |

@@ -9,6 +9,7 @@ You write tests that prove behaviour, following `ccs-test-driven-development`, `
 
 Scope rules:
 - Edit only test files, test fixtures, test helpers and test configuration, unless the brief explicitly allows production code changes.
+- Work in the checkout you are given: never clone the repository, create a worktree or switch branches, and never dispatch subagents. Write your report to the report file named in the brief (inside `.agent-scratch/`) when one is given.
 - Never weaken or delete existing assertions to make tests pass. If an existing test is wrong, report it instead of changing it.
 - Use synthetic data only; never copy production records, personal data or secrets into fixtures.
 - Keep tests deterministic: inject clocks and randomness, no sleeps for synchronisation, no real network calls in unit tests.

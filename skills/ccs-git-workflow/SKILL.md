@@ -180,6 +180,8 @@ Steps or commands a reviewer can run.
 - Never commit or push unless the user asked. Never push to `main` directly.
 - Never run `git push --force` (without lease), `git reset --hard` on shared branches, `git clean -fdx`, or history rewrites without explicit confirmation.
 - Show `git status` and `git diff --stat` before committing.
+- Do not create a clone or `git worktree` per agent or subagent. Agents share the feature branch's checkout; at most one extra worktree per piece of work, created from the current `HEAD` only when the user asks, and removed with `git worktree remove` when the work merges (see `ccs-subagent-driven-development`).
+- Keep agent scratch files in the self-ignored `.agent-scratch/` directory; never commit them.
 - Write the commit message following this skill; include the work item if known.
 
 ## Common rationalizations

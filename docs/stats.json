@@ -1,12 +1,12 @@
 {
   "totals": {
-    "skills": 64,
+    "skills": 66,
     "language_and_stack_skills": 26,
-    "engineering_standard_skills": 38,
-    "words": 116181,
+    "engineering_standard_skills": 40,
+    "words": 119806,
     "code_examples": 285,
-    "checklist_items": 459,
-    "rationalizations": 271,
+    "checklist_items": 480,
+    "rationalizations": 285,
     "reference_files": 28,
     "skills_with_checklist_pct": 100,
     "agents_supported": 3
@@ -14,8 +14,8 @@
   "by_category": [
     {
       "category": "Engineering workflow",
-      "skills": 13,
-      "words": 28784
+      "skills": 15,
+      "words": 32409
     },
     {
       "category": "Security, quality and compliance",
@@ -161,8 +161,8 @@
       "name": "ccs-code-review",
       "category": "Engineering workflow",
       "description": "Corporate code review standard for reviewers and authors - review order, severity labels, correctness, security, design, test and readability checklists, comment etiquette and approval rules. Use when reviewing a pull request or diff, self-reviewing before opening a PR, or responding to review feedback.",
-      "words": 1536,
-      "skill_md_lines": 158,
+      "words": 1678,
+      "skill_md_lines": 167,
       "reference_files": 0,
       "code_examples": 1,
       "checklist_items": 33,
@@ -341,8 +341,8 @@
       "name": "ccs-engineering-standards",
       "category": "Engineering workflow",
       "description": "Baseline corporate engineering standards for any coding task in any language. Use at the start of every code change, bug fix, refactor or review to apply the rules on scope, verification, definition of done, error handling, naming, configuration, secrets and writing style, and to route to the right ccs-* language or workflow skill.",
-      "words": 2402,
-      "skill_md_lines": 214,
+      "words": 2436,
+      "skill_md_lines": 216,
       "reference_files": 0,
       "code_examples": 0,
       "checklist_items": 15,
@@ -578,6 +578,18 @@
       "has_checklist": true
     },
     {
+      "name": "ccs-pr-review",
+      "category": "Engineering workflow",
+      "description": "End-to-end pull request and merge request review workflow - fetching a PR into the current checkout without a clone or worktree, pinning the reviewed commit, reviewing against the merge base, running risky changes, posting one batched review with inline comments and suggestions via the GitHub CLI and REST API, choosing the verdict, incremental re-review after pushes or force-pushes, merge readiness, and special PR types (dependency bumps, migrations, infrastructure, generated code, reverts, hotfixes, AI-authored). Use when reviewing a PR or MR, when an agent is asked to review a PR, when re-reviewing after updates, or when deciding whether a PR can merge.",
+      "words": 1965,
+      "skill_md_lines": 147,
+      "reference_files": 0,
+      "code_examples": 0,
+      "checklist_items": 13,
+      "rationalizations": 7,
+      "has_checklist": true
+    },
+    {
       "name": "ccs-profiling",
       "category": "Delivery and operations",
       "description": "CPU and memory profiling and memory-efficient coding standard - profiling methodology, CPU flame graphs, wall-clock vs CPU time, allocation and heap profiling, memory leak hunting, heap snapshots and diffing, goroutine, thread and async task leaks, garbage collector tuning, container memory limits and OOM kills, continuous profiling in production (Pyroscope, Parca, Cloud Profiler, Datadog), benchmarking with statistics, and memory-efficient data structures, streaming and allocation patterns, with tools per language (Python, Go, Node.js, Java/Kotlin, .NET, Rust, C/C++). Use when code is slow or CPU-bound, memory grows or pods are OOMKilled, before optimizing anything, when sizing containers, or when reviewing code for memory efficiency.",
@@ -659,6 +671,18 @@
       "code_examples": 0,
       "checklist_items": 5,
       "rationalizations": 4,
+      "has_checklist": true
+    },
+    {
+      "name": "ccs-review-feedback",
+      "category": "Engineering workflow",
+      "description": "Handling code review feedback as the author, human or agent - reading all comments first, clarifying unclear items before changing anything, verifying each finding against the code, accepting, rejecting with evidence or investigating, YAGNI checks, implementing fixes in priority order with tests, replying in the right thread, re-requesting review, and avoiding performative agreement. Use when a PR receives review comments from people or AI reviewers, when an agent is asked to address review feedback, or when a reviewer's suggestion looks wrong or unclear.",
+      "words": 1484,
+      "skill_md_lines": 95,
+      "reference_files": 0,
+      "code_examples": 0,
+      "checklist_items": 8,
+      "rationalizations": 7,
       "has_checklist": true
     },
     {

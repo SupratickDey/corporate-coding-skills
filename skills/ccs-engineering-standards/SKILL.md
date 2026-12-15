@@ -173,6 +173,8 @@ Before you report a task complete:
 | Test strategy, E2E, load, accessibility, release readiness | `ccs-quality-assurance` |
 | Bug, failing or flaky test, incident | `ccs-systematic-debugging` |
 | Reviewing code or preparing a PR | `ccs-code-review` |
+| Carrying out a PR or MR review: fetching, inline comments, verdict, re-review, merge readiness | `ccs-pr-review` |
+| Responding to review comments on your own PR, including AI reviewer findings | `ccs-review-feedback` |
 | Auth, input handling, secrets, PII, dependencies | `ccs-secure-coding` |
 | SAST, SCA, DAST, scanner findings, CVE triage | `ccs-security-testing` |
 | ISO 27001, SOC 2, PCI DSS, NIST, audits, secure SDLC | `ccs-it-standards-compliance` |

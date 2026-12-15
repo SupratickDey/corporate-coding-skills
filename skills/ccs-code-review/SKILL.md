@@ -13,6 +13,8 @@ Code review exists to catch defects, spread knowledge and keep the codebase cohe
 - Self-review before opening a PR. Every author reviews their own diff first.
 - Responding to feedback on your PR.
 
+Related skills: `ccs-pr-review` for carrying out a review on a pull request (fetching, posting inline comments, re-review, merge readiness) and `ccs-review-feedback` for handling the comments you receive.
+
 ## Service levels
 
 - First response within one working day; within four working hours for PRs labelled `urgent` or blocking.
@@ -105,6 +107,7 @@ Prefix every comment with a label so authors know what blocks merge.
 - Respond to every comment: fix it, or explain why not. Resolve threads only after the reviewer agrees, or when the fix is obvious.
 - Do not push large unrelated changes after review has started; it resets the reviewer's context.
 - Disagree openly and with reasons. Escalate to the tech lead if stuck, not around the reviewer.
+- Handle the comments you receive with `ccs-review-feedback`: read them all, clarify unclear items first, verify each one, and reply in its thread with the fix or the evidence.
 - Verify review findings before applying them, including findings from AI reviewers: reproduce the issue and confirm the cited line says what the finding claims. Accept, reject with evidence, or investigate (see `ccs-critical-analysis`).
 
 ## Reviewing AI-generated code
@@ -116,6 +119,12 @@ Agent-written code needs the same review as human code, with extra attention to:
 - Silently changed behaviour outside the stated scope.
 - Hardcoded sample values, placeholder credentials or TODOs left in.
 - Licence-incompatible code copied verbatim from elsewhere.
+
+## Requesting a review from an agent
+
+- Give the reviewer a review package, not your session history: the commit list, stat and `git diff -U10` from the recorded base to the head, written to a file in the task scratchpad (`ccs-subagent-driven-development` provides `scripts/review-package.sh`).
+- Add the requirements (work item or plan task) and the constraints the change must meet, and dispatch a reviewer agent such as `ccs-code-reviewer` with read-only tools.
+- Do not tell the reviewer what not to flag. Verify its findings afterwards (`ccs-review-feedback`).
 
 ## Agent review output format
 

@@ -30,7 +30,7 @@ ASSETS = DOCS / "assets"
 CATEGORIES: dict[str, list[str]] = {
     "Engineering workflow": [
         "ccs-engineering-standards", "ccs-plan-and-implement", "ccs-test-driven-development",
-        "ccs-systematic-debugging", "ccs-code-review", "ccs-refactoring", "ccs-documentation",
+        "ccs-systematic-debugging", "ccs-code-review", "ccs-pr-review", "ccs-review-feedback", "ccs-refactoring", "ccs-documentation",
         "ccs-git-workflow", "ccs-code-comments-and-style", "ccs-ai-assisted-development",
         "ccs-context-memory-management", "ccs-critical-analysis", "ccs-subagent-driven-development",
     ],

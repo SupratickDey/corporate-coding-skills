@@ -11,7 +11,8 @@ This repository is a library of Agent Skills. You are editing documentation that
 
 ## Rules for skill content
 
-- Frontmatter has exactly `name` (equal to the directory name, kebab-case, `ccs-` prefix) and `description` (what it covers plus when to use it, front-loaded with trigger keywords, at most 1024 characters, no angle brackets).
+- Frontmatter has exactly `name` (equal to the directory name, kebab-case, `ccs-` prefix) and `description`: one short sentence of trigger keywords plus `Use when ...`, at most 250 characters, no angle brackets, and no `: ` (use ` - `).
+- Token budgets (enforced by the validator): all descriptions together at most 14,000 characters, because the skill listing loads on every turn and agents drop descriptions when it overflows; each SKILL.md body at most 12,000 characters (aim for 11,000); `context/STANDARDS.md` at most 5,000 characters. Put the most important rules first in a SKILL.md, because only its start may survive context compaction.
 - Required sections: title and one-paragraph purpose, When to use (or a toolchain baseline table for language skills), workflow or rules, examples, Common rationalizations (table with the exact heading `## Common rationalizations`), and a Verification or Review checklist made of `- [ ]` items.
 - `SKILL.md` stays under 500 lines. Move long examples and templates to `references/` and mention the file by its relative path.
 - Generic only: no company names, internal hostnames or proprietary tools. Ticket keys use `PROJ-123`.

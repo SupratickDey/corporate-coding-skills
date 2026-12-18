@@ -2,14 +2,18 @@
 
 Production-grade engineering standards packaged as **Agent Skills** for **Claude Code**, **OpenAI Codex** and **Gemini CLI**. One library covers the full software lifecycle (planning, testing, debugging, review, security, compliance, architecture, delivery and operations) and 26 languages and data platforms. It turns a coding agent into an engineer that follows your organisation's rules by default.
 
-![Skills](https://img.shields.io/badge/skills-66-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
+![Skills](https://img.shields.io/badge/skills-67-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
 
 ![Library overview: stat tiles, skills by category and most detailed skills](docs/assets/overview.png)
 
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 66 | 26 | 40 | 120,751 | 285 | 480 | 285 |
+| 67 | 26 | 41 | 120,496 | 288 | 485 | 275 |
+
+| Context cost (estimated tokens) | Every turn: skill listing | Every turn: AGENTS.md baseline | Per invoked skill: average | Per invoked skill: largest |
+| --- | ---: | ---: | ---: | ---: |
+| Measured by `scripts/build_stats.py` | 2,524 | 894 | 2,189 | 2,935 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.
@@ -35,17 +39,17 @@ Coding agents are fast, but without guidance they default to generic habits: the
 This library fixes that by giving every agent the same playbook, written the way senior engineers actually work:
 
 - **One source of truth, three agents.** The same `SKILL.md` files work in Claude Code, Codex and Gemini CLI through the open Agent Skills format.
-- **Progressive disclosure.** Agents see only each skill's name and description until a task needs it, so 66 skills cost almost no context.
+- **Token budgets, enforced.** Agents see only each skill's name and description until a task needs it. Descriptions are capped at 250 characters and about 10,000 characters in total so the always-loaded skill listing stays small (Claude Code drops descriptions when the listing exceeds its budget); each skill body is capped at 12,000 characters, and the always-on baseline at 5,000. The measured cost is in the statistics below.
 - **Built to be followed, not admired.** Every skill has a workflow, concrete rules, good and bad code, a verification checklist, and a table of common excuses with rebuttals.
 - **Generic and adoptable.** No company names or proprietary tools. Fork it, set your own baseline in one file, and roll it out.
 
 ## Key insights
 
-- **Covers the whole lifecycle, not just syntax.** 40 of the 66 skills are cross-language standards: planning, critical analysis, subagent-driven development, TDD, debugging, code review, PR review and review feedback, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
+- **Covers the whole lifecycle, not just syntax.** 41 of the 67 skills are cross-language standards: planning, critical analysis, subagent-driven development, token efficiency, TDD, debugging, code review, PR review and review feedback, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
 - **Security and compliance are first-class.** Secure coding (OWASP Top 10, API Top 10, LLM risks, GDPR/DPDP/CCPA/HIPAA data handling), security testing and DevSecOps, and an IT standards skill. That skill maps the work to ISO/IEC 27001, NIST SSDF, NIST CSF, OWASP ASVS, SOC 2, PCI DSS, SLSA, CIS, ISO/IEC 25010, ISO/IEC 29119, WCAG 2.2, ITIL 4 and DORA metrics, and lists the evidence engineers must leave for audits.
 - **Every popular language and data platform.** Python, JavaScript/TypeScript, Java, Kotlin, C#, Go, Rust, C, C++, PHP, Ruby, Swift, Dart/Flutter, Scala, Elixir, R, React, HTML/CSS, SQL, BigQuery and Dataform, Snowflake, ClickHouse, dbt, Bash, PowerShell and Terraform/OpenTofu.
 - **A professional codebase by default.** No em dashes, en dashes or emojis anywhere (code, comments, logs, UI text, docs, commits), enforced by a checker that ships with the library and runs in this repository's own CI.
-- **Ready-made subagents.** The Claude Code plugin includes a code reviewer, a security reviewer, a test engineer, a performance investigator and an adversarial critical reviewer, so writing and reviewing are done by separate agents.
+- **Ready-made subagents.** The Claude Code plugin includes an implementer, a cheap read-only explorer, a code reviewer, a security reviewer, a test engineer, a performance investigator and an adversarial critical reviewer, each with a model and turn limit, so writing and reviewing are done by separate agents.
 - **Every skill ends with a verification checklist.** 100% of skills define a done checklist, so agents verify their work instead of claiming success.
 - **Anti-rationalization tables.** Over 200 common excuses ("it is just a script", "we will add tests later") are paired with the reason they fail, which keeps agents from talking themselves out of the rules.
 
@@ -136,7 +140,8 @@ Then run `/skills list` to confirm.
 | `ccs-ai-assisted-development` | Responsible LLM usage, agent security, context and memory efficiency, subagent orchestration patterns, token and cost discipline |
 | `ccs-context-memory-management` | Context budgeting, CLAUDE.md, AGENTS.md and GEMINI.md hierarchies, compaction, plan and handoff files, subagent isolation, and memory design for LLM products |
 | `ccs-critical-analysis` | Detailed analysis before acting: claim ledgers, real alternatives, pre-mortems, verifying every LLM suggestion, resisting sycophancy, when and how to ask the user or consult a second model |
-| `ccs-subagent-driven-development` | Running plans through subagents in one checkout: git-ignored scratchpad and ledger, briefs and reports as files, review packages, sequential implementers, safe parallel work, capped fix loops, resuming after compaction |
+| `ccs-subagent-driven-development` | Running plans through subagents in one checkout: scratchpad, ledger, shared constraints file, status-block reports, `ledger-status.sh`, roles with model and turn limits, review loop, safe parallel work, resuming |
+| `ccs-token-efficiency` | Token-efficient agent work: `run-quiet.sh` output filtering that keeps failures, structure-first reading, symbol navigation, no re-reads, blast-radius review, adoption checks for code-intelligence tools |
 
 ### Security, quality and compliance
 
@@ -268,7 +273,7 @@ To rename the prefix, replace `ccs-` across `skills/`, `context/` and `README.md
   marketplace.json        Claude Code marketplace (this repo is installable directly)
 gemini-extension.json     Gemini CLI extension manifest (skills/ plus context file)
 context/STANDARDS.md      Always-on baseline, shipped as AGENTS.md and Gemini context
-skills/ccs-*/             66 skills: SKILL.md plus optional references/
+skills/ccs-*/             67 skills: SKILL.md plus optional references/
 templates/                CLAUDE.md and GEMINI.md templates for projects
 install.sh, install.ps1   Installers for macOS, Linux and Windows
 scripts/
@@ -278,7 +283,7 @@ docs/
   stats.json              Generated statistics
   dashboard.html          Generated dashboard with full data table
   assets/                 README screenshots
-agents/                   Claude Code subagents: code, security, critical reviewers, test engineer, performance investigator
+agents/                   Claude Code subagents: implementer, explorer, code, security and critical reviewers, test engineer, performance investigator
 AGENTS.md, CLAUDE.md      Instructions for agents working on this repository
 ```
 

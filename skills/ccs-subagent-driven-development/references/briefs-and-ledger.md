@@ -9,6 +9,7 @@ Templates for `ccs-subagent-driven-development`. Every file below lives in the t
   .gitignore                     contains "*" so nothing here is ever committed
   proj-123-export/
     ledger.md                    progress, rulings, deferred findings (append-only)
+    constraints.md               global constraints, referenced by path from every brief
     task-1-brief.md              requirements for task 1, written by the orchestrator
     task-1-report.md             implementer report plus any fix reports, written by the implementer
     review-a1b2c3d..e4f5a6b.diff review package, written by scripts/review-package.sh
@@ -40,6 +41,33 @@ Task 1: complete (commits 3f2a9c1..8a9b0c1, review clean)
 
 Ruling format: `Ruling: <decision> - <reason> - cost if wrong: <impact>`.
 
+## Constraints file
+
+Written once from the plan; every brief and reviewer reads it by path, so it is not copied into each dispatch and stays a stable prefix for prompt caching.
+
+```markdown
+# Constraints: proj-123-export
+- Exact values: CSV delimiter ",", UTF-8 with BOM off, max 10,000 rows per export
+- Interfaces: ExportService.export(tenant_id, filters) returns ExportResult
+- Definition of done: unit and integration tests pass (`make test`), no new lint warnings
+- Standards: ccs-python, ccs-test-driven-development, ccs-secure-coding
+```
+
+## Status block (first lines of every report)
+
+Every report file starts with this block, at most 10 lines, and the reply to the orchestrator is exactly this block. The orchestrator reads it with `head -n 10`.
+
+```text
+STATUS: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
+COMMITS: 3f2a9c1..8a9b0c1
+TESTS: make test - 48 passed
+FILES: app/export/csv.py, tests/export/test_csv.py
+CONCERNS: none | one line each
+QUESTIONS: none | one line each (NEEDS_CONTEXT only)
+```
+
+Reviewers use `VERDICT: spec PASS|FAIL, quality N blocker, N major, N minor` in place of `COMMITS` and `TESTS`.
+
 ## Implementer brief
 
 ```markdown
@@ -52,7 +80,7 @@ Ruling format: `Ruling: <decision> - <reason> - cost if wrong: <impact>`.
 <The task's full text from the plan, with exact values, formats, signatures and test cases.>
 
 ## Global constraints (binding)
-<Copied verbatim from the plan: values, formats, interfaces, definition of done.>
+Read <scratchpad>/constraints.md.
 
 ## Interfaces from earlier tasks
 <Names, signatures and file paths this task uses. Nothing else from earlier tasks.>
@@ -74,7 +102,7 @@ Ruling format: `Ruling: <decision> - <reason> - cost if wrong: <impact>`.
 
 ## Report
 Write the full report to <scratchpad>/task-N-report.md: what changed and why, files touched, tests added, the exact test command and its output summary, self-review notes, concerns.
-Return only: status (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED), the commit range, a one-line test summary, and concerns in one line each.
+Start the report with the status block above and return only that block.
 ```
 
 ## Task reviewer brief
@@ -87,14 +115,14 @@ Read these files:
 - Implementer report: <scratchpad>/task-N-report.md
 - Review package (commits, stat and diff): <scratchpad>/review-<base7>..<head7>.diff
 
-Global constraints (binding): <copied verbatim>
+Global constraints (binding): <scratchpad>/constraints.md
 
 You are read-only: do not edit files, commit or dispatch subagents.
 Return two verdicts:
 1. Spec compliance: PASS or FAIL, listing every requirement that is missing, wrong or exceeded.
 2. Quality: findings ranked blocker, major, minor, each as path:line, problem, evidence, suggested fix (ccs-code-review).
 Mark anything you cannot verify from the package as "cannot verify from diff" with what would verify it.
-Write the full review to <scratchpad>/task-N-review.md and return the two verdicts and the count of findings by severity.
+Write the full review to <scratchpad>/task-N-review.md, starting with the reviewer status block, and return only that block.
 ```
 
 ## Scoped re-review brief

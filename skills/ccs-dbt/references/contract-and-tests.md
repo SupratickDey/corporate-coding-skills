@@ -1,6 +1,6 @@
 # Contract, tests and unit test examples
 
-Both variants were built on dbt 1.12.8 (types adjusted to the adapter, for example `text` and `bigint` on Postgres): contract, tests and unit test pass.
+Both variants were built on dbt 1.12.8 with contract, tests and unit test passing, after mapping types to the adapter. On Postgres that means `text`, `timestamp` (or `timestamptz` to match your column) and `numeric` for `paid_amount_minor`, because `sum(bigint)` returns numeric there (`bigint` fails the contract).
 
 ## A. Contract for the short model in SKILL.md (order_id, status, paid_amount_minor)
 

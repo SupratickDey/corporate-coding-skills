@@ -52,8 +52,8 @@ Good boundary signals: high cohesion inside, few synchronous calls across, can c
 
 Rules:
 - Prefer asynchronous events between bounded contexts; keep synchronous call chains to a depth of two or less in the request path.
-- Every synchronous call has a timeout, a retry policy (only for idempotent operations, with backoff and jitter) and a circuit breaker.
-- Contracts are versioned and backward compatible (see `ccs-api-design`); consumers are tolerant readers.
+- Every synchronous call has a timeout, a retry policy (only for idempotent operations, at most 3 attempts with backoff and jitter, and a retry budget of about 10% of requests so retries cannot multiply load) and a circuit breaker. Propagate the caller's deadline and give each hop less time than its caller.
+- Contracts are versioned and backward compatible (see `ccs-api-design`); consumers are tolerant readers; consumer-driven contract tests (Pact or schema checks) run in CI for every consumer.
 - Messaging details in `ccs-messaging-queues`.
 
 ## Edge and routing
@@ -61,7 +61,7 @@ Rules:
 - **API gateway** at the edge for authentication, rate limiting, routing, request size limits and TLS termination. No business logic in the gateway.
 - **Backend for frontend (BFF)** per client type when web and mobile need different aggregations.
 - Service discovery through the platform (Kubernetes DNS, Cloud Run URLs, Consul); never hardcoded IPs.
-- **Service mesh** (Istio, Linkerd, Cilium) when you need mTLS everywhere, uniform traffic policies and telemetry across many services; avoid it for a handful of services where libraries suffice.
+- **Service mesh** (Istio, Linkerd, Cilium) when you need mTLS everywhere, uniform traffic policies and telemetry across many services; avoid it for a handful of services where libraries suffice. Prefer sidecarless modes (Istio ambient, Cilium) to cut per-pod overhead.
 
 ## Resilience patterns
 

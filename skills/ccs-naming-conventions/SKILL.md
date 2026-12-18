@@ -5,18 +5,18 @@ description: Naming conventions for code, files, repos, branches, databases, API
 
 # Naming Conventions
 
-Names are the interface between people and systems. Consistent names make code searchable, infrastructure auditable and costs attributable. When a repository already has a convention, follow it; otherwise use these.
+Consistent names make code searchable, infrastructure auditable and costs attributable. When a repository already has a convention, follow it; otherwise use these.
 
 ## Universal rules
 
 1. **Intention-revealing**: the name says what it is or does, in domain language (`invoiceDueDate`, not `d2`).
 2. **Consistent vocabulary**: one word per concept across the codebase (do not mix `fetch`, `get`, `retrieve`, `load` for the same operation; do not mix `customer`, `client`, `account` for the same entity). Keep a glossary for the domain.
 3. **No encodings**: no Hungarian notation, type prefixes or `tbl_`/`str_`/`I` prefixes.
-4. **Pronounceable and searchable**: avoid single letters outside tiny scopes and avoid ambiguous abbreviations.
+4. **Pronounceable and searchable**: no single letters outside tiny scopes, no ambiguous abbreviations.
 5. **Units and formats explicit**: `timeoutSeconds`, `sizeBytes`, `amountMinor`, `createdAtUtc` when the type does not carry the unit.
 6. **Booleans as predicates**: `isEnabled`, `hasAccess`, `canRetry`, `shouldNotify`.
 7. **ASCII, lowercase where case-insensitive systems are involved** (URLs, DNS, buckets, Docker images, Kubernetes).
-8. **No personal names, client names in shared infrastructure names unless the resource is client-dedicated, or secrets in names.**
+8. **No personal names, secrets, or client names** (unless the resource is client-dedicated) in shared infrastructure names.
 
 ## Case styles by context
 
@@ -90,7 +90,7 @@ Prefixes for shared types: `lib-` (libraries), `infra-`/`platform-` (infrastruct
 | Unique constraints | `uq_<table>__<columns>` | `uq_users__tenant_id_email` |
 | Foreign key constraints | `fk_<table>__<ref_table>` | `fk_invoice_lines__invoices` |
 | Check constraints | `ck_<table>__<rule>` | `ck_invoices__amount_non_negative` |
-| Views | `v_` prefix only if the database mixes views and tables confusingly; otherwise domain names | `active_customers` |
+| Views | Domain names; `v_` only if views and tables are confusable | `active_customers` |
 | Stored procedures | verb_noun | `recalculate_balances` |
 
 ## Data warehouse and analytics
@@ -133,7 +133,7 @@ Metric columns state aggregation and unit: `revenue_usd`, `order_count`, `avg_ba
 
 ## Configuration and secrets
 
-- Env vars: `<APP>_<SECTION>_<KEY>` such as `BILLING_DB_POOL_SIZE`.
+- Env vars: `<APP>_<SECTION>_<KEY>` (`BILLING_DB_POOL_SIZE`).
 - Config file keys: `snake_case` or `camelCase` matching the format's ecosystem (YAML often `snake_case`, JSON often `camelCase`).
 - Secrets in managers: `<env>/<app>/<purpose>` or `<app>-<env>-<purpose>` such as `prod/billing/stripe-api-key`.
 - Feature flags: `<area>.<feature>[.<variant>]`, lowercase kebab-case segments, with owner and expiry metadata: `checkout.one-click-pay`.
@@ -168,6 +168,8 @@ Pattern: `<org>-<env>-<region>-<app>-<component>[-<nn>]`, lowercase, hyphens (or
 | Terraform resource names | `snake_case` describing purpose | `google_storage_bucket.invoices` |
 
 Azure CAF abbreviations (`rg`, `vnet`, `snet`, `kv`, `st`, `aks`, `func`, `appi`) are recommended on Azure.
+
+Hard limits to check before choosing a pattern: PostgreSQL identifiers 63 bytes (longer names are silently truncated and can collide); Kubernetes DNS-label names 63 characters; S3 buckets 3 to 63 characters; Azure storage accounts 3 to 24 lowercase letters and digits, no hyphens; GCP project IDs 6 to 30 characters.
 
 **Mandatory tags/labels** on every resource: `owner`, `team`, `environment` (`dev`, `staging`, `prod`), `application`, `cost-center`, `data-classification`, `managed-by` (`terraform`).
 

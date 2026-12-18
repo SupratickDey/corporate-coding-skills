@@ -131,6 +131,8 @@ Link: <https://api.example.com/docs/migrate-v2>; rel="deprecation"
 
 ## 8. Rate limiting headers
 
+The RateLimit fields are an IETF draft (draft-ietf-httpapi-ratelimit-headers), not an RFC; the quota syntax below is illustrative and differs between draft versions. `Retry-After` is the standard part.
+
 ```http
 HTTP/1.1 429 Too Many Requests
 Retry-After: 30

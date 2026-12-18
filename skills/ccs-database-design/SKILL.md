@@ -21,7 +21,7 @@ For query style see `ccs-sql`; for warehouses see `ccs-data-engineering` and `cc
 
 | Need | Default choice | Notes |
 | --- | --- | --- |
-| General OLTP with relations and transactions | PostgreSQL | Rich types, JSONB, extensions (pgvector, PostGIS), strong consistency |
+| General OLTP with relations and transactions | PostgreSQL | Rich types, JSONB, extensions (pgvector, PostGIS), strong consistency. Run a supported major: as of December 2026 that is 15 to 19 (14 reached end of life on 2026-11-12); plan each upgrade 6 months before end of life |
 | Existing MySQL/SQL Server/Oracle estate | Keep it | Do not add a second relational engine without an ADR |
 | Key-value at massive scale, predictable access patterns | DynamoDB, Bigtable, Cassandra | Design around queries; single-table design for DynamoDB |
 | Flexible documents, nested data, moderate relations | MongoDB, Firestore | Still define schemas and validate (JSON Schema validators) |
@@ -49,7 +49,7 @@ A complete worked example (normalisation walkthrough, ERD, full PostgreSQL DDL w
 
 - Start in third normal form for OLTP. Denormalize deliberately for proven read performance, and document how the copy is kept consistent.
 - Name tables in `snake_case`, plural or singular consistently per database (pick one); columns in `snake_case`; no reserved words; no type prefixes (`tbl_`, `str_`).
-- Every table has a primary key. Prefer surrogate keys: `bigint` identity for internal tables, or UUIDv7/ULID when IDs are generated outside the database or exposed externally (time-ordered for index locality). Keep natural keys unique with constraints.
+- Every table has a primary key. Prefer surrogate keys: `bigint` identity for internal tables, or UUIDv7/ULID when IDs are generated outside the database or exposed externally (time-ordered for index locality; PostgreSQL 18+ has native `uuidv7()`, earlier versions generate it in the application). Never use random UUIDv4 as a clustered or hot B-tree key on large tables. Keep natural keys unique with constraints.
 - Use the right types: `timestamptz` for instants (store UTC), `date` for calendar dates, `numeric(p,s)` or integer minor units for money, `boolean` not `char(1)`, `text`/`varchar` with checks rather than arbitrary lengths, enums or lookup tables for fixed sets, `jsonb` only for genuinely schemaless attributes.
 - Standard columns: `created_at`, `updated_at` (maintained by the database or a single code path), and `version` for optimistic locking where concurrent updates occur.
 - Model money with currency; model quantities with units.
@@ -94,8 +94,8 @@ The database is the last line of defence against bugs in every service that writ
   4. Switch reads to the new structure.
   5. Stop writing the old structure.
   6. Drop the old structure in a later release.
-- Dangerous operations need special handling: adding `NOT NULL` to big tables (add a `CHECK ... NOT VALID`, validate, then set), changing column types (new column plus backfill), renaming (add new, dual write, drop old), adding foreign keys (`NOT VALID` then `VALIDATE`).
-- Set `lock_timeout` and `statement_timeout` for migration sessions to avoid blocking production traffic.
+- Dangerous operations need special handling: adding `NOT NULL` to big tables (add `CHECK (col IS NOT NULL) NOT VALID`, run `VALIDATE CONSTRAINT`, then `SET NOT NULL`, which skips the table scan in PostgreSQL 12+), changing column types (new column plus backfill), renaming (add new, dual write, drop old), adding foreign keys (`NOT VALID` then `VALIDATE`).
+- Set `lock_timeout` (for example `5s`) and `statement_timeout` for migration sessions so a blocked `ALTER TABLE` fails fast instead of queueing every query behind it; retry the migration rather than raising the timeout.
 - Destructive migrations (drops, truncates) require explicit approval and a verified backup.
 
 ## ORM rules
@@ -125,7 +125,7 @@ With shared tables: `tenant_id` on every tenant-owned table, in every unique con
 ## Operations
 
 - Connection pooling (PgBouncer, RDS Proxy, Cloud SQL connectors, HikariCP) sized to the database's capacity, not to the number of app instances times threads.
-- Automated backups with point-in-time recovery; restore tests on a schedule with recorded results; documented RPO and RTO.
+- Automated backups with point-in-time recovery, kept in a separate account or project with deletion protection or immutability; restore tests on a schedule with recorded results; documented RPO and RTO.
 - Read replicas for read scaling; be aware of replication lag for read-after-write flows.
 - Monitor: connections, slow queries, locks and deadlocks, replication lag, disk, bloat and vacuum (PostgreSQL), cache hit ratio.
 

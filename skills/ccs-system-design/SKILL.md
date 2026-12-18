@@ -38,7 +38,7 @@ Every production service is assigned a tier at design time, recorded in the serv
 | Monitoring | Full RED/USE, SLO burn-rate alerts, synthetic probes, tracing | RED, SLO alerts, tracing | Basic health and error alerts |
 | Change control | Progressive delivery (canary) with automated rollback; change freeze windows honoured; two approvals for risky changes | Rolling or blue-green with health checks; one approval | Standard pipeline |
 | Testing | Unit, integration, contract, E2E, load tests each release, chaos experiments | Unit, integration, contract, periodic load tests | Unit and integration |
-| Security | Threat model, ASVS L2 to L3, annual pentest | Threat model, ASVS L2 | ASVS L1 to L2 |
+| Security | Threat model, OWASP ASVS 5.0 level 2 to 3, annual pentest | Threat model, ASVS level 2 | ASVS level 1 to 2 |
 | Dependencies | Tier 1 dependencies or graceful degradation with fallbacks | Fallbacks for Tier 1 callers | No constraint |
 | Capacity headroom | At least 2x expected peak, load-tested | 1.5x expected peak | Autoscaling defaults |
 | Documentation | Runbook per alert, architecture doc, ADRs, DR plan | Runbook, ADRs | README and basic runbook |
@@ -86,6 +86,7 @@ Extensions for n-tier systems: an edge tier (CDN, WAF, API gateway), an integrat
 - Strong consistency where correctness demands it (balances, inventory reservations, unique usernames); eventual consistency elsewhere (feeds, analytics, notifications, search indexes).
 - Remove single points of failure: redundant instances across zones, managed databases with HA, multiple NAT/gateways, DNS with health checks.
 - Degrade gracefully: define what the product does without each dependency.
+- Alert on SLO burn rate, not raw errors: page when the error budget burns at 14.4x over 1 hour (confirmed over 5 minutes) or 6x over 6 hours; ticket at 1x over 3 days. Agree an error-budget policy (for example, freeze feature releases when the 28-day budget is spent).
 - Calculate composite availability: services in series multiply (99.9% x 99.9% = 99.8%); redundancy in parallel improves it.
 
 ## Capacity planning

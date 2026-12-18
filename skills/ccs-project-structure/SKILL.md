@@ -26,14 +26,19 @@ CODEOWNERS              review ownership
 SECURITY.md             vulnerability reporting
 LICENSE or NOTICE       licensing or internal-use notice
 .gitignore
+.gitattributes          line endings (`* text=auto eol=lf`), lockfiles marked generated
+.dockerignore           keeps .git, .env and build output out of image build contexts
 .editorconfig
 .pre-commit-config.yaml
 Makefile or Taskfile.yml    standard targets: setup, lint, test, build, run
 .env.example            documented placeholders, never real values
 docs/                   adr/, runbook.md, architecture diagrams
 .github/ or .gitlab/ or Jenkinsfile   CI definitions, PR templates
+.github/dependabot.yml or renovate.json   automated dependency and base-image updates
 AGENTS.md, CLAUDE.md, GEMINI.md       agent instructions (see this repo's templates)
 ```
+
+Lockfiles (`uv.lock`, `go.sum`, `pnpm-lock.yaml`, `Cargo.lock`, `package-lock.json`) are committed for applications and for CI reproducibility; libraries commit them too but do not publish them. `CODEOWNERS` covers every top-level path, including `.github/` and `infra/`.
 
 Standard Make targets so every repo feels the same: `make setup`, `make lint`, `make fmt`, `make test`, `make test-integration`, `make build`, `make run`, `make clean`.
 

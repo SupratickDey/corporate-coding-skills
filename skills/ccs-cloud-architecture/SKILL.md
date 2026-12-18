@@ -5,7 +5,7 @@ description: AWS, GCP and Azure architecture per Well-Architected - landing zone
 
 # Cloud Architecture
 
-Design for failure, least privilege and cost from the first diagram. The three major clouds publish Well-Architected frameworks with the same core pillars; this skill condenses them into rules.
+Design for failure, least privilege and cost from the first diagram. The three major clouds publish Well-Architected frameworks built on the same five core pillars (operational excellence, security, reliability, performance, cost); AWS adds sustainability as a sixth. This skill condenses them into rules.
 
 ## When to use
 
@@ -27,6 +27,7 @@ Implement everything as code (see `ccs-terraform`).
 - **Identity**: human access through SSO with MFA; no long-lived user keys; groups not individuals in IAM bindings; just-in-time elevation for admin.
 - **Workload identity**: service accounts or roles per workload with least privilege; no shared service accounts; no service account keys where workload identity federation works.
 - **Network**: private by default; databases and internal services without public IPs; private service access/PrivateLink/Private Endpoints for managed services; egress controls; WAF in front of public endpoints.
+- **Backups and ransomware**: keep backup copies in a separate account/project with deletion protection or object lock, so a compromised production credential cannot delete them.
 - **Data**: encryption at rest (provider default minimum, customer-managed keys for restricted data or client demand), TLS everywhere, bucket public access prevention, data residency per contract.
 - **Detection**: audit logs enabled and retained (Cloud Audit Logs, CloudTrail, Azure Activity Log) and forwarded to the SIEM; security posture tools (Security Command Center, Security Hub/GuardDuty, Defender for Cloud).
 
@@ -63,7 +64,7 @@ Implement everything as code (see `ccs-terraform`).
 
 | Option | Use when | Examples |
 | --- | --- | --- |
-| Serverless containers | Stateless HTTP/event services, spiky traffic, small teams | Cloud Run, AWS App Runner/Fargate, Azure Container Apps |
+| Serverless containers | Stateless HTTP/event services, spiky traffic, small teams | Cloud Run, Amazon ECS Express Mode on Fargate (App Runner is closed to new customers), Azure Container Apps |
 | Functions | Small event handlers, glue code | Cloud Functions, Lambda, Azure Functions |
 | Kubernetes | Many services, complex networking, platform team exists | GKE (Autopilot first), EKS, AKS |
 | VMs | Legacy, licensing, special hardware or OS needs | Compute Engine, EC2, Azure VMs |

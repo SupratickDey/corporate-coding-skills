@@ -14,7 +14,7 @@ APIs are contracts that outlive the code behind them. Design them deliberately, 
 
 ## Contract first
 
-1. Write or update the spec before the implementation: OpenAPI 3.1 for HTTP, `.proto` for gRPC, SDL for GraphQL, AsyncAPI or JSON Schema/Avro/Protobuf for events.
+1. Write or update the spec before the implementation: OpenAPI 3.1 or 3.2 (3.2.1 is current; check that your linter and generators support 3.2 before adopting it) for HTTP, `.proto` for gRPC, SDL for GraphQL, AsyncAPI or JSON Schema/Avro/Protobuf for events.
 2. Review the spec in the PR with the consumers.
 3. Generate server stubs, clients and docs from the spec where tooling allows. Lint the spec in CI (Spectral, `buf lint`, `buf breaking`).
 
@@ -97,8 +97,8 @@ APIs are contracts that outlive the code behind them. Design them deliberately, 
 - Deprecation: announce, mark in the spec (`deprecated: true`), send `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers with a `Link` rel="deprecation", monitor usage, remove only after the sunset date and when usage is zero or contractually allowed.
 
 ### Security and limits
-- Authenticate every request (OAuth 2.1 bearer tokens or mTLS for service-to-service). Authorize at object level (see `ccs-secure-coding`).
-- Rate limit per client with `429` and `RateLimit-*` headers.
+- Authenticate every request (OAuth 2.0 bearer tokens following RFC 9700 security practices: authorization code with PKCE, no implicit or password grants; or mTLS for service-to-service). Authorize at object level and per property (BOLA and mass assignment lead the OWASP API Security Top 10 2023; see `ccs-secure-coding`).
+- Rate limit per client with `429`, `Retry-After` and `RateLimit` headers. The IETF RateLimit header draft is not yet an RFC and its syntax has changed between drafts, so pin the draft you implement in the spec and keep `Retry-After` authoritative.
 - Request size limits, timeouts, and maximum page sizes.
 - CORS allow-list for browser clients.
 
@@ -135,6 +135,7 @@ APIs are contracts that outlive the code behind them. Design them deliberately, 
 - Sign every payload (HMAC-SHA-256 with a per-subscriber secret) and send a timestamp; receivers verify both and reject stale timestamps (over 5 minutes).
 - Retry with exponential backoff for at least 24 hours; deliver at-least-once; include an event ID for dedupe.
 - Let subscribers rotate secrets with an overlap window.
+- Senders block SSRF: resolve and reject private, loopback and link-local targets, require HTTPS, and do not follow redirects.
 
 ## Review checklist
 

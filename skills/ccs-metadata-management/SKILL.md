@@ -56,13 +56,14 @@ models:
       freshness_sla: "hourly"
       retention: "7y"
     config:
-      contract: { enforced: true }
+      contract: { enforced: true }   # every column must then be listed with name and data_type
+      persist_docs: { relation: true, columns: true }   # required for policy_tags to apply
     columns:
       - name: order_id
         description: "Business key of the order."
         data_type: string
         constraints: [{ type: not_null }, { type: primary_key }]
-        tests: [unique]
+        data_tests: [unique]   # `tests:` is the pre-1.8 key
       - name: customer_email
         description: "Customer email at time of order."
         meta: { classification: restricted, pii: true }
@@ -112,7 +113,7 @@ A data contract is an agreement between a producer and consumers about a dataset
 - Versioning and change policy (backward-compatible changes only within a version; deprecation notice period for breaking changes).
 - Ownership and support channel.
 
-Enforce in CI: dbt model contracts, Dataform assertions, schema registry compatibility, `datacontract-cli` or similar checks.
+Enforce in CI: dbt model contracts (`contract.enforced: true`, which fail the build on column or type drift), Dataform assertions, schema registry compatibility, `datacontract-cli` or similar checks. For a tool-neutral contract file use the Open Data Contract Standard (ODCS, Bitol project) so producers and consumers lint the same YAML. Run the contract check on the producer's PR, not only in production.
 
 ## Lineage
 

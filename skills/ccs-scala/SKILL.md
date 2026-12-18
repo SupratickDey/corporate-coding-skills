@@ -11,7 +11,7 @@ Immutable, typed, principled Scala. Prefer clarity over cleverness: code is read
 
 | Concern | Standard |
 | --- | --- |
-| Version | Scala 3 LTS for new projects (the 3.9 LTS line for libraries, 3.3 LTS line still maintained); 2.13 for Spark or legacy dependencies (with `-Xsource:3`); pin `scalaVersion` and check scala-lang.org/download for the current patch |
+| Version | Scala 3: the Next line (3.10.x) for applications, the 3.9 LTS line for published libraries (3.3 LTS still maintained); Scala 3.8+ needs JDK 17+ (use JDK 17, 21 or 25); 2.13 for Spark or legacy dependencies (with `-Xsource:3`); pin `scalaVersion` and check scala-lang.org/download for the current patch |
 | Build | sbt 2.x (or Mill) with pinned plugin versions (check each plugin supports your sbt major); `sbt-tpolecat` for strict compiler flags (CI mode adds fatal warnings and is the default) |
 | Format | scalafmt with a committed `.scalafmt.conf` |
 | Lint/refactor | scalafix (semantic rules need SemanticDB enabled; OrganizeImports, RemoveUnused, DisableSyntax: no `null`, `var`, `return`, `throw` in pure code), WartRemover optional |
@@ -71,7 +71,7 @@ def requestRefund(id: OrderId, now: Instant): IO[Either[RefundError, Refund]] = 
 
 ## Akka / Pekko
 
-- Prefer Apache Pekko (Apache-licensed fork) for new code; recent Akka versions use the Business Source License 1.1 (converts to Apache 2.0 after three years; production use by larger companies needs a paid licence, https://akka.io/blog/why-we-are-changing-the-license-for-akka).
+- Prefer Apache Pekko (Apache-licensed fork) for new code; recent Akka versions use the Business Source License 1.1 (converts to Apache 2.0 after three years; production use needs a commercial licence, free for companies under US$25 million annual revenue, https://akka.io/blog/why-we-are-changing-the-license-for-akka).
 - Typed actors; messages are immutable case classes; supervision strategies defined; avoid blocking inside actors; use Streams with backpressure.
 
 ## Apache Spark

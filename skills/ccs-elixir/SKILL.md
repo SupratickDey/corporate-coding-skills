@@ -11,7 +11,7 @@ Clear, functional, fault-tolerant Elixir built on OTP principles. The community 
 
 | Concern | Standard |
 | --- | --- |
-| Version | Elixir 1.20 on OTP 27 to 29 (1.19 and older get security patches only); `.tool-versions` (asdf/mise) committed |
+| Version | Elixir 1.20 on the newest OTP it supports (27 to 29); 1.16 to 1.19 get security patches only and older versions are unsupported; `.tool-versions` (asdf/mise) committed |
 | Format | `mix format --check-formatted` |
 | Lint | Credo `--strict` |
 | Types | Typespecs on public functions; Dialyzer via `dialyxir` in CI (Elixir's set-theoretic type checking warnings enabled as they mature) |

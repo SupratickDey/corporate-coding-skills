@@ -11,20 +11,20 @@ Reproducible, readable, tested R. The tidyverse style guide (enforced by styler 
 
 | Concern | Standard |
 | --- | --- |
-| Version | Current R release (4.6.x as of 2026-12) or the organisation's pinned version; recorded in `renv.lock` |
-| Environments | `renv` per project; `renv.lock` committed; `renv::restore()` in CI |
+| Version | Current R release (4.6.2 as of 2026-12) or the organisation's pinned version; recorded in `renv.lock` |
+| Environments | `renv` per project; `renv.lock` committed; `renv::restore()` in CI (GitHub Actions: `r-lib/actions/setup-renv@v2` installs renv, caches and restores); `renv.lock` scanned with OSV-Scanner |
 | Projects | RStudio/Positron projects or `here::here()` for paths; never `setwd()` |
 | Format | `styler` (tidyverse style) |
-| Lint | `lintr` with a committed `.lintr` |
-| Tests | `testthat` 3rd edition (`Config/testthat/edition: 3` in `DESCRIPTION`), `covr` for coverage |
+| Lint | `lintr` with a committed `.lintr` (create with `lintr::use_lintr()`); zero lints in CI (`lintr::lint_package()` for packages) |
+| Tests | `testthat` 3rd edition (`Config/testthat/edition: 3` in `DESCRIPTION`, set by `usethis::use_testthat(3)`); coverage with `covr::package_coverage()` in CI, changed code meeting the `ccs-test-driven-development` target |
 | Docs | `roxygen2` for functions; Quarto for reports |
-| Packages | `usethis`, `devtools`, `R CMD check` clean (0 errors, 0 warnings, 0 notes where possible) |
+| Packages | `usethis`, `devtools`; `rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "warning")` in CI: 0 errors, 0 warnings, and every remaining NOTE explained in `cran-comments.md` or the PR |
 
 ## Naming and style
 
 - `snake_case` for objects and functions; verbs for functions (`clean_sales()`), nouns for data (`daily_sales`).
 - Avoid names that mask base functions (`c`, `t`, `mean`, `data`, `df` for a data frame is acceptable locally but prefer descriptive names).
-- `<-` for assignment; spaces around operators; 80-character lines; the native pipe `|>` (or `%>%` consistently).
+- `<-` for assignment; spaces around operators; 80-character lines; the native pipe `|>` (the tidyverse style guide recommends it over `%>%` since R 4.3.0; keep `%>%` only in files that already use it).
 - Explicit `package::function()` in package code and for rarely used functions in scripts; `library()` calls at the top of scripts, never `require()` inside functions.
 - Use `TRUE`/`FALSE`, never `T`/`F`; double quotes for strings.
 
@@ -95,6 +95,7 @@ summarise_monthly_revenue <- function(orders) {
 
 - `testthat` tests per function with `test_that("describes behaviour", { ... })`; snapshot tests (`expect_snapshot`) for printed output; fixtures in `tests/testthat/fixtures` with synthetic data.
 - Test edge cases: empty data frames, `NA`, single rows, wrong types.
+- Mock with `testthat::local_mocked_bindings()`; `with_mock()`, `local_mock()`, `context()`, `expect_is()` and `setup()`/`teardown()` are deprecated in the 3rd edition (use `expect_s3_class()` or `expect_type()`, and test fixtures).
 
 ## Performance
 
@@ -103,7 +104,7 @@ summarise_monthly_revenue <- function(orders) {
 
 ## Moving to production
 
-- Wrap analysis logic into a package with tests; expose via scheduled jobs, `plumber` APIs, or Shiny with proper deployment; containerize with `rocker` images and renv restore; monitor like any service.
+- Wrap analysis logic into a package with tests; expose via scheduled jobs, `plumber` APIs, or Shiny with proper deployment; containerize with `rocker` images and renv restore; monitor like any service. Log with the `logger` package and `logger::log_layout(logger::layout_json())` so jobs and plumber APIs emit JSON lines (`ccs-logging`); never log credentials or personal data.
 
 ## Review checklist
 

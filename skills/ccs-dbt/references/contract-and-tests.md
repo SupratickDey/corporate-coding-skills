@@ -1,6 +1,32 @@
-# Contract, tests and unit test example
+# Contract, tests and unit test examples
 
-Executed on dbt 1.12.8 (types adjusted to the adapter).
+Both variants were built on dbt 1.12.8 (types adjusted to the adapter, for example `text` and `bigint` on Postgres): contract, tests and unit test pass.
+
+## A. Contract for the short model in SKILL.md (order_id, status, paid_amount_minor)
+
+```yaml
+models:
+  - name: fct_orders
+    description: "One row per order."
+    config:
+      contract: { enforced: true }
+      meta: { owner: team-data-commerce, tier: 1 }
+    columns:
+      - name: order_id
+        data_type: string
+        constraints: [{ type: not_null }]
+        data_tests: [unique, not_null]
+      - name: status
+        data_type: string
+        data_tests:
+          - accepted_values: { arguments: { values: ['PLACED', 'PAID', 'SHIPPED', 'CANCELLED'] } }
+      - name: paid_amount_minor
+        data_type: int64      # adapter-specific: int64 on BigQuery, number on Snowflake
+```
+
+The unit test in SKILL.md runs against this model.
+
+## B. Contract for the full model in model-example.md (adds customer_id and ordered_at)
 
 ```yaml
 models:

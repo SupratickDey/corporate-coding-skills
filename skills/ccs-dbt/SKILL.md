@@ -69,12 +69,16 @@ analyses/                  ad hoc analyses (compiled, not run)
 ```sql
 with orders as (select * from {{ ref('stg_shop__orders') }}),
 payments as (select * from {{ ref('stg_payments__payments') }}),
-final as (select orders.order_id, sum(payments.amount_minor) as paid_amount_minor
-          from orders left join payments on orders.order_id = payments.order_id group by 1)
+order_payments as (
+    select order_id, sum(case when status = 'SUCCESS' then amount_minor else 0 end) as paid_amount_minor
+    from payments group by order_id),
+final as (
+    select orders.order_id, orders.status, coalesce(order_payments.paid_amount_minor, 0) as paid_amount_minor
+    from orders left join order_payments on orders.order_id = order_payments.order_id)
 select * from final
 ```
 
-The full layered example (aggregation CTE, explicit columns, left join) is in `references/model-example.md`.
+A fuller version with customer and timestamp columns is in `references/model-example.md`.
 
 ## Incremental models
 
@@ -129,29 +133,16 @@ Minimum per model:
 - Store failures (`--store-failures`) for triage; use elementary or the dbt platform for test history.
 
 ```yaml
-models:
-  - name: fct_orders
-    description: "One row per order."
-    config: { contract: { enforced: true }, meta: { owner: team-data-commerce, tier: 1 } }
-    columns:                       # an enforced contract lists every returned column
-      - name: order_id
-        data_type: string          # adapter-specific: int64 on BigQuery, number on Snowflake
-        constraints: [{ type: not_null }]
-        data_tests: [unique, not_null]
-      - name: status
-        data_type: string
-        data_tests: [{ accepted_values: { arguments: { values: ['PLACED', 'PAID', 'CANCELLED'] } } }]
-
 unit_tests:
   - name: test_paid_amount_ignores_failed_payments
     model: fct_orders
     given:
-      - { input: "ref('stg_shop__orders')", rows: [{ order_id: "o1", customer_id: "c1", status: "PAID", updated_at: "2026-12-01" }] }
+      - { input: "ref('stg_shop__orders')", rows: [{ order_id: "o1", status: "PAID" }] }
       - { input: "ref('stg_payments__payments')", rows: [{ order_id: "o1", status: "FAILED", amount_minor: 1000 }] }
-    expect: { rows: [{ order_id: "o1", paid_amount_minor: 0 }] }
+    expect: { rows: [{ order_id: "o1", status: "PAID", paid_amount_minor: 0 }] }
 ```
 
-The complete version (relationships test, every column, two-input unit test) is in `references/contract-and-tests.md`.
+The enforced contract for this model (`order_id`, `status`, `paid_amount_minor`, with `not_null`, `unique` and `accepted_values` tests) and a fuller variant with `relationships` are in `references/contract-and-tests.md`. An enforced contract must list every column the model returns.
 
 ## Contracts, versions and access
 

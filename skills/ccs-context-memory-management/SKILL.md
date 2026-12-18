@@ -64,11 +64,11 @@ Signs of degraded context: repeated work, contradicted decisions, ignored instru
 
 Keep shared instructions in `AGENTS.md` and import them into tool-specific files, adding only tool-specific notes: `CLAUDE.md` contains `@AGENTS.md`; `GEMINI.md` contains `@./AGENTS.md`.
 
-Recent Claude Code versions also read `AGENTS.md` directly when no `CLAUDE.md` exists; the import keeps behaviour identical. Gemini CLI can read it via `context.fileName` in `settings.json` (for example `["AGENTS.md", "GEMINI.md"]`).
+Claude Code v2.1.277 and later also read `AGENTS.md` directly when no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists in the working directory or above; the import keeps behaviour identical. Gemini CLI can read it via `context.fileName` in `settings.json` (for example `["AGENTS.md", "GEMINI.md"]`).
 
 ### Tool-specific hierarchies
 
-Claude Code (`CLAUDE.md` locations, `.claude/rules/`, imports up to four levels, only the first 200 lines or 25KB of auto memory `MEMORY.md` load, `/context all`, `/memory`), Codex (`AGENTS.md` and `AGENTS.override.md` from project root down, `project_doc_max_bytes` 32 KiB cap, excess dropped) and Gemini CLI (`GEMINI.md` hierarchy, `/memory show|reload|list`, `context.fileName`, `/chat save`) are detailed in `references/tool-memory-files.md`. Files closer to the working directory load later and override earlier guidance.
+Claude Code (`CLAUDE.md` locations, `.claude/rules/`, imports up to four levels, only the first 200 lines or 25KB of auto memory `MEMORY.md` load, `/context all`, `/memory`), Codex (`AGENTS.md` and `AGENTS.override.md` from project root down, `project_doc_max_bytes` 32 KiB cap, excess dropped) and Gemini CLI (`GEMINI.md` hierarchy, `/memory show|refresh|list`, `context.fileName`, `/chat save`) are detailed in `references/tool-memory-files.md`. Files closer to the working directory load later and override earlier guidance.
 
 ### Memory hygiene
 
@@ -87,7 +87,7 @@ Claude Code (`CLAUDE.md` locations, `.claude/rules/`, imports up to four levels,
 
 ## Part 4: Subagents and context isolation
 
-- A subagent starts with fresh context and the instruction files, not your conversation. Give a complete brief (goal, files, constraints, standards, done criteria, output format, size limit).
+- A subagent starts with fresh context and the instruction files, not your conversation. Give a complete brief (goal, numbered acceptance criteria, non-goals, files, constraints, standards, output format with `CRITERIA: N of M`, size limit; `ccs-subagent-driven-development`).
 - Ask for compact output: findings with `path:line`, decisions, evidence; no narration or file dumps.
 - Parallel agents get their own scratchpad output file and listed source files; run writers in sequence when files overlap; the orchestrator commits. No repository copy per agent.
 - Pass briefs and results as files: anything pasted into a dispatch or printed back stays in the orchestrator's context.

@@ -59,8 +59,8 @@ Every report file starts with this block, at most 10 lines, and the reply to the
 
 ```text
 STATUS: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
-COMMITS: 3f2a9c1..8a9b0c1
 CRITERIA: 4 of 4 met
+COMMITS: 3f2a9c1..8a9b0c1
 TESTS: make test - 48 passed
 FILES: app/export/csv.py, tests/export/test_csv.py
 CONCERNS: none | one line each
@@ -102,7 +102,7 @@ Read <scratchpad>/constraints.md.
 - Standards: <ccs-* skills that apply, for example ccs-python, ccs-test-driven-development>
 
 ## Rules
-- Restate the goal and AC1..ACn at the top of your report, re-read this brief before reporting, and mark each criterion met (with evidence) or not met.
+- Restate the goal and AC1..ACn directly below the status block of your report, re-read this brief before reporting (and after any compaction and every 10 turns), and mark each criterion met (with evidence) or not met.
 - Forbidden: skipping or weakening tests, mocking the unit under test, stubbing with TODO, claiming unverified facts as verified, silently narrowing or widening scope, presenting partial work as DONE. Use NEEDS_CONTEXT instead.
 - BASE: <sha recorded before dispatch>; self-review with `git diff BASE..HEAD`.
 - Work in the current checkout on the current branch: <absolute path>. Do not clone, create a worktree or switch branches.
@@ -152,9 +152,12 @@ Append your result to <scratchpad>/task-N-review.md and return the counts.
 ```markdown
 # Investigation: <question>
 
+Goal: <one sentence>
+Questions: Q1..Qn <what must be answered>
+Non-goals: <what not to investigate or change>
 Context: <symptoms, files, logs, constraints>
 You are read-only on the repository. Write only to <scratchpad>/research-<topic>.md.
-Return: the answer in two or three sentences, confidence (Verified, Likely, Assumption, Unknown), and the path of your notes file.
+Return: `CRITERIA: N of M answered`, then the answer in two or three sentences, confidence (Verified, Likely, Assumption, Unknown), and the path of your notes file.
 Every claim cites path:line, command output or a documentation URL.
 ```
 

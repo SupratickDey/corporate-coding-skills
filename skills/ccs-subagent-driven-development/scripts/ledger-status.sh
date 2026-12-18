@@ -6,7 +6,7 @@
 #   Task N: pending - <name>          Task N: base <sha>, dispatched (...)
 #   Task N: review - ...              Task N: fix round R/5 (...)
 #   Task N: minor (deferred): ...     Task N: complete (...)
-#   Ruling: ...
+#   Task N: drift - <what>            Ruling: ...
 # A task is complete once it has a "complete" line, pending while it has only "pending"
 # lines, and in progress otherwise. Deferred-minor lines do not change a task's state.
 #

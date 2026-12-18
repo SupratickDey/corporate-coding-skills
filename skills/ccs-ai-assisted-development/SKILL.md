@@ -51,9 +51,9 @@ Agents must not present guesses as facts. These rules apply to code, documentati
 ### Checkpointing
 
 - Commit at every verified step (tests green) with a Conventional Commit message (`ccs-git-workflow`).
-- Push checkpoints to a branch; agent work never lives only in an uncommitted tree or one session.
+- Push checkpoints to a branch regularly; agent work never lives only in an uncommitted tree or one session.
 - Keep `PLAN.md` or the PR description current; write a handoff note when stopping (`ccs-context-memory-management`).
-- Merge only after verification and review.
+- Release or merge only after verification and review, never directly from a checkpoint.
 
 ### Security of agent workflows
 
@@ -94,12 +94,12 @@ Subagents start without your context. Every brief states:
 - **Spend tokens deliberately**: `ccs-token-efficiency`; send search work to a cheap read-only `ccs-explorer`.
 - **Parallel fan-out**: read-only work, each agent writing its own scratchpad file; parallel writers only on disjoint, listed files with no state-changing git commands, the orchestrator committing. Never clone or create a worktree per agent. Two to five agents at most.
 - **Writer and reviewer**: the writer never approves its own work; a fresh-context agent or human reviews.
-- **Orchestrator duties**: one owner per file; one git-ignored scratchpad (`.agent-scratch/<task-slug>/`); verify every subagent result (diff, tests, criteria) and triage findings as accept, reject or investigate (`ccs-critical-analysis`); ask before irreversible actions; resolve contradictions explicitly.
+- **Orchestrator duties**: one owner per file; one git-ignored scratchpad (`.agent-scratch/<task-slug>/`); verify every subagent result (diff, tests, criteria) and triage findings as accept, reject or investigate (`ccs-critical-analysis`); ask before irreversible actions; resolve contradictions explicitly; keep humans informed at decision points.
 - **Claude Code**: keep `Agent` out of implementer and reviewer `tools` lists and do not set `isolation: worktree`. Map and reduce, competing hypotheses (`ccs-systematic-debugging`), agent definitions and Codex or Gemini CLI notes: `references/context-and-orchestration.md`.
 
 ### Goal discipline (agents stay on task)
 
-- **Restate and re-read**: at the start the agent restates the goal and acceptance criteria in its own words; before reporting (and after any compaction) it re-reads the brief or plan file, because the file, not memory, defines the task.
+- **Restate and re-read**: at the start the agent restates the goal and acceptance criteria in its own words (directly below the report's status block); before reporting (and after any compaction) it re-reads the brief or plan file, because the file, not memory, defines the task.
 - **Report N of M**: every report and status block says `CRITERIA: N of M met` with evidence per criterion; `DONE` only when N equals M, otherwise `DONE_WITH_CONCERNS` or `BLOCKED` naming what is missing.
 - **Forbidden shortcuts**: skipping or weakening tests, mocking the unit under test, stubbing with `TODO` or placeholder data, claiming unverified facts as verified, silently narrowing or widening scope, presenting partial work as done. Ask or return `NEEDS_CONTEXT` instead.
 - **Check before accepting**: the orchestrator or human compares each report with the criteria, the diff and a test re-run; drift is re-briefed or rejected and resumed (`ccs-subagent-driven-development`, its goal-discipline reference).

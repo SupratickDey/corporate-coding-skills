@@ -6,7 +6,7 @@ Moved out of `SKILL.md`. Shared source-of-truth pattern: keep shared instruction
 
 | Location | Scope | Notes |
 | --- | --- | --- |
-| Managed policy file (`/etc/claude-code/CLAUDE.md` on Linux, `/Library/Application Support/ClaudeCode/CLAUDE.md` on macOS) | Organisation | Deployed by IT; loads before user and project files |
+| Managed policy file (`/etc/claude-code/CLAUDE.md` on Linux, `/Library/Application Support/ClaudeCode/CLAUDE.md` on macOS, `C:\Program Files\ClaudeCode\CLAUDE.md` on Windows) | Organisation | Deployed by IT; loads before user and project files |
 | `~/.claude/CLAUDE.md` and `~/.claude/rules/` | User, all projects | Personal preferences |
 | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Project, shared via git | Team instructions; can import `AGENTS.md` |
 | `./CLAUDE.local.md` | Project, personal | Personal notes; add it to `.gitignore` yourself; loads after `CLAUDE.md` in the same directory |

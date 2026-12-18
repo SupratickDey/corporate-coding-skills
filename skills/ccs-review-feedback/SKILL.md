@@ -48,7 +48,7 @@ Review feedback is a set of claims about your change. Some are right, some are w
    gh api "repos/{owner}/{repo}/pulls/$N/comments/$COMMENT_ID/replies" --method POST \
      -f body="Fixed in 3f2a9c1: fields are written with csv.writer(QUOTE_MINIMAL); added test_export_quotes_delimiters."
    ```
-   GitHub does not support replies to replies, so `COMMENT_ID` must be the thread's first comment. Resolving threads is not part of the REST pull request comments API; use the web UI.
+   GitHub does not support replies to replies, so `COMMENT_ID` must be the thread's first comment. Resolving threads is not in the REST API; use the web UI or the GraphQL `resolveReviewThread` mutation (`gh api graphql`) with the thread's node ID, only when authorised.
 6. **Summarise and re-request review** with one top-level comment listing each item and its outcome, then re-request review from the same reviewers (`gh pr edit "$N" --add-reviewer <login>`).
 
 ## Agents addressing review comments

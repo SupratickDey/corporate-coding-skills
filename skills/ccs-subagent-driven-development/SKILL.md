@@ -23,7 +23,7 @@ Plans with two or more tasks when the agent can dispatch subagents; work that ma
 8. **Every task gets a fresh reviewer**; self-review never replaces it.
 9. **Name the model and bound the run for every dispatch** (roles table below); an omitted model inherits the orchestrator's, often the most expensive.
 10. **Stop and ask only for** irreversible or destructive operations, security-sensitive actions, unauthorised side effects outside the checkout (push to a shared branch, merge, publish, deploy), or a plan so broken that every option is a guess. Decide everything else and record the ruling (`ccs-critical-analysis`).
-11. **Goal discipline.** Every brief states Goal, numbered acceptance criteria (AC1..ACn) and Non-goals. The agent restates them at the top of its report, re-reads the brief before reporting, and returns `CRITERIA: N of M met`; `DONE` needs N equal to M. Forbidden: skipping or weakening tests, mocking the unit under test, stubbing with TODO, claiming unverified facts as verified, silently narrowing or widening scope, partial work as `DONE`. The orchestrator checks each report against the criteria and handles drift by re-briefing or rejecting and resuming (`references/goal-discipline.md`).
+11. **Goal discipline.** Every brief states Goal, numbered acceptance criteria (AC1..ACn) and Non-goals. The agent restates them directly below the status block of its report, re-reads the brief before reporting, and returns `CRITERIA: N of M met`; `DONE` needs N equal to M. Forbidden: skipping or weakening tests, mocking the unit under test, stubbing with TODO, claiming unverified facts as verified, silently narrowing or widening scope, partial work as `DONE`. The orchestrator checks each report against the criteria and handles drift by re-briefing or rejecting and resuming (`references/goal-discipline.md`).
 
 ## When to delegate
 
@@ -67,7 +67,7 @@ A run that hits `maxTurns` returns partial output; resume it or split the task, 
 1. **BASE**: record `git rev-parse HEAD` in the ledger.
 2. **Brief** `$SCRATCH/task-N-brief.md`: one line of context, goal, acceptance criteria, non-goals, the task text with exact values, interfaces from earlier tasks, rulings, files it may change, the constraints path and the report path. No history of earlier tasks.
 3. **Dispatch** `ccs-implementer` with the brief path; record the agent identity for resuming. It returns `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED` with commits, a test line and `CRITERIA: N of M met`.
-3a. **Acceptance check**: compare the status block with the brief (M matches, `FILES` inside scope, no stub markers in added lines, test command re-run once); on a mismatch record `Task N: drift - <what>` and re-brief or reject and resume.
+   - **Acceptance check**: compare the status block with the brief (M matches, `FILES` inside scope, no stub markers in added lines, test command re-run once); on a mismatch record `Task N: drift - <what>` and re-brief or reject and resume.
 4. **Handle status**: answer `NEEDS_CONTEXT` and resume; for `BLOCKED`, add context, raise the model tier, split the task or correct the plan, never retry unchanged.
 5. **Review package**: `bash <skill-dir>/scripts/review-package.sh "$SCRATCH" BASE HEAD` (never `HEAD~1`).
 6. **Review**: a fresh reviewer gets the brief, report, package and constraints paths and returns spec and quality verdicts. Do not tell it what not to flag. Resolve "cannot verify from diff" items before completing.

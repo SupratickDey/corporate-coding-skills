@@ -20,12 +20,12 @@ Every byte an agent reads stays in its context for the rest of the session, is p
 2. **Bound every listing.** `git --no-pager log --oneline -n 20`, `git diff --stat` before `git diff`, `ls` a directory before a recursive listing, `rg -l` before `rg` with matches, `head -n 50` on any data file, `--jq` or `jq` to select fields from JSON.
 3. **Read structure before content.** Get the outline first (`rg -n '^\s*(pub(\([a-z]+\))? )?(async )?(class|def|func|fn|interface|type|public|private|protected|export) '`, `ctags -x`, language-server document symbols), then read only the line ranges you need (`sed -n 'START,ENDp'` or the read tool's offset and limit). Read a whole file only when it is small or you will edit most of it.
 4. **Navigate by symbol, not by text dump.** To find a definition, its callers or its implementations, use a language server or a code graph when available; otherwise a targeted `rg -n 'name\('` with a path filter. Search for the function that does X, not every file that mentions X.
-5. **Do not re-read unchanged content.** Track what you have read. After an edit, read the diff (`git diff -- path`) rather than the whole file again; re-run a command only when its inputs changed.
+5. **Do not re-read unchanged content.** Track what you have read. After an edit, read the diff (`git diff -- path`) rather than the whole file again; re-run a command only when its inputs changed. Exception: the task brief, which agents re-read after compaction and before reporting (`ccs-subagent-driven-development`).
 6. **Review from the blast radius.** For a change, list changed symbols, then their callers and covering tests, and read only those (`ccs-pr-review`). A graph tool can compute the set; without one, `git diff --name-only` plus `rg -n` for each changed public symbol gives the same answer more slowly.
 7. **Batch independent calls.** Issue independent reads and commands in one turn instead of one per turn.
 8. **Keep subagent traffic small.** Briefs and reports are files; replies are short status blocks; constraints shared by every task are one file referenced by path (`ccs-subagent-driven-development`).
 9. **Prefer cheap agents for cheap work.** Searching and summarising go to a small, read-only explorer agent; the expensive model reasons over its condensed result.
-10. **Measure.** Check context use with the agent's own tools (in Claude Code, `/context` for the window and `/skill-doctor` for each skill's listing cost) before and after a change in practice.
+10. **Measure.** Check context use with the agent's own tools (in Claude Code, `/context` for the window and `/skill-doctor` for each skill's listing cost, v2.1.252 or later; otherwise `/skills` and press `t` to sort by token count) before and after a change in practice.
 
 ## Code-intelligence tools (optional)
 

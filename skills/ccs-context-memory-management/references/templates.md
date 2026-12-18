@@ -117,8 +117,9 @@ Goal: Find every place that builds SQL with string formatting in this repository
 Context: Go service; data access lives in internal/store and internal/report.
 Scope: read-only. Do not modify files.
 Standards: ccs-secure-coding (SQL injection section).
-Done when: every non-test .go file under internal/ has been searched.
-Output: a list of `path:line - snippet - risk (high/medium/low)`, at most 40 lines, then a one-line summary.
+Acceptance criteria: AC1 every non-test .go file under internal/ searched (list the count); AC2 each hit has path:line and a risk level.
+Non-goals: no fixes, no files outside internal/.
+Output: start with `CRITERIA: N of 2 met`, then a list of `path:line - snippet - risk (high/medium/low)`, at most 40 lines, then a one-line summary.
 ```
 
 ## 7. Decision log entry (lightweight, before an ADR)

@@ -119,6 +119,8 @@ Agent-written code needs the same review as human code, with extra attention to:
 - Silently changed behaviour outside the stated scope.
 - Hardcoded sample values, placeholder credentials or TODOs left in.
 - Licence-incompatible code copied verbatim from elsewhere.
+- Tests deleted, skipped or weakened, thresholds or lint rules loosened, or scope silently narrowed against the work item's acceptance criteria.
+- Claims such as "tests pass" with no command output; re-run them.
 
 ## Requesting a review from an agent
 
@@ -145,6 +147,8 @@ What was run, what passed, what was not verified.
 ## Praise
 What was done well.
 ```
+
+When the brief asks for a status block (`ccs-subagent-driven-development`), it comes before `## Summary`.
 
 Only report findings you have verified by reading the code (and running it where possible). Mark anything uncertain as `question:`.
 

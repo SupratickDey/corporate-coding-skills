@@ -60,21 +60,29 @@ Every report file starts with this block, at most 10 lines, and the reply to the
 ```text
 STATUS: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
 COMMITS: 3f2a9c1..8a9b0c1
+CRITERIA: 4 of 4 met
 TESTS: make test - 48 passed
 FILES: app/export/csv.py, tests/export/test_csv.py
 CONCERNS: none | one line each
 QUESTIONS: none | one line each (NEEDS_CONTEXT only)
 ```
 
-Reviewers use `VERDICT: spec PASS|FAIL, quality N blocker, N major, N minor` in place of `COMMITS` and `TESTS`.
+`CRITERIA: N of M met` counts the brief's acceptance criteria; `DONE` requires N equal to M. Details and drift handling: `goal-discipline.md`. Reviewers use `VERDICT: spec PASS|FAIL, quality N blocker, N major, N minor` in place of `COMMITS` and `TESTS`.
 
 ## Implementer brief
 
 ```markdown
 # Task N brief: <task name>
 
-## Where this fits
-<One line: the feature and how this task contributes.>
+## Goal
+<The outcome in one or two sentences, and where it fits in the feature.>
+
+## Acceptance criteria (binding, report N of M)
+- AC1: <observable result: command and expected output, file and content, test name>
+- AC2: ...
+
+## Non-goals
+<What must not be done: unrelated refactors, other files, new dependencies.>
 
 ## Requirements (binding)
 <The task's full text from the plan, with exact values, formats, signatures and test cases.>
@@ -94,6 +102,8 @@ Read <scratchpad>/constraints.md.
 - Standards: <ccs-* skills that apply, for example ccs-python, ccs-test-driven-development>
 
 ## Rules
+- Restate the goal and AC1..ACn at the top of your report, re-read this brief before reporting, and mark each criterion met (with evidence) or not met.
+- Forbidden: skipping or weakening tests, mocking the unit under test, stubbing with TODO, claiming unverified facts as verified, silently narrowing or widening scope, presenting partial work as DONE. Use NEEDS_CONTEXT instead.
 - BASE: <sha recorded before dispatch>; self-review with `git diff BASE..HEAD`.
 - Work in the current checkout on the current branch: <absolute path>. Do not clone, create a worktree or switch branches.
 - Do not dispatch subagents, including reviewers; review happens after your report.
@@ -103,7 +113,7 @@ Read <scratchpad>/constraints.md.
 
 ## Report
 Write the full report to <scratchpad>/task-N-report.md: what changed and why, files touched, tests added, the exact test command and its output summary, self-review notes, concerns.
-Start the report with the status block above and return only that block.
+Start the report with the status block above (including CRITERIA: N of M met) and return only that block.
 ```
 
 ## Task reviewer brief
@@ -119,7 +129,7 @@ Read these files:
 Global constraints (binding): <scratchpad>/constraints.md
 
 You are read-only: do not edit files, commit or dispatch subagents.
-Return two verdicts:
+Return two verdicts, and first check every acceptance criterion in the brief against the diff (met, not met, cannot verify):
 1. Spec compliance: PASS or FAIL, listing every requirement that is missing, wrong or exceeded.
 2. Quality: findings ranked blocker, major, minor, each as path:line, problem, evidence, suggested fix (ccs-code-review).
 Mark anything you cannot verify from the package as "cannot verify from diff" with what would verify it.

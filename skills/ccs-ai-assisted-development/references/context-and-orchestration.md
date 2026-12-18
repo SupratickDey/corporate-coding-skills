@@ -74,3 +74,12 @@ An agent's context window is its working memory. Everything in it costs tokens, 
 | --- | --- |
 | "Auto-approve all commands to avoid interruptions." | One injected or mistaken command can delete data or leak secrets. Approve destructive and networked actions. |
 | "Run ten agents in parallel to finish faster." | Unreviewed parallel output creates conflicts and hidden bugs. Parallelise only what you can verify. |
+
+## Goal discipline for delegated work
+
+Full rules, forbidden-shortcut table, acceptance check and drift handling: `ccs-subagent-driven-development/references/goal-discipline.md`. Minimum for any delegation, including a plain chat with one agent: state goal, numbered acceptance criteria and non-goals; have the agent restate them; require `CRITERIA: N of M met` with evidence; verify before accepting.
+
+| Excuse | Reality |
+| --- | --- |
+| "The agent is nearly done, call it DONE." | Partial work labelled DONE hides the gap until production. Report N of M and name what is missing. |
+| "Narrowing the scope slightly saves time." | A silent change of scope is a decision made without the owner. Return `NEEDS_CONTEXT`. |

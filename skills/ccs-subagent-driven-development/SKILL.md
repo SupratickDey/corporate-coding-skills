@@ -23,6 +23,7 @@ Plans with two or more tasks when the agent can dispatch subagents; work that ma
 8. **Every task gets a fresh reviewer**; self-review never replaces it.
 9. **Name the model and bound the run for every dispatch** (roles table below); an omitted model inherits the orchestrator's, often the most expensive.
 10. **Stop and ask only for** irreversible or destructive operations, security-sensitive actions, unauthorised side effects outside the checkout (push to a shared branch, merge, publish, deploy), or a plan so broken that every option is a guess. Decide everything else and record the ruling (`ccs-critical-analysis`).
+11. **Goal discipline.** Every brief states Goal, numbered acceptance criteria (AC1..ACn) and Non-goals. The agent restates them at the top of its report, re-reads the brief before reporting, and returns `CRITERIA: N of M met`; `DONE` needs N equal to M. Forbidden: skipping or weakening tests, mocking the unit under test, stubbing with TODO, claiming unverified facts as verified, silently narrowing or widening scope, partial work as `DONE`. The orchestrator checks each report against the criteria and handles drift by re-briefing or rejecting and resuming (`references/goal-discipline.md`).
 
 ## When to delegate
 
@@ -33,7 +34,7 @@ Plans with two or more tasks when the agent can dispatch subagents; work that ma
 | Plan tasks with clear briefs and tests | Tightly coupled edits across the same files |
 | Work long enough that your context may compact | Anything where writing the brief costs more than doing the work |
 
-A subagent starts cold: it re-reads files you already read. Delegate when that cost buys back more of your context than it spends.
+A subagent starts cold and re-reads files you already read; delegate when that buys back more context than it spends.
 
 ## Roles and agents
 
@@ -45,7 +46,7 @@ A subagent starts cold: it re-reads files you already read. Delegate when that c
 | Fix rounds 4 and 5 | `ccs-implementer` | One tier above the stuck implementer | `maxTurns` 80 |
 | Final whole-branch review, design decisions | `ccs-code-reviewer` or `ccs-critical-reviewer` | Most capable | One fix wave |
 
-A run that hits `maxTurns` returns partial output; resume it or split the task, never re-dispatch unchanged. Turn count matters more than price: a cheap model that needs three times the turns costs more.
+A run that hits `maxTurns` returns partial output; resume it or split the task, never re-dispatch unchanged. A cheap model needing three times the turns costs more.
 
 ## Orchestrator context budget
 
@@ -53,7 +54,6 @@ A run that hits `maxTurns` returns partial output; resume it or split the task, 
 - Check progress with `bash <skill-dir>/scripts/ledger-status.sh "$SCRATCH"` (task counts, next pending task, rulings, last lines) instead of reading the whole ledger.
 - Never read review packages or diffs yourself unless adjudicating a specific finding; reviewers read them.
 - After compaction, invoke this skill again (only the start of an invoked skill may survive compaction), then run `ledger-status.sh`.
-- Filter command output and read by line range (`ccs-token-efficiency`).
 
 ## Setup
 
@@ -65,8 +65,9 @@ A run that hits `maxTurns` returns partial output; resume it or split the task, 
 ## The task loop
 
 1. **BASE**: record `git rev-parse HEAD` in the ledger.
-2. **Brief** `$SCRATCH/task-N-brief.md`: one line of context, the task text with exact values, interfaces from earlier tasks, rulings, files it may change, done criteria, the constraints path and the report path. No history of earlier tasks.
-3. **Dispatch** `ccs-implementer` with the brief path; record the agent identity for resuming. It returns `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED` with commits and a test line.
+2. **Brief** `$SCRATCH/task-N-brief.md`: one line of context, goal, acceptance criteria, non-goals, the task text with exact values, interfaces from earlier tasks, rulings, files it may change, the constraints path and the report path. No history of earlier tasks.
+3. **Dispatch** `ccs-implementer` with the brief path; record the agent identity for resuming. It returns `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED` with commits, a test line and `CRITERIA: N of M met`.
+3a. **Acceptance check**: compare the status block with the brief (M matches, `FILES` inside scope, no stub markers in added lines, test command re-run once); on a mismatch record `Task N: drift - <what>` and re-brief or reject and resume.
 4. **Handle status**: answer `NEEDS_CONTEXT` and resume; for `BLOCKED`, add context, raise the model tier, split the task or correct the plan, never retry unchanged.
 5. **Review package**: `bash <skill-dir>/scripts/review-package.sh "$SCRATCH" BASE HEAD` (never `HEAD~1`).
 6. **Review**: a fresh reviewer gets the brief, report, package and constraints paths and returns spec and quality verdicts. Do not tell it what not to flag. Resolve "cannot verify from diff" items before completing.
@@ -91,7 +92,7 @@ Build one package from the start commit, dispatch the final reviewer on the most
 
 ## Example
 
-A three-task CSV export plan: the orchestrator writes `constraints.md`, dispatches `ccs-implementer` for Task 1 with `task-1-brief.md`, reads `head -n 10 task-1-report.md` (`STATUS: DONE`, `COMMITS: a1b2c3d..e4f5a6b`), sends `review-a1b2c3d..e4f5a6b.diff` to `ccs-code-reviewer`, records `Task 1: complete`, and continues in the same checkout. Its context holds status lines, not diffs. More examples: `references/orchestration-details.md`.
+A three-task CSV export plan: the orchestrator writes `constraints.md`, dispatches `ccs-implementer` with `task-1-brief.md` (4 criteria), reads `head -n 10 task-1-report.md` (`STATUS: DONE`, `CRITERIA: 4 of 4 met`, `COMMITS: a1b2c3d..e4f5a6b`), checks it, sends `review-a1b2c3d..e4f5a6b.diff` to `ccs-code-reviewer`, records `Task 1: complete` and continues in the same checkout. More: `references/orchestration-details.md`.
 
 ## Common rationalizations
 
@@ -100,11 +101,11 @@ A three-task CSV export plan: the orchestrator writes `constraints.md`, dispatch
 | "Each agent needs its own worktree to avoid conflicts" | Sequential implementers in one checkout cannot conflict; copies defer conflicts to a merge and can start from the wrong commit |
 | "Pasting the plan into each dispatch gives full context" | It bloats every dispatch and the orchestrator; a brief plus `constraints.md` is enough |
 | "I will remember where I was" | Compaction removes it; the ledger does not |
-| "I will just read the whole report" | The status block decides the next step; the rest stays on disk |
 | "Running all implementers in parallel is faster" | Parallel writers race on files and the git index |
 | "I will fix it myself in the orchestrator" | Unreviewed, and it fills the coordination context |
+| "The agent said DONE, so it is done" | Check N of M against the brief and the diff; partial work reported as `DONE` is drift |
 
-Full table: `references/orchestration-details.md`.
+More rows: `references/orchestration-details.md`.
 
 ## Verification checklist
 
@@ -114,5 +115,6 @@ Full table: `references/orchestration-details.md`.
 - [ ] Implementers ran one at a time; parallel writers had disjoint listed files and the orchestrator committed.
 - [ ] No subagent dispatched another subagent.
 - [ ] The orchestrator read status blocks and `ledger-status.sh`, not full reports, diffs or ledgers.
+- [ ] Each brief had Goal, acceptance criteria and Non-goals; each report restated them and showed `CRITERIA: N of M met`; the orchestrator checked it before completing and recorded any drift.
 - [ ] Each task has BASE, review verdicts, fix rounds and a completion line in the ledger.
 - [ ] The final review ran on the most capable model with at most one fix wave; rulings and deferred findings reached the PR, and the scratchpad was deleted.

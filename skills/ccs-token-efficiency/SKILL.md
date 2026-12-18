@@ -25,7 +25,7 @@ Every byte an agent reads stays in its context for the rest of the session, is p
 7. **Batch independent calls.** Issue independent reads and commands in one turn instead of one per turn.
 8. **Keep subagent traffic small.** Briefs and reports are files; replies are short status blocks; constraints shared by every task are one file referenced by path (`ccs-subagent-driven-development`).
 9. **Prefer cheap agents for cheap work.** Searching and summarising go to a small, read-only explorer agent; the expensive model reasons over its condensed result.
-10. **Measure.** Check context use with the agent's own tools (in Claude Code, `/context`, and `/doctor` for the skill listing cost) before and after a change in practice.
+10. **Measure.** Check context use with the agent's own tools (in Claude Code, `/context` for the window and `/skill-doctor` for each skill's listing cost) before and after a change in practice.
 
 ## Code-intelligence tools (optional)
 

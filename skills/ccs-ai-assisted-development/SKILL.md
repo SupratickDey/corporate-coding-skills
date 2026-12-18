@@ -45,15 +45,15 @@ Agents must not present guesses as facts. These rules apply to code, documentati
 - **Show real output**: quote actual test, lint and build output. Never write "tests pass" without having run them in this session.
 - **State uncertainty plainly**: "I could not confirm X; check Y" is acceptable. Confident wrong answers are not.
 - **Do not defer to confident output**: an LLM suggestion, a subagent report or a user's assertion is a hypothesis to verify (`ccs-critical-analysis`).
-- **Prefer the repository over memory**: re-read code instead of trusting an earlier session or summary.
-- **Independent fact-check for published material**: standards, runbooks and docs others will follow are fact-checked by a separate reviewer against primary sources before release.
+- **Prefer the repository over memory**: re-read code, not an earlier summary.
+- **Independent fact-check** of published standards, runbooks and docs by a separate reviewer against primary sources.
 
 ### Checkpointing
 
 - Commit at every verified step (tests green) with a Conventional Commit message (`ccs-git-workflow`).
-- Push checkpoints to a branch regularly; agent work never lives only in an uncommitted tree or one session.
-- Keep `PLAN.md` or the PR description current at each checkpoint; write a handoff note when stopping (templates in `ccs-context-memory-management`).
-- Release or merge only after verification and review, never directly from a checkpoint.
+- Push checkpoints to a branch; agent work never lives only in an uncommitted tree or one session.
+- Keep `PLAN.md` or the PR description current; write a handoff note when stopping (`ccs-context-memory-management`).
+- Merge only after verification and review.
 
 ### Security of agent workflows
 
@@ -85,25 +85,28 @@ Subagents start without your context. Every brief states:
 2. **Context**: relevant files, decisions made, constraints, plan links.
 3. **Scope and permissions**: which files or directories it may change (or "read-only"), what it must not touch.
 4. **Standards**: which `ccs-*` skills apply.
-5. **Done criteria**: tests to pass, checks to run.
+5. **Acceptance criteria**: numbered AC1..ACn, each a command and expected result or a checkable fact; plus **non-goals**.
 6. **Output format**: the report file path in the task scratchpad (findings with `path:line`, summary of changes) and what to return in the reply (status and short summary), with a length limit.
 
 ### Orchestration rules
 
 - **Explore, plan, implement, review**: explorers are read-only; implementers run plan steps one at a time in the same checkout; an independent reviewer checks each step. Full procedure in `ccs-subagent-driven-development`.
-- **Spend tokens deliberately**: filter command output but keep failures, read outlines and line ranges, navigate by symbol, never re-read unchanged files, and send search work to a cheap read-only explorer (`ccs-token-efficiency`, `ccs-explorer` agent).
-- **Parallel fan-out**: only read-only work, each agent writing its own file in the shared scratchpad. Parallel writers only on disjoint, listed files in the same checkout, with no state-changing git commands; the orchestrator commits and runs the full suite. Never clone or create a worktree per agent. Limit concurrency to two to five agents you can review.
+- **Spend tokens deliberately**: `ccs-token-efficiency`; send search work to a cheap read-only `ccs-explorer`.
+- **Parallel fan-out**: read-only work, each agent writing its own scratchpad file; parallel writers only on disjoint, listed files with no state-changing git commands, the orchestrator committing. Never clone or create a worktree per agent. Two to five agents at most.
 - **Writer and reviewer**: the writer never approves its own work; a fresh-context agent or human reviews.
-- **Orchestrator duties**: track tasks; one owner per file; coordinate through one git-ignored scratchpad (`.agent-scratch/<task-slug>/`); verify every subagent result (read the diff, run tests, spot-check) and triage findings as accept, reject or investigate (`ccs-critical-analysis`); ask before irreversible actions; integrate results and resolve contradictions explicitly; keep humans informed at decision points.
+- **Orchestrator duties**: one owner per file; one git-ignored scratchpad (`.agent-scratch/<task-slug>/`); verify every subagent result (diff, tests, criteria) and triage findings as accept, reject or investigate (`ccs-critical-analysis`); ask before irreversible actions; resolve contradictions explicitly.
 - **Claude Code**: keep `Agent` out of implementer and reviewer `tools` lists and do not set `isolation: worktree`. Map and reduce, competing hypotheses (`ccs-systematic-debugging`), agent definitions and Codex or Gemini CLI notes: `references/context-and-orchestration.md`.
 
-## Part 4: Token and cost discipline
+### Goal discipline (agents stay on task)
 
-Smaller model for search, summarisation and simple edits, strongest for design, debugging and review; reference large files by path and line ranges; cap autonomous runs (iterations, time, budget) and stop when stuck; track AI spend monthly.
+- **Restate and re-read**: at the start the agent restates the goal and acceptance criteria in its own words; before reporting (and after any compaction) it re-reads the brief or plan file, because the file, not memory, defines the task.
+- **Report N of M**: every report and status block says `CRITERIA: N of M met` with evidence per criterion; `DONE` only when N equals M, otherwise `DONE_WITH_CONCERNS` or `BLOCKED` naming what is missing.
+- **Forbidden shortcuts**: skipping or weakening tests, mocking the unit under test, stubbing with `TODO` or placeholder data, claiming unverified facts as verified, silently narrowing or widening scope, presenting partial work as done. Ask or return `NEEDS_CONTEXT` instead.
+- **Check before accepting**: the orchestrator or human compares each report with the criteria, the diff and a test re-run; drift is re-briefed or rejected and resumed (`ccs-subagent-driven-development`, its goal-discipline reference).
 
-## Reviewing AI-generated changes
+## Parts 4 and 5: cost and reviewing generated changes
 
-Diff only what was asked; check for invented APIs, wrong versions, missing error handling, weakened tests and placeholder secrets; run formatters, linters, type checkers, tests and `check_text_style.py`; confirm "all tests pass" claims by running them yourself.
+Smaller model for search and simple edits, strongest for design, debugging and review; cap autonomous runs; track spend monthly. When reviewing generated changes diff only what was asked, look for invented APIs, weakened tests and placeholder secrets, and run the checks yourself. Details: `references/context-and-orchestration.md`.
 
 ## Common rationalizations
 
@@ -121,7 +124,7 @@ More rows are in `references/context-and-orchestration.md`.
 - [ ] Only approved AI tools used; no restricted data, secrets or personal data in prompts or context.
 - [ ] Permissions deny secret files and require approval for destructive, networked and out-of-workspace actions.
 - [ ] Instruction files are short, current and single-sourced; details live in skills.
-- [ ] Subagent briefs (goal, context, scope, standards, done criteria, output format) are files in the task scratchpad.
+- [ ] Subagent briefs (goal, context, scope, standards, acceptance criteria, non-goals, output format) are files in the task scratchpad; reports show `CRITERIA: N of M met` and were checked before acceptance.
 - [ ] All agents shared one checkout; no clone or worktree was created per agent.
 - [ ] Every subagent result verified by the orchestrator; code reviewed by an independent agent or human.
 - [ ] Generated output follows text rules and passes all checks.

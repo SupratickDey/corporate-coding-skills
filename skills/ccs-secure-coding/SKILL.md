@@ -20,10 +20,7 @@ Security is a property of every line, not a phase at the end. This skill lists t
 
 For any new endpoint, job or integration, answer in the PR description:
 
-1. **Assets**: what data or capability would an attacker want?
-2. **Entry points** and **trust boundaries**: where does untrusted data enter, and where does it cross to a more trusted zone?
-3. **Abuse cases**: how could a malicious user, compromised dependency or curious insider misuse it? Prompt with STRIDE (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege).
-4. **Controls**: which control mitigates each abuse case, and which test proves it?
+Cover assets, entry points and trust boundaries, abuse cases (prompt with STRIDE), and the control plus test for each; the template is in `references/vulnerability-patterns.md` (Threat model template).
 
 ## Rules (MUST)
 
@@ -38,12 +35,12 @@ For any new endpoint, job or integration, answer in the PR description:
 
 ### Authentication
 - Use the organisation's identity provider (OIDC and OAuth 2.0 per RFC 9700, for example Entra ID, Okta, Auth0, Keycloak or Google Identity) or a vetted library. Authorization code flow with PKCE; no implicit or password grants. Never write your own auth protocol or password storage scheme.
-- Passwords (if we must store them, NIST SP 800-63B-4): minimum 15 characters when the password is the only factor and at least 12 with MFA (NIST allows 8; we keep 12), accept at least 64, no composition rules and no scheduled rotation, check against a breached and context-specific blocklist, normalise to NFC before hashing. Hash with Argon2id (at least `m=19456` KiB, `t=2`, `p=1`; OWASP). bcrypt only for legacy (cost at least 12; it ignores bytes beyond 72, so reject longer input, or pre-hash only as `bcrypt(base64(HMAC-SHA-384(password, pepper)))` with the pepper outside the database).
+- Passwords (if we must store them, NIST SP 800-63B-4): minimum 15 characters when the password is the only factor and at least 12 with MFA (NIST allows 8; we keep 12), accept at least 64, no composition rules and no scheduled rotation, check against a breached and context-specific blocklist, normalise to NFC before hashing. Hash with Argon2id (OWASP minimum `m=19456` KiB, `t=2`, `p=1`); bcrypt only for legacy at cost 12 or more, rejecting input over 72 bytes (pre-hash rules in `references/vulnerability-patterns.md` section 9).
 - Prefer passkeys (WebAuthn) over passwords for new user-facing sign-in.
 - MFA for all admin and internal tools.
 - Tokens: short-lived access tokens (15 minutes or less), rotating refresh tokens, validate signature, `iss`, `aud`, `exp`, `nbf` on every request. Reject `alg: none`; pin the expected algorithm.
 - Browser session tokens go in `HttpOnly; Secure; SameSite=Lax` (or `Strict`) cookies, not `localStorage`.
-- Rate limit authentication failures per account and per source (progressive delays), and disable the credential or require step-up after at most 100 consecutive failures (NIST SP 800-63B-4); return identical errors for unknown user and wrong password.
+- Rate limit authentication failures per account and per source (progressive delays), and disable the credential after at most 100 consecutive failures until the user re-verifies (NIST SP 800-63B-4); return identical errors for unknown user and wrong password.
 
 ### Authorization
 - Deny by default. Every endpoint and every resource access checks authorization server-side.
@@ -65,10 +62,10 @@ For any new endpoint, job or integration, answer in the PR description:
 - Integrity hashing: SHA-256 or better; never MD5 or SHA-1 for security.
 - Random values for tokens, IDs, nonces: CSPRNG only (`secrets`, `crypto/rand`, `crypto.randomUUID()`, `SecureRandom`). Never `random`, `math/rand`, `Math.random()`.
 - Compare secrets in constant time (`hmac.compare_digest`, `subtle.ConstantTimeCompare`).
-- TLS 1.2 minimum, TLS 1.3 preferred, certificate verification always on. Keep algorithms swappable (crypto agility); NIST finalised ML-KEM, ML-DSA and SLH-DSA (FIPS 203 to 205) and hybrid post-quantum key exchange is default in current Go. Never set `verify=False` or `InsecureSkipVerify: true` outside a test with a local CA.
+- TLS 1.2 minimum, TLS 1.3 preferred, certificate verification always on. Keep algorithms swappable (crypto agility); NIST finalised ML-KEM, ML-DSA and SLH-DSA (FIPS 203 to 205) and hybrid post-quantum key exchange is default in current Go and major browsers. Never set `verify=False` or `InsecureSkipVerify: true` outside a test with a local CA.
 
 ### Server-side requests (SSRF)
-- When fetching a user-supplied URL: allow-list schemes (`https`) and hosts; resolve DNS and reject private, loopback, link-local and metadata addresses (`169.254.169.254`, `fc00::/7`, `10/8`, `100.64/10`, `172.16/12`, `192.168/16`, `127/8`, IPv4-mapped IPv6); pin the connection to the validated IP; disable redirects or re-validate each hop; set timeouts and size limits.
+- When fetching a user-supplied URL: allow-list schemes (`https`) and hosts; resolve DNS and reject every non-public address (full range list in `references/vulnerability-patterns.md` section 7: `169.254.169.254`, `100.64/10`, `fc00::/7`, IPv4-mapped IPv6); pin the connection to the validated IP; disable redirects or re-validate each hop; set timeouts and size limits.
 
 ### Files
 - Uploads: size limits, type by content (magic bytes) not extension, server-generated names, storage outside the web root (private object storage), malware scan where required, served with `Content-Disposition: attachment` and the correct `Content-Type`.
@@ -83,7 +80,7 @@ For any new endpoint, job or integration, answer in the PR description:
 
 ### Dependencies and supply chain
 - Pin versions with lockfiles; commit them. Use hash pinning where the ecosystem supports it. Install in CI from the lockfile only (`npm ci --ignore-scripts`, `pip install --require-hashes`).
-- Delay adopting brand-new releases: Dependabot `cooldown: default-days: 7` or Renovate `minimumReleaseAge: "7 days"` (security updates bypass it).
+- Delay adopting brand-new releases: Dependabot `cooldown: default-days: 7` or Renovate `minimumReleaseAge: "7 days"` (security updates bypass it). Prefer packages published with trusted publishing and provenance attestations (npm provenance, PyPI attestations) and verify them where the tooling supports it.
 - Scan in CI: `pip-audit`, `govulncheck`, `npm audit`/`osv-scanner`, OWASP Dependency-Check, `cargo audit`, `dotnet list package --vulnerable`, Trivy for images and IaC.
 - Before adding a dependency: maintained, widely used, licence-compatible (no AGPL/GPL in proprietary products without legal sign-off), actually needed, exact name and publisher verified (typosquatting).
 - Pin CI actions and base images by digest or full commit SHA.
@@ -96,10 +93,9 @@ For any new endpoint, job or integration, answer in the PR description:
 ## Personal data (GDPR, DPDP, CCPA and similar laws) - summary
 
 Full rules in `references/data-protection.md`. In code:
-- Collect only fields the stated purpose needs; record purpose and consent basis per field in the data model docs.
-- Mask or tokenize personal data in logs, analytics, lower environments, test fixtures and AI prompts.
-- Support deletion and correction requests: personal data must be findable by data principal.
-- Respect retention: implement TTLs, partition expiration or scheduled deletion.
+- Collect only fields the stated purpose needs; record purpose and consent basis per field.
+- Mask or tokenize personal data in logs, analytics, lower environments, fixtures and AI prompts.
+- Support deletion and correction by data principal; enforce retention with TTLs or scheduled deletion.
 - No personal data to a new region or third party (including AI providers) without approval.
 
 ## AI and LLM-specific risks

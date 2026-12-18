@@ -110,7 +110,7 @@ main "$@"
 - `trap cleanup EXIT` for temporary resources; `trap ... ERR` for diagnostics.
 - Exit codes: `0` success, `1` general failure, `2` usage error; document others.
 - Errors and logs go to stderr; only program output goes to stdout.
-- Unattended scripts (cron, CI jobs shipped to a log platform) emit JSON lines per `ccs-logging` (for example `jq -cn --arg level "${level}" --arg message "$*" '{level: $level, message: $message}'`); the text `log()` in the template is for interactive tools.
+- Unattended scripts (cron, CI jobs shipped to a log platform) emit JSON lines per `ccs-logging` (for example `jq -cn --arg level "${level}" --arg message "$(IFS=' '; printf '%s' "$*")" '{level: $level, message: $message}'`); the text `log()` in the template is for interactive tools.
 
 ## Quoting and variables
 

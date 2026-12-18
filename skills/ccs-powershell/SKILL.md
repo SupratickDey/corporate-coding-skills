@@ -14,7 +14,7 @@ PowerShell is object-oriented automation. Write advanced functions that behave l
 | Version | PowerShell 7.6 LTS or later (`#Requires -Version 7.6`; 7.4 LTS and 7.5 went out of support 2026-11-10); Windows PowerShell 5.1 only for legacy modules that require it |
 | Lint | PSScriptAnalyzer (pin the version, 1.25.0 as of 2026-03) with zero warnings; custom settings file committed |
 | Format | Invoke-Formatter or VS Code PowerShell extension formatting (OTBS brace style), 4-space indent |
-| Tests | Pester 6 for new suites (5.x only for suites not yet migrated; 6 needs Windows PowerShell 5.1 or 7.4+); pin the exact version in CI (`Install-Module Pester -RequiredVersion 6.3.0` or `Install-PSResource Pester -Version 6.3.0`) |
+| Tests | Pester 6 for new suites (5.x only for suites not yet migrated; 6 needs Windows PowerShell 5.1 or 7.4+); pin the exact version in CI (`Install-Module -Name Pester -RequiredVersion 6.3.0` or `Install-PSResource -Name Pester -Version 6.3.0`) |
 | Packaging | Modules (`.psm1` + `.psd1` manifest) for reusable code; publish to an internal repository |
 | Secrets | `Microsoft.PowerShell.SecretManagement` with a vault (Azure Key Vault, SecretStore) |
 

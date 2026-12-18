@@ -86,8 +86,8 @@ Techniques:
 
 ## Flaky test procedure
 
-1. Run the test many times in isolation and in the full suite: `pytest -p no:randomly --count 50 path::test` (needs `pytest-repeat`), `go test -count=100 -race -run TestX`, `vitest --repeats 50`.
-2. Randomize order to expose shared state and reproduce a failing order: `pytest --randomly-seed=1234` (needs `pytest-randomly`; reuse the seed printed by the failed run), `go test -shuffle=on` (prints the seed), `vitest --sequence.shuffle.tests`.
+1. Run the test many times in isolation and in the full suite: `pytest -p no:randomly --count 50 path::test` (needs `pytest-repeat`), `go test -count=100 -race -run TestX`, `vitest run --repeats 50`.
+2. Randomize order to expose shared state and reproduce a failing order: `pytest --randomly-seed=1234` (needs `pytest-randomly`; reuse the seed printed by the failed run), `go test -shuffle=on` (prints the seed), `vitest run --sequence.shuffle.tests --sequence.seed=1234` (reuse the seed of the failing run).
 3. Check for real time, sleeps, network calls, unseeded randomness, unawaited promises, and goroutines outliving the test.
 4. Fix the cause. Never "fix" with a longer sleep or a retry decorator.
 

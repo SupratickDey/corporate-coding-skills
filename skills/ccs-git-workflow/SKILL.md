@@ -60,7 +60,7 @@ Types match Conventional Commit types.
 | `chore` | Maintenance not affecting src or tests | none |
 | `revert` | Reverting a previous commit | depends |
 
-Breaking changes: add `!` before the colon, a `BREAKING CHANGE:` footer (uppercase; `BREAKING-CHANGE:` is a synonym), or both. Either marker forces a major bump, whatever the type.
+Breaking changes: add `!` before the colon and a `BREAKING CHANGE:` footer that states the required migration (uppercase; `BREAKING-CHANGE:` is a synonym). The spec treats either marker alone as breaking and tools bump major whatever the type, but this standard requires both.
 
 Examples:
 
@@ -84,7 +84,7 @@ Rules:
 - Summary under 72 characters, imperative ("add", not "added" or "adds").
 - Reference the work item in the footer (`Refs: PROJ-142`) or the summary.
 - No em dashes, arrows or emojis in commit messages.
-- Never commit with messages like `wip`, `fix`, `changes`, `asdf` on a shared branch. Squash them before review (`git commit --fixup <sha>` then `git rebase -i --autosquash origin/main`).
+- Never commit with messages like `wip`, `fix`, `changes`, `asdf` on a shared branch. Squash them before review (`git commit --fixup <sha>` then `git rebase --autosquash origin/main` on Git 2.44+, or `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/main` on older Git).
 - Do not bypass hooks with `--no-verify` or disable signing to get a commit through; fix the cause.
 
 ### Atomic commits
@@ -204,3 +204,4 @@ Steps or commands a reviewer can run.
 - [ ] PR is under 400 lines or split; template filled in.
 - [ ] No secrets, build artifacts or personal data in the diff.
 - [ ] CI green; required approvals in place before merge.
+- [ ] Breaking changes carry both `!` and a `BREAKING CHANGE:` footer with migration steps.

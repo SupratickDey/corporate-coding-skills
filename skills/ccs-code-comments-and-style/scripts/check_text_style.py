@@ -12,8 +12,8 @@ Usage:
 Options:
     --allow GLOB   Skip files matching the glob (repeatable), for locale files or Unicode fixtures.
     --fix          Replace characters that have a safe ASCII equivalent in place (em and en
-                   dashes, ellipsis, non-breaking, soft-hyphen and zero-width characters). Smart quotes, emojis
-                   and arrows are reported but must be fixed by hand.
+                   dashes, ellipsis, non-breaking, soft-hyphen and zero-width characters).
+                   Smart quotes, emojis and arrows are reported but must be fixed by hand.
 
 Exit codes: 0 clean, 1 violations found, 2 usage error.
 """

@@ -18,7 +18,7 @@ One paragraph: what this service does, for whom, and why it exists.
 
 ## Quick start
 
-Prerequisites: Go 1.24+ (see `go.mod`), Docker Engine 28+, make.
+Prerequisites: Go version from the `go` directive in `go.mod` (supported releases only: latest or latest minus one), Docker Engine 29+, make.
 
 ```bash
 git clone <repo-url> && cd service-name
@@ -79,9 +79,10 @@ How to get help, escalation path, SLOs.
 ```markdown
 # NNNN. Title in the form of a decision
 
-- Status: Proposed | Accepted | Superseded by NNNN | Deprecated
+- Status: Proposed | Accepted | Rejected | Deprecated | Superseded by NNNN
 - Date: YYYY-MM-DD
-- Deciders: names or roles
+- Decision-makers: names or roles
+- Consulted / Informed: roles
 - Work item: PROJ-123
 
 ## Context and problem statement
@@ -107,13 +108,13 @@ What is the situation and the problem? What constraints apply (scale, budget, co
 
 We will use Option X because ...
 
-## Consequences
+### Consequences
 
 - Positive:
 - Negative and risks:
 - Follow-up work:
 
-## Confirmation
+### Confirmation
 
 How we will check the decision is implemented and still holds (test, lint rule, fitness function, review date).
 ```

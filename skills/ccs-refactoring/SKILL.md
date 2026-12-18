@@ -92,7 +92,7 @@ For interfaces and schemas: add the new form alongside the old (expand), migrate
 
 ## Measuring improvement
 
-Track before and after where it matters: cyclomatic complexity (`ruff --select C901`, `gocyclo`, ESLint `complexity`, `lizard`), function length, test coverage, build time, number of files touched by typical changes. Do not refactor to improve a metric that nobody is hurt by.
+Track before and after where it matters: cyclomatic complexity (`ruff check --select C901`, `gocyclo`, ESLint `complexity`, `lizard`), function length, test coverage, build time, number of files touched by typical changes. Do not refactor to improve a metric that nobody is hurt by.
 
 ## Refactoring with AI agents
 

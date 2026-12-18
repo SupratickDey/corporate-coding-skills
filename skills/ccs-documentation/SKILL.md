@@ -66,7 +66,7 @@ Must answer within the first screen: what is this, who owns it, how do I run it.
 
 - Write an ADR for decisions that are expensive to reverse: choosing a database, a framework, an architectural pattern, an API style, a cloud service, a security model.
 - One decision per ADR, numbered and immutable once accepted (`docs/adr/0007-use-postgres-for-orders.md`). To change a decision, write a new ADR that supersedes the old one.
-- Format (MADR 4 style): Status, Date, Context and Problem Statement, Decision Drivers, Considered Options (with pros and cons), Decision Outcome, Consequences (positive, negative, follow-ups), Confirmation (how compliance is checked, for example a test, a lint rule or a review step).
+- Format (MADR 4 style): Status, Date, Decision-makers, Context and Problem Statement, Decision Drivers, Considered Options (with pros and cons), Decision Outcome, Consequences (positive, negative, follow-ups), Confirmation (how compliance is checked, for example a test, a lint rule or a review step).
 - Keep it to one or two pages. Link to spikes and benchmarks.
 - Review the ADR in a PR before the code that implements it; the merge is the acceptance.
 

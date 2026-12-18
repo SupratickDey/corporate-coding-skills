@@ -30,13 +30,13 @@ These rules are absolute. They apply to every file in the repository: source cod
 | Check marks and crosses | U+2713, U+2714, U+2717, U+2718 | "Yes"/"No", "Passed"/"Failed", `[x]` in Markdown task lists |
 | Decorative bullets and symbols | U+2022, U+2605 and similar inside code or logs | Markdown `-` lists in docs; plain text in code |
 
-Why it matters: clients and auditors read the code and its history; non-ASCII punctuation breaks grep, diffs, log pipelines, CSV exports and legacy encodings; invisible and look-alike characters hide malicious changes (homoglyph and bidirectional attacks, CVE-2021-42574); and AI-generated text often carries em dashes and emojis that this rule keeps out.
+Why it matters: clients and auditors read the code and its history; non-ASCII punctuation breaks grep, diffs, terminals, log pipelines, CSV exports, legacy encodings and some compilers; invisible and look-alike characters hide malicious changes (Trojan Source: CVE-2021-42574 bidirectional, CVE-2021-42694 homoglyph); and AI-generated text often carries em dashes and emojis that this rule keeps out.
 
 Legitimate non-ASCII text is allowed where it is data, not decoration: translated UI strings in locale files, people's names, currency symbols in formatted output, and test fixtures for Unicode handling. Store such text in resource files or clearly labelled fixtures, and allow-list those paths in the checker.
 
 ### Enforcement
 
-Copy `scripts/check_text_style.py` into the repository (for example `tools/check_text_style.py`) and run it as a `pre-commit` local hook (`types: [text]`), a CI step (`git ls-files -z | xargs -0 python3 tools/check_text_style.py`, which survives file names with spaces) and a `commit-msg` hook (`stages: [commit-msg]`). `--fix` repairs dashes, ellipses and invisible spaces; quotes, emojis and arrows need a manual edit. Ready-to-paste configs are in `references/enforcement-and-doc-examples.md`. Allow-list legitimate files with `--allow 'locales/**' --allow 'tests/fixtures/unicode/**'`. Never allow-list source directories wholesale.
+Copy `scripts/check_text_style.py` into the repository (for example `tools/check_text_style.py`) and run it as a `pre-commit` local hook (`types: [text]`), a CI step (`git ls-files -z | xargs -0 python3 tools/check_text_style.py`, which survives file names with spaces) and a `commit-msg` hook (`stages: [commit-msg]`). `--fix` repairs dashes, ellipses, non-breaking spaces, soft hyphens and zero-width characters; quotes, emojis, arrows, bullets, a stray BOM and bidirectional controls need a manual edit. Ready-to-paste configs are in `references/enforcement-and-doc-examples.md`. Allow-list legitimate files with `--allow 'locales/**' --allow 'tests/fixtures/unicode/**'`. Never allow-list source directories wholesale.
 
 ## Part 2: Comments
 

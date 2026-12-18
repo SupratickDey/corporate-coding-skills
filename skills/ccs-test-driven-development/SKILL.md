@@ -102,7 +102,7 @@ A flaky test is a bug. Policy:
 
 ## Coverage
 
-- Target: 80% line coverage on new and changed code, 90%+ on domain logic, with branch coverage on (`pytest --cov --cov-branch`, `go test -cover`, Vitest `--coverage`). Measured in CI, gated on the diff (for example `diff-cover --fail-under=80`), not only the total.
+- Target: 80% line coverage on new and changed code, 90%+ on domain logic, with branch coverage where the tool supports it (`pytest --cov --cov-branch`, Vitest `--coverage`; Go reports statement coverage only with `go test -cover`). Measured in CI, gated on the diff (for example `diff-cover coverage.xml --compare-branch=origin/main --fail-under=80`), not only the total.
 - Coverage is a floor, not a goal. 100% coverage with weak assertions is worthless; review the assertions.
 - Consider mutation testing (mutmut, Stryker, PIT, go-mutesting) for critical domain modules.
 

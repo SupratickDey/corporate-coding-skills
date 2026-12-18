@@ -70,7 +70,7 @@ Rules for the plan:
 - Each step names the files it touches and the **verification** that proves it works.
 - Order steps so the riskiest unknown is resolved first (spike it if needed).
 - Separate refactoring steps from behaviour-changing steps.
-- Mark steps that are independent (no shared files, no ordering) so they can be delegated; everything else runs in sequence.
+- Mark steps that are independent (no shared files, no ordering); they may be delegated, and run in parallel only under the conditions in `ccs-subagent-driven-development`. Everything else runs in sequence.
 - A spike answers one named question, is time-boxed (at most half a day), and its code is discarded; keep only the finding.
 - Schema and contract changes go first and are backward compatible (expand, migrate, contract).
 

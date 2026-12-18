@@ -7,6 +7,11 @@ description: Snowflake standard - environment layout, RBAC, warehouse sizing and
 
 Snowflake separates storage and compute; cost is driven mostly by warehouse uptime. Design roles and warehouses carefully, write prunable queries, and manage every object as code. Also load `ccs-sql`, `ccs-data-engineering` and `ccs-dbt` where relevant.
 
+## When to use
+
+- Designing Snowflake accounts, databases, roles, warehouses, resource monitors or loading pipelines.
+- Writing or reviewing Snowflake SQL, dynamic tables, tasks, masking policies or infrastructure as code.
+
 ## Account and object layout
 
 - Separate environments by database (`RAW_PROD`, `ANALYTICS_PROD`, `ANALYTICS_DEV`) or by account for strict isolation (regulated clients). Use Snowflake organizations for multi-account setups.
@@ -20,7 +25,7 @@ Snowflake separates storage and compute; cost is driven mostly by warehouse upti
 - Never use `ACCOUNTADMIN` for daily work or as a default role, and never create objects with it; limit it to two or three break-glass users with MFA and a monitored mailbox. Use `SYSADMIN` for object ownership and `SECURITYADMIN`/`USERADMIN` for grants and users.
 - **Access roles** own privileges on objects (`AR_MARTS_FINANCE_READ`, `AR_MARTS_FINANCE_WRITE`); **functional roles** represent jobs (`FR_FINANCE_ANALYST`, `FR_TRANSFORMER`) and are granted access roles. Users and service accounts get functional roles only.
 - Use future grants so new objects inherit privileges, and managed access schemas so only the schema owner (or a role with MANAGE GRANTS) can grant on objects.
-- Service users are created with `TYPE = SERVICE` and use key-pair authentication, OAuth or programmatic access tokens (workload identity federation where available). Snowflake is blocking passwords for service users and password-only sign-in for humans in 2026 (phased per account), and `LEGACY_SERVICE` is being migrated to `SERVICE`; inventory `TYPE` with `SHOW USERS` now. Humans use SSO with MFA.
+- Service users are created with `TYPE = SERVICE` and use key-pair authentication, OAuth or programmatic access tokens (workload identity federation where available). Snowflake is blocking passwords for service users and password-only sign-in for humans in 2026 (phased per account), and `LEGACY_SERVICE` is being migrated to `SERVICE`; inventory `TYPE` with `SHOW USERS` now. Migrate any `LEGACY_SERVICE` user to `SERVICE` and unset its password now rather than waiting for enforcement; programmatic access tokens for service users require a network policy. Humans use SSO with MFA.
 - Network policies restricting access to known IP ranges or private connectivity (PrivateLink/Private Service Connect).
 
 ## Warehouses and cost
@@ -81,7 +86,8 @@ Snowflake separates storage and compute; cost is driven mostly by warehouse upti
 ## Review checklist
 
 - [ ] Objects in the right database/schema by environment and layer; uppercase unquoted identifiers; tags applied.
-- [ ] Access via functional and access roles; no ACCOUNTADMIN usage; key-pair or OAuth for services.
+- [ ] Access via functional and access roles; no ACCOUNTADMIN usage; service users `TYPE = SERVICE` with key-pair, OAuth or PAT (network policy), no passwords.
+- [ ] Dynamic tables set `REFRESH_MODE` and `TARGET_LAG` explicitly; BI warehouse `AUTO_SUSPEND` justified by metering history.
 - [ ] Warehouses right-sized with auto-suspend, timeouts and resource monitors; query tags set.
 - [ ] Queries prune partitions, select explicit columns, use bind variables; profile checked for spills.
 - [ ] Masking and row access policies on sensitive data; clones governed.

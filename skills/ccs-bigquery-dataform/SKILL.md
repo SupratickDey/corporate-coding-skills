@@ -7,6 +7,11 @@ description: BigQuery and Dataform standard - partitioning, clustering, cost con
 
 BigQuery is fast and serverless, which makes it easy to scan terabytes by accident. Design tables for pruning, write queries that scan only what they need, and manage transformations in Dataform with tests. Also load `ccs-sql` and `ccs-data-engineering`. Deeper patterns are in `references/bigquery-patterns.md`.
 
+## When to use
+
+- Designing BigQuery datasets, tables, partitioning, clustering, IAM or cost controls.
+- Writing or reviewing BigQuery SQL, Dataform SQLX models, assertions, unit tests or release configurations.
+
 ## Project and dataset layout
 
 - Separate GCP projects per environment (`acme-data-dev`, `acme-data-staging`, `acme-data-prod`); optionally separate projects for ingestion, transformation and consumption to isolate billing and IAM.
@@ -53,7 +58,7 @@ BigQuery is fast and serverless, which makes it easy to scan terabytes by accide
 
 - IAM at dataset level (or table level when needed), granted to groups and service accounts, never to individual users for production.
 - Separate roles: `bigquery.dataViewer` for consumers, `dataEditor` for pipelines on their own datasets, `jobUser` in the project running queries.
-- **Column-level security** with policy tags (taxonomies managed in Knowledge Catalog, formerly Dataplex Universal Catalog and Data Catalog) on personal and confidential columns; dynamic data masking rules for analysts.
+- **Column-level security** with policy tags (taxonomies in the Data Catalog Policy Tag Manager, which is not deprecated; keep `datacatalog.googleapis.com` enabled) on personal and confidential columns; dynamic data masking rules for analysts.
 - **Row-level security** with row access policies for tenant or region isolation.
 - **Authorized views / authorized datasets** to share subsets without granting access to underlying tables.
 - CMEK for restricted data where required; VPC Service Controls perimeters for sensitive projects to prevent exfiltration.
@@ -153,6 +158,7 @@ Rules:
 - [ ] `${ref()}` everywhere; descriptions, column docs, labels, assertions present.
 - [ ] Policy tags and row access policies on restricted data; IAM via groups and service accounts.
 - [ ] Cost controls: `maximum_bytes_billed`, labels, quotas, budget alerts.
+- [ ] Dataform unit tests compile (`dataset` with schema, no pre-operation variables outside `when(incremental())`); recovery plan covers the 7-day time travel and fail-safe limits (snapshots for longer).
 
 ## Common rationalizations
 

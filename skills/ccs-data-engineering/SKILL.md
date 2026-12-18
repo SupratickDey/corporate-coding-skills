@@ -83,7 +83,7 @@ Every model has tests. Minimum set:
 ## Orchestration
 
 - DAGs are code in the repo, reviewed and tested (DAG import test in CI).
-- Tasks are idempotent, atomic and parameterized by the run's logical date or data interval (Airflow `logical_date`, Dagster partitions), never by `now()`.
+- Tasks are idempotent, atomic and parameterized by the run's data interval (Airflow `data_interval_start` and `data_interval_end`, Dagster partitions), never by `now()`.
 - Retries with backoff for transient errors; alerting on final failure to the owning team.
 - Sensors and dependencies on data availability (partition exists, upstream success), not on wall-clock guesses.
 - No heavy processing on the orchestrator workers; push compute to the warehouse, Spark, Dataflow or containers.
@@ -112,7 +112,7 @@ Every model has tests. Minimum set:
 - Classify columns; apply column-level security or masking for personal and confidential data.
 - Keep personal data in restricted layers; marts for broad audiences use pseudonymized or aggregated data.
 - Implement retention via partition expiration or scheduled deletes; support deletion requests across layers.
-- Maintain lineage (dbt docs, Dataform, Dataplex, OpenLineage, Purview, DataHub) so impact of changes is known.
+- Maintain lineage (dbt docs, Dataform, Knowledge Catalog, OpenLineage, Purview, DataHub) so impact of changes is known.
 - See `ccs-secure-coding` references on data protection.
 
 ## Testing pipelines
@@ -134,8 +134,8 @@ Every model has tests. Minimum set:
 
 - [ ] Layers respected; model grain documented and tested.
 - [ ] Loads are idempotent and incremental with a lookback for late data.
-- [ ] Schema contracts declared; breaking changes versioned.
+- [ ] Schema contracts declared (owner, grain, SLA, rules) and checked in CI; breaking changes versioned.
 - [ ] Quality tests on keys, values, relationships, freshness and volume.
-- [ ] Orchestrated with retries, alerts and data-aware dependencies.
+- [ ] Orchestrated with retries, runbook-linked alerts, data-aware dependencies and data-interval parameters; backfill concurrency capped.
 - [ ] Partitioning, clustering and cost estimates in place.
 - [ ] Personal data classified, protected and retention-managed.

@@ -76,11 +76,11 @@ result = llm.generate_structured(prompt=triage_prompt.render(ticket=ticket_text)
 - **Human in the loop** for any irreversible or high-impact action (sending emails externally, payments, deleting data, production changes). The agent proposes; a human approves.
 - Log every tool call with inputs (masked), outputs, duration and outcome.
 - Do not combine private-data access, untrusted content and an outbound channel (email, web request, file write) in one agent without human approval on the outbound step.
-- MCP servers: validate every input and treat tool results returned to the model as untrusted. Over HTTP, follow the current MCP authorization spec (revision 2026-07-28 at `modelcontextprotocol.io/specification`): OAuth 2.1 with PKCE, serve Protected Resource Metadata, send the `resource` parameter, accept only tokens issued for your server (audience check), never pass a client token through to another API, and return 403 with `insufficient_scope` rather than widening access. Over stdio, take credentials from the environment, not the protocol.
+- MCP servers: authenticate every client, limit the tools and data each user can reach to that user's permissions, validate every input, and treat tool results returned to the model as untrusted. Over HTTP follow the current MCP authorization spec (revision 2026-07-28): server-side and client-side duties are in `references/mcp-authorization.md`. Over stdio, take credentials from the environment, not the protocol.
 
 ## Security and safety
 
-- Map the feature against the OWASP Top 10 for LLM Applications (2025 edition) and, for agents, the OWASP Top 10 for Agentic Applications (2026): prompt injection, sensitive information disclosure, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, unbounded consumption.
+- Map the feature against the OWASP Top 10 for LLM Applications (2025 edition) and, for agents, the OWASP Top 10 for Agentic Applications (2026), covering at least prompt injection, sensitive information disclosure, supply chain, data and model poisoning, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, misinformation and unbounded consumption.
 - **Prompt injection**: content from users, documents, web pages, emails and tool outputs may contain instructions. Mitigations: keep privileged instructions in system prompts; delimit untrusted content; never let retrieved text grant permissions; validate outputs; restrict tools; require approval for sensitive actions; run injection test cases in evals.
 - **Data protection**: mask personal data and secrets before sending to providers unless the provider is approved for that data class; respect data residency; disable provider training on your data (enterprise agreements, zero data retention where needed).
 - **Output safety**: moderation or classifier checks for user-facing generation where relevant; HTML-escape rendered output; never execute generated code outside a sandbox. Put no secrets in prompts: assume the system prompt can be extracted.
@@ -134,6 +134,7 @@ Log or trace per call: request ID, feature, prompt template version, model and v
 - [ ] Retrieval filtered by user permissions; citations returned.
 - [ ] Tools least-privilege, validated, capped, logged; human approval for irreversible actions.
 - [ ] No unapproved personal data or secrets sent to providers.
+- [ ] MCP over HTTP follows the current authorization spec with per-user tool scoping; OWASP LLM and Agentic Top 10 mapped; AI use disclosed to users; model IDs pinned with a retirement owner.
 - [ ] Eval dataset and thresholds exist; evals pass in CI.
 - [ ] Token limits, timeouts, retries, fallbacks and cost metrics in place.
 

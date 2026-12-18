@@ -76,7 +76,7 @@ SETTINGS index_granularity = 8192;
 - When clients cannot batch, enable **async inserts** (`async_insert = 1`, `wait_for_async_insert = 1` for durability) or buffer in Kafka and use the Kafka table engine or ClickPipes.
 - Insert deduplication: replicated and cloud tables deduplicate identical retried blocks; use `insert_deduplication_token` for idempotent retries.
 - Load from object storage with the `s3` table function or `S3Queue` engine; use Parquet/Native formats for efficiency.
-- Do not use `ALTER TABLE ... UPDATE/DELETE` mutations for routine changes; they rewrite whole columns of parts. Use `ReplacingMergeTree`, lightweight `DELETE FROM` sparingly, or TTL. Lightweight `UPDATE` is beta and meant for changes to up to about 10 percent of a table; batch statements and test it before relying on it in production.
+- Do not use `ALTER TABLE ... UPDATE/DELETE` mutations for routine changes; they rewrite the affected columns or whole parts. Use `ReplacingMergeTree`, lightweight `DELETE FROM` sparingly, or TTL. Lightweight `UPDATE` is beta, needs `SETTINGS enable_block_number_column = 1, enable_block_offset_column = 1` on the table, and is meant for changes to up to about 10 percent of a table; batch statements and test it before relying on it in production.
 
 ## Materialized views and projections
 
@@ -131,7 +131,7 @@ SETTINGS index_granularity = 8192;
 - [ ] Engine chosen for the access pattern; `ORDER BY` matches the most common filters, low to high cardinality.
 - [ ] Monthly (or coarser) partitions; no high-cardinality partition keys.
 - [ ] Compact types, `LowCardinality`, codecs; minimal `Nullable`.
-- [ ] Inserts batched or async; no routine mutations.
+- [ ] Inserts batched or async; no routine mutations; JSON columns have type hints and `SKIP` paths; alerts at 300 parts per partition.
 - [ ] Rollups via `TO` materialized views with state/merge functions; backfill plan documented.
 - [ ] Query limits, row policies, TLS; monitoring of parts, merges and query log.
 

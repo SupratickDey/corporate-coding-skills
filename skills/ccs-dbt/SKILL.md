@@ -7,9 +7,14 @@ description: dbt standard - staging, intermediate and marts layers, sources, mat
 
 dbt turns SQL transformations into a tested, documented, version-controlled software project. These rules follow dbt Labs' best practice guides. Also load `ccs-data-modeling` (grain, facts, dimensions, SCDs), `ccs-sql`, `ccs-data-engineering` and the warehouse skill (`ccs-bigquery-dataform`, `ccs-snowflake`, `ccs-clickhouse`).
 
+## When to use
+
+- Creating or changing a dbt project, model, test, snapshot, seed, macro or CI job.
+- Reviewing dbt pull requests, or migrating SQL scripts and stored procedures into dbt.
+
 ## Version and baseline
 
-- Pin the dbt version (`dbt-core==1.12.*` plus the adapter, or the current dbt v2 release) in `requirements.txt` or the container image, and the same in CI and production. Each minor is supported for one year: v1.11 is critical-fixes-only until 2026-12-18 and v1.10 is unsupported (check `docs.getdbt.com/docs/dbt-versions/core`).
+- Pin the dbt version (`dbt-core==1.12.*` plus the adapter, or the current dbt v2 release) in `requirements.txt` or the container image, and the same in CI and production. Each minor is supported for one year: use 1.12 or v2.0; v1.11 reaches end of life on 2026-12-18 and v1.10 is deprecated (check `docs.getdbt.com/docs/dbt-versions/core`).
 - Treat deprecation warnings as failures in CI: `dbt parse --no-partial-parse --warn-error-options '{"error": ["Deprecations"]}'`.
 - Pin every package in `packages.yml` (`version:` or git `revision:`) and commit `package-lock.yml`.
 
@@ -62,38 +67,14 @@ analyses/                  ad hoc analyses (compiled, not run)
 - Keep Jinja minimal; logic belongs in SQL. Macros only for repeated patterns, documented with arguments. SQLFluff with the dbt templater in CI.
 
 ```sql
-with
-
-orders as (
-    select * from {{ ref('stg_shop__orders') }}
-),
-
-payments as (
-    select * from {{ ref('stg_payments__payments') }}
-),
-
-order_payments as (
-    select
-        order_id,
-        sum(case when status = 'SUCCESS' then amount_minor else 0 end) as paid_amount_minor
-    from payments
-    group by order_id
-),
-
-final as (
-    select
-        orders.order_id,
-        orders.customer_id,
-        orders.ordered_at,
-        orders.status,
-        coalesce(order_payments.paid_amount_minor, 0) as paid_amount_minor
-    from orders
-    left join order_payments
-        on orders.order_id = order_payments.order_id
-)
-
+with orders as (select * from {{ ref('stg_shop__orders') }}),
+payments as (select * from {{ ref('stg_payments__payments') }}),
+final as (select orders.order_id, sum(payments.amount_minor) as paid_amount_minor
+          from orders left join payments on orders.order_id = payments.order_id group by 1)
 select * from final
 ```
+
+The full layered example (aggregation CTE, explicit columns, left join) is in `references/model-example.md`.
 
 ## Incremental models
 
@@ -151,40 +132,26 @@ Minimum per model:
 models:
   - name: fct_orders
     description: "One row per order."
-    config:
-      contract: { enforced: true }
-      meta: { owner: team-data-commerce, tier: 1 }
-    columns:
+    config: { contract: { enforced: true }, meta: { owner: team-data-commerce, tier: 1 } }
+    columns:                       # an enforced contract lists every returned column
       - name: order_id
-        data_type: string
+        data_type: string          # adapter-specific: int64 on BigQuery, number on Snowflake
         constraints: [{ type: not_null }]
         data_tests: [unique, not_null]
-      - name: customer_id
-        data_type: string
-        data_tests:
-          - relationships: { arguments: { to: ref('dim_customers'), field: customer_id } }
       - name: status
         data_type: string
-        data_tests:
-          - accepted_values: { arguments: { values: ['PLACED', 'PAID', 'SHIPPED', 'CANCELLED'] } }
-      - name: ordered_at
-        data_type: timestamp
-      - name: paid_amount_minor
-        data_type: int64      # adapter-specific type names: int64 on BigQuery, number on Snowflake
+        data_tests: [{ accepted_values: { arguments: { values: ['PLACED', 'PAID', 'CANCELLED'] } } }]
 
 unit_tests:
   - name: test_paid_amount_ignores_failed_payments
     model: fct_orders
     given:
-      - input: ref('stg_shop__orders')
-        rows: [{ order_id: "o1", customer_id: "c1", status: "PAID" }]
-      - input: ref('stg_payments__payments')
-        rows:
-          - { order_id: "o1", status: "SUCCESS", amount_minor: 1000 }
-          - { order_id: "o1", status: "FAILED", amount_minor: 1000 }
-    expect:
-      rows: [{ order_id: "o1", paid_amount_minor: 1000 }]
+      - { input: "ref('stg_shop__orders')", rows: [{ order_id: "o1", customer_id: "c1", status: "PAID", updated_at: "2026-12-01" }] }
+      - { input: "ref('stg_payments__payments')", rows: [{ order_id: "o1", status: "FAILED", amount_minor: 1000 }] }
+    expect: { rows: [{ order_id: "o1", paid_amount_minor: 0 }] }
 ```
+
+The complete version (relationships test, every column, two-input unit test) is in `references/contract-and-tests.md`.
 
 ## Contracts, versions and access
 
@@ -203,8 +170,8 @@ unit_tests:
 
 - Targets: `dev` (per-developer schema, for example `dbt_<user>`), `ci` (ephemeral schema per PR), `prod`.
 - Credentials from secret environment variables (`{{ env_var('DBT_ENV_SECRET_SNOWFLAKE_PRIVATE_KEY') }}`; the `DBT_ENV_SECRET_` prefix makes dbt scrub values from logs), using key-pair or OAuth rather than passwords; never committed in `profiles.yml`.
-- **Slim CI** on every PR: `dbt build --select state:modified+ --defer --state <prod-manifest>` so only changed models and their children build, deferring unchanged parents to production. Add `--empty` (zero-row build) to validate compilation and contracts cheaply, and `dbt clone` to seed the CI schema from production.
-- Production runs via dbt Cloud jobs or an orchestrator (Airflow with Cosmos, Dagster, Prefect) using `dbt build` (runs, tests, snapshots, seeds in DAG order) with selectors per schedule.
+- **Slim CI** on every PR: `dbt build --select state:modified+ --defer --state <prod-manifest>` so only changed models and their children build, deferring unchanged parents to production. Add `--empty --exclude-resource-type snapshot` to validate compilation and contracts with zero-row builds in the ephemeral CI schema only (it also empties seeds and views, and an empty snapshot run with `hard_deletes: invalidate` closes every current row), and `dbt clone` to seed the CI schema from production.
+- Production runs via dbt platform jobs or an orchestrator (Airflow with Cosmos, Dagster, Prefect) using `dbt build` (runs, tests, snapshots, seeds in DAG order) with selectors per schedule.
 - Run `dbt source freshness` before downstream models; fail the job when a source is past `error_after`.
 - Developer and CI credentials never write to production schemas.
 - Lint with SQLFluff and `dbt-project-evaluator` to enforce structure rules.
@@ -226,6 +193,7 @@ unit_tests:
 - [ ] Primary key, relationship and accepted value tests; unit tests for complex logic; source freshness.
 - [ ] Incremental config with unique key, lookback and working full refresh.
 - [ ] Contracts on public marts; docs and owners in YAML; exposures for consumers.
+- [ ] dbt and packages pinned; deprecations fail CI; snapshots set `hard_deletes` and never run with `--empty`; unit tests excluded in production.
 - [ ] Slim CI passes; no credentials in the repo.
 
 ## Common rationalizations

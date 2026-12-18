@@ -7,6 +7,11 @@ description: SQL standard - SQLFluff formatting, naming, CTEs, explicit joins, N
 
 SQL is code: formatted, reviewed, tested and versioned. For schema design and migrations see `ccs-database-design`; for warehouse specifics see `ccs-bigquery-dataform`, `ccs-snowflake`, `ccs-clickhouse` and `ccs-dbt`.
 
+## When to use
+
+- Writing, reviewing or optimising SQL in applications, migrations, views, procedures, dbt or Dataform models.
+- Choosing between dialect features, or debugging slow, wrong or duplicated query results.
+
 ## Tooling
 
 - SQLFluff (pin the version, currently 4.x) with the correct dialect (`postgres`, `mysql`, `tsql`, `oracle`, `bigquery`, `snowflake`, `clickhouse`) and templater (`dbt`, `jinja`) in pre-commit and CI; commit a `.sqlfluff` file so editors and CI agree.
@@ -62,7 +67,7 @@ limit 100;
 - **Filter early**: push predicates into the earliest CTE; filter on partition/clustering/index columns.
 - **Sargable predicates**: do not wrap indexed columns in functions (`where date(created_at) = ...` prevents index use; use a range on `created_at`).
 - **Half-open ranges for timestamps**: `ts >= :start and ts < :end`, never `between` (it includes the upper bound, so midnight rows count twice across adjacent windows).
-- **Guard division**: `numerator / nullif(denominator, 0)` (or `safe_divide` on BigQuery); a zero denominator otherwise fails the whole query on PostgreSQL and SQL Server (MySQL silently returns NULL).
+- **Guard division**: `numerator / nullif(denominator, 0)` (or `safe_divide` on BigQuery); a zero denominator otherwise fails the whole query on PostgreSQL and SQL Server (MySQL returns NULL in a SELECT but fails INSERT and UPDATE under strict mode with `ERROR_FOR_DIVISION_BY_ZERO`).
 - **`union all` not `union`** unless deduplication is required.
 - **Deterministic ordering**: `order by` with a unique tiebreaker when results feed pagination or "latest" logic.
 - **Avoid `distinct` as a fix for duplicate rows** caused by join fan-out; fix the join or aggregate first.
@@ -150,7 +155,7 @@ where rn = 1;
 - [ ] CTEs named by purpose; explicit columns, joins and aliases; no `select *` in production SQL.
 - [ ] NULL handling correct (`not exists` over `not in`, outer join predicates in `on`).
 - [ ] Parameters bound; dynamic identifiers allow-listed.
-- [ ] Plan reviewed for large tables; sargable predicates; keyset pagination.
+- [ ] Plan reviewed for large tables; sargable predicates; keyset pagination; half-open timestamp ranges (no `between`); divisions guarded with `nullif`.
 - [ ] Tests for logic and data quality.
 
 ## Common rationalizations

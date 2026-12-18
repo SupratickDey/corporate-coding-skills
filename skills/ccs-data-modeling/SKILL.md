@@ -137,7 +137,7 @@ Constraints (primary and foreign keys) are mostly informational in warehouses (S
 - [ ] Business process and grain stated in the model description; grain enforced by a uniqueness test.
 - [ ] Fact type chosen deliberately; measures classified as additive, semi-additive or non-additive.
 - [ ] Dimensions conformed, wide and decoded; surrogate and durable business keys present.
-- [ ] SCD type chosen per attribute; SCD2 validity tested for gaps and overlaps.
-- [ ] Unknown and not-applicable members instead of null foreign keys.
+- [ ] SCD type chosen per attribute; SCD2 validity tested for gaps and overlaps; first version backdated; personal attributes kept out of SCD2 history with an erasure path.
+- [ ] Unknown and not-applicable members instead of null foreign keys; early-fact share monitored.
 - [ ] Bus matrix updated; physical design matches the platform guidance.
 - [ ] Reconciliation and relationship tests pass.

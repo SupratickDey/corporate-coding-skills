@@ -76,7 +76,8 @@ dbt snapshot capturing history from staging:
     check_cols = ['segment', 'country_code', 'city'],
     hard_deletes = 'invalidate'
 ) }}
-select customer_id, tenant_id, full_name, segment, country_code, city
+-- full_name is personal data: it stays out of snapshot history and joins in as Type 1 below
+select customer_id, tenant_id, segment, country_code, city
 from {{ ref('stg_app__customers') }}
 {% endsnapshot %}
 ```
@@ -304,7 +305,7 @@ models:
             gaps: not_allowed
 ```
 
-The `arguments:` wrapper is required from dbt 1.10 (dbt warns without it). Define the snapshot in YAML for new projects (see `ccs-dbt`); the Jinja block above still works.
+Pass test inputs under `arguments:` (dbt 1.10.5 and later; without it dbt raises `MissingArgumentsPropertyInGenericTestDeprecation`, which the deprecation gate in `ccs-dbt` turns into a CI failure). Define the snapshot in YAML for new projects (see `ccs-dbt`); the Jinja block above still works.
 
 Reconciliation test (singular test): the sum of `net_amount_inr_minor` for yesterday equals the sum computed directly from staging within 0.1%.
 

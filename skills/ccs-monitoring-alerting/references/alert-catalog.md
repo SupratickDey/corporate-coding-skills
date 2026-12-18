@@ -17,6 +17,9 @@ groups:
       - record: job:http_errors:ratio_rate30m
         expr: sum(rate(http_server_requests_total{route="/checkout",status_class="5xx"}[30m]))
               / sum(rate(http_server_requests_total{route="/checkout"}[30m]))
+      - record: job:http_errors:ratio_rate3d
+        expr: sum(rate(http_server_requests_total{route="/checkout",status_class="5xx"}[3d]))
+              / sum(rate(http_server_requests_total{route="/checkout"}[3d]))
       - record: job:http_errors:ratio_rate6h
         expr: sum(rate(http_server_requests_total{route="/checkout",status_class="5xx"}[6h]))
               / sum(rate(http_server_requests_total{route="/checkout"}[6h]))
@@ -36,7 +39,7 @@ groups:
           summary: "Checkout errors are consuming the error budget 6 times faster than allowed"
           runbook_url: "https://runbooks.example.com/payments/checkout#error-budget-burn"
 
-      - alert: CheckoutErrorBudgetBurnGradual   # burn rate 1 for 3 days: 10% of the budget
+      - alert: CheckoutErrorBudgetBurnGradual   # burn rate 1 for 3 days: about 10% of a 28-day budget
         expr: job:http_errors:ratio_rate3d > (1 * 0.001) and job:http_errors:ratio_rate6h > (1 * 0.001)
         labels: { severity: ticket, team: payments }
         annotations:
@@ -44,7 +47,7 @@ groups:
           runbook_url: "https://runbooks.example.com/payments/checkout#error-budget-burn"
 ```
 
-Add `job:http_errors:ratio_rate3d` the same way as the other recording rules. Use the same pattern (long and short window, threshold = burn rate x error budget) for any other SLO; the short window is one twelfth of the long one.
+Use the same pattern (long and short window, threshold = burn rate x error budget) for any other SLO; the short window is one twelfth of the long one.
 
 Runbook prompts: recent deploys (roll back first if correlated), dependency dashboards, error logs by `error.type`, traces of failed requests.
 
@@ -122,6 +125,7 @@ The external receiver pages when the heartbeat stops arriving; this catches a de
   labels: { severity: page, team: data }
   annotations:
     summary: "Tier 1 dataset {{ $labels.dataset }} is older than its 2 hour freshness SLA"
+    runbook_url: "https://runbooks.example.com/data/freshness"
 ```
 
 ## Kubernetes and infrastructure
@@ -153,6 +157,13 @@ The external receiver pages when the heartbeat stops arriving; this catches a de
   labels: { severity: ticket }
   annotations:
     summary: "TLS certificate for {{ $labels.instance }} expires in less than 21 days"
+
+- alert: TLSCertificateExpiryImminent
+  expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 7
+  labels: { severity: page }
+  annotations:
+    summary: "TLS certificate for {{ $labels.instance }} expires in less than 7 days"
+    runbook_url: "https://runbooks.example.com/platform#certificate-renewal"
 ```
 
 ## Databases
@@ -172,6 +183,7 @@ The external receiver pages when the heartbeat stops arriving; this catches a de
   labels: { severity: page }
   annotations:
     summary: "Replica {{ $labels.instance }} is more than 60 seconds behind the primary"
+    runbook_url: "https://runbooks.example.com/databases/postgres#replication-lag"
 ```
 
 ## LLM features

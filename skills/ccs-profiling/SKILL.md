@@ -70,7 +70,7 @@ Use sampling profilers in production-like environments; instrumenting profilers 
 - Set container memory requests from measured steady-state usage and limits from measured peaks plus headroom (for example 20 to 30%). OOMKilled means the limit was exceeded; investigate before raising it.
 - Make the runtime aware of the container limit:
   - JVM: `-XX:MaxRAMPercentage=70` (not a fixed `-Xmx` unrelated to the limit); choose G1 or ZGC by latency needs.
-  - Go: `GOMEMLIMIT` set to about 90% of the container limit; tune `GOGC` only with evidence. Go 1.25+ sets `GOMAXPROCS` from the container CPU limit automatically; on older toolchains use `go.uber.org/automaxprocs` or set it explicitly.
+  - Go: `GOMEMLIMIT` set to about 90% of the container limit; tune `GOGC` only with evidence. Go 1.25+ sets `GOMAXPROCS` from the container CPU limit (not the request) automatically; without a CPU limit it uses all node CPUs, so set `GOMAXPROCS` from the CPU request (Downward API `resourceFieldRef: { resource: requests.cpu }`, rounded up). On older toolchains use `go.uber.org/automaxprocs` or set it explicitly.
   - Node.js: `--max-old-space-size` below the limit (leave room for native memory and buffers).
   - .NET: container-aware by default (GC heap hard limit 75% of the container limit); override with `DOTNET_GCHeapHardLimitPercent`, whose value is hexadecimal (for example `0x46` for 70%).
   - Python: memory is mostly native; limit worker counts and per-worker memory; recycle workers (`max_requests`) only as a temporary mitigation for leaks.

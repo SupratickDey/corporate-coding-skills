@@ -71,7 +71,7 @@ logger.error("payment capture failed", extra={"order_id": order.id, "provider": 
 ## What to log
 
 - Service lifecycle: start (version, environment, enabled features, non-secret config summary), ready, shutdown (reason), configuration reloads.
-- Request summaries: one access log line per request (method, route template, status, duration, request ID), usually from middleware or the load balancer; do not duplicate.
+- Request summaries: one access log line per request (method, route template, status, duration, response size, request ID), usually from middleware or the load balancer; do not duplicate.
 - Business events that matter to operations (order placed, payment captured, export generated) with IDs, not full payloads.
 - Every handled error with its context and cause chain, once, at the boundary that handles it.
 - Failed or slow external calls (dependency, operation, duration, status).

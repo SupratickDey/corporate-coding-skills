@@ -29,7 +29,7 @@ The pipeline is the only path to production. It must be fast, deterministic, sec
 | --- | --- | --- | --- |
 | 1. Validate | Every push/PR | Format check, lint, type check, secret scan, commit message lint | Must pass |
 | 2. Test | Every push/PR | Unit tests with coverage, then integration tests (containers) | Must pass; coverage on changed code at least 80% |
-| 3. Security | Every PR | SAST (Semgrep, CodeQL, language linters), SCA (dependency audit, OSV), IaC scan (Checkov, tfsec/Trivy), container scan | No new critical/high findings without approved exception |
+| 3. Security | Every PR | SAST (Semgrep, CodeQL, language linters), SCA (dependency audit, OSV), IaC scan (Checkov, Trivy config (successor to tfsec), KICS), container scan | No new critical/high findings without approved exception |
 | 4. Build | Every PR and main | Build artifact/image, generate SBOM, sign | Must pass |
 | 5. Deploy to dev/preview | main (and optionally PR previews) | Deploy, smoke tests | Must pass |
 | 6. Deploy to staging | main or release tag | Deploy, E2E tests, DAST, performance smoke | Must pass |
@@ -40,7 +40,7 @@ The pipeline is the only path to production. It must be fast, deterministic, sec
 - Pin every third-party action, orb, plugin and base image to a full commit SHA or digest, not a mutable tag.
 - Use OIDC workload identity federation from the CI system to the cloud (GitHub Actions to GCP/AWS/Azure) instead of storing cloud keys as secrets.
 - Secrets come from the CI secret store or a vault, are masked in logs, scoped to the environments that need them, and never exposed to pipelines triggered from forks.
-- Default token permissions read-only (`permissions: contents: read` at workflow level); grant write per job only where required, and `id-token: write` only on the job that assumes a cloud role.
+- Default token permissions read-only (`permissions: contents: read` at workflow level); grant write per job only where required, and `id-token: write` only on jobs that mint an OIDC token (cloud role assumption, keyless cosign signing, `actions/attest`).
 - Treat workflow inputs as hostile. Never interpolate `${{ github.event.* }}` (PR titles, branch names, issue text) into `run:` scripts; pass them through `env:` and quote the shell variable. Do not check out or run fork code in `pull_request_target` or `workflow_run` jobs that hold secrets or write tokens. Set `persist-credentials: false` on `actions/checkout` unless the job pushes. Lint workflows with `actionlint` and `zizmor` in the Validate stage.
 - Keep SHA pins current with Dependabot or Renovate (they update the SHA and the version comment together); enforce SHA pinning with the repository or organization allowed-actions policy where available.
 - Protect production environments with required reviewers and branch/tag restrictions.
@@ -55,7 +55,7 @@ The pipeline is the only path to production. It must be fast, deterministic, sec
 
 - Generate an SBOM (Syft, CycloneDX plugins) for every artifact.
 - Sign artifacts and images (Sigstore cosign, keyless with OIDC) and verify signatures at deploy time (admission controller such as Kyverno or Binary Authorization).
-- Produce build provenance (SLSA Build level 2 or higher: GitHub artifact attestations via `actions/attest-build-provenance`, slsa-github-generator, Tekton Chains) and verify it before deploy (`gh attestation verify`, `cosign verify-attestation`).
+- Produce build provenance (SLSA Build level 2 or higher: GitHub artifact attestations via `actions/attest` (build provenance by default; `actions/attest-build-provenance` is now a wrapper kept for existing users), slsa-github-generator, Tekton Chains) and verify it before deploy (`gh attestation verify`, `cosign verify-attestation`).
 - Use trusted, minimal base images and rebuild regularly to pick up patches.
 
 ## Deployment strategies
@@ -99,7 +99,7 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never cancel main or deploy runs
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # cancel superseded PR runs only; main runs are not interrupted (a newer pending run still replaces an older pending one)
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -110,7 +110,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@<full-commit-sha> # v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: make lint
@@ -149,7 +149,7 @@ Jenkins specifics: use credentials binding (`withCredentials`), never echo secre
 ```yaml
 stages: [validate, test, build, deploy]
 default:
-  image: python:3.12-slim@sha256:<digest>
+  image: python:3.14-slim@sha256:<digest>
 validate:
   stage: validate
   script: [make lint]

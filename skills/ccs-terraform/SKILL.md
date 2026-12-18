@@ -11,7 +11,7 @@ Infrastructure as code is production code with a larger blast radius. Keep it mo
 
 | Concern | Standard |
 | --- | --- |
-| Version | Root modules pin a supported minor in `required_version` (for example `~> 1.16`; Terraform 1.16 and 1.17 and OpenTofu 1.12 and 1.13 are supported in December 2026); reusable modules declare a floor (`>= 1.10`); `.terraform-version` or `.opentofu-version` for tfenv/tofuenv. Upgrade within a quarter of a minor going out of support |
+| Version | Root modules pin a supported minor in `required_version` (for example `~> 1.17.0`, which allows only 1.17.x patches; Terraform 1.17 and 1.16 and OpenTofu 1.13 and 1.12 are supported in December 2026); reusable modules declare a floor (`>= 1.11` if they use write-only arguments, otherwise `>= 1.10`); `.terraform-version` or `.opentofu-version` for tfenv/tofuenv. Upgrade before the pinned minor leaves security support (Terraform supports the two newest minors) |
 | Providers | Pinned with `~>` in `required_providers`; `.terraform.lock.hcl` committed (with hashes for all CI platforms: `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`) |
 | Format | `terraform fmt -recursive -check` |
 | Validate | `terraform validate` |
@@ -120,7 +120,7 @@ resource "google_storage_bucket" "this" {
 - Private by default: no public IPs on databases, public access prevention on buckets, private endpoints, restrictive firewall/security group rules (no `0.0.0.0/0` ingress except load balancers on 443).
 - Encryption at rest with provider-managed or customer-managed keys; TLS enforced.
 - Logging and audit enabled on resources that support it.
-- Secrets: never in `.tf` or `.tfvars` files in git; reference secret manager entries; generate passwords with `random_password` stored in the secret manager, or let managed services generate credentials.
+- Secrets: never in `.tf` or `.tfvars` files in git; reference secret manager entries; generate passwords with the ephemeral `random_password` resource (random provider 3.7+) passed to write-only arguments (`password_wo`) and to the secret manager, or let managed services generate credentials; a managed `random_password` resource keeps the value in state.
 - Security scanners in CI must pass or have documented, expiring exceptions (`#checkov:skip=CKV_GCP_xx: reason`).
 
 ## Workflow and CI/CD

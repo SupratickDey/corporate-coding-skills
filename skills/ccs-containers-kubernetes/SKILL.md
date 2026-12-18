@@ -16,7 +16,7 @@ Containers should be small, immutable, unprivileged and boring. Kubernetes workl
 ## Dockerfile rules
 
 1. **Multi-stage builds**: build tools in a builder stage; the final stage contains only the runtime and the artifact.
-2. **Minimal, pinned base images**: distroless, Chainguard/Wolfi, `-slim` or Alpine (be aware of musl differences). Pin by digest: `FROM python:3.12-slim@sha256:...`.
+2. **Minimal, pinned base images**: distroless, Chainguard/Wolfi, `-slim` or Alpine (be aware of musl differences). Pin by digest: `FROM python:3.14-slim@sha256:...`.
 3. **Non-root**: create or use an unprivileged user and `USER` it. Never run as root in the final image.
 4. **Layer order for caching**: copy dependency manifests and install dependencies before copying source.
 5. **No secrets in images**: no `ENV API_KEY=...`, no copied `.env` files. Use BuildKit secret mounts (`RUN --mount=type=secret,id=npmrc ...`) for build-time credentials.
@@ -31,7 +31,7 @@ Containers should be small, immutable, unprivileged and boring. Kubernetes workl
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM golang:1.26@sha256:<digest> AS build
+FROM golang:1.27@sha256:<digest> AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
@@ -50,7 +50,7 @@ ENTRYPOINT ["/app"]
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim@sha256:<digest> AS build
+FROM python:3.14-slim@sha256:<digest> AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 RUN python -m venv /opt/venv
@@ -59,7 +59,7 @@ COPY requirements.lock ./
 RUN pip install --require-hashes -r requirements.lock
 COPY src/ ./src/
 
-FROM python:3.12-slim@sha256:<digest>
+FROM python:3.14-slim@sha256:<digest>
 RUN useradd --create-home --uid 10001 appuser
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /app/src /app/src
@@ -127,7 +127,7 @@ Every Deployment/StatefulSet must define:
 ## Operations
 
 - Logs to stdout; metrics endpoint scraped; traces exported via OTLP (see `ccs-observability`).
-- Run a supported Kubernetes minor: as of December 2026 these are 1.35 (active support ends 28 Dec 2026), 1.36 and 1.37; plan upgrades at least once a year. Workloads tolerate node drains.
+- Run a supported Kubernetes minor: as of 2026-12-18 these are 1.38 (released 2026-12-16), 1.37 and 1.36; 1.35 is in maintenance until its end of life on 2027-02-28. Check https://kubernetes.io/releases/ and your managed provider's calendar. Upgrade one minor at a time, at least twice a year, so no cluster runs an end-of-life minor. Workloads tolerate node drains.
 - In-place pod resize is stable (1.35): right-sizing CPU and memory no longer requires a restart for most workloads; still base requests on measurements (`ccs-profiling`).
 - Align clusters with the CIS Kubernetes Benchmark; managed control planes (GKE, EKS, AKS) cover part of it.
 

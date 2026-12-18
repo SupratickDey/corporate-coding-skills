@@ -7,6 +7,7 @@ Production-ready structured logging configuration with redaction and trace corre
 ```python
 import logging
 import sys
+from datetime import datetime, timezone
 
 import structlog
 
@@ -17,6 +18,12 @@ def redact(_, __, event_dict: dict) -> dict:
     for key in list(event_dict):
         if key.lower() in REDACT_KEYS:
             event_dict[key] = "[REDACTED]"
+    return event_dict
+
+
+def timestamp(_, __, event_dict: dict) -> dict:
+    # Millisecond precision, as the logging standard requires (TimeStamper(fmt="iso") emits microseconds)
+    event_dict["timestamp"] = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     return event_dict
 
 
@@ -34,7 +41,7 @@ def configure_logging(level: str, service: str, version: str, environment: str) 
             structlog.contextvars.merge_contextvars,            # request_id, tenant_id bound per request
             structlog.processors.add_log_level,
             static_fields,                                      # uppercase level, service metadata on every line
-            structlog.processors.TimeStamper(fmt="iso", utc=True, key="timestamp"),
+            timestamp,
             redact,
             # show_locals=False: the default would copy every local variable (secrets included) into the log
             structlog.processors.ExceptionRenderer(structlog.tracebacks.ExceptionDictTransformer(show_locals=False)),

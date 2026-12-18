@@ -73,13 +73,13 @@ Full rules (levels, wording, redaction, audit logs, per-language setup) are in `
 
 1. Pick SLIs that reflect user experience: availability (good requests / valid requests), latency (requests faster than threshold / valid requests), freshness for data pipelines (data younger than N minutes), correctness for critical computations.
 2. Set SLOs per service with the product owner, for example: 99.9% of `POST /checkout` requests succeed over 28 days; 95% complete under 400 ms.
-3. Error budget = 1 - SLO, over a rolling window (28 days is the default here; the percentages below are shares of that window's budget). When the budget is exhausted, prioritize reliability work over features until it recovers.
+3. Error budget = 1 - SLO, over a rolling window (28 days is the default here; the burn-rate thresholds below come from the Google SRE Workbook's 30-day table and consume about 2.1%, 5.4% and 10.7% of a 28-day budget). When the budget is exhausted, prioritize reliability work over features until it recovers.
 4. Document SLOs in the service README with the measurement query.
 
 ## Alerting
 
 - **Alert on symptoms, not causes**: page on SLO burn rate, not on CPU at 80%.
-- Use multi-window, multi-burn-rate alerts: for example, page when 2% of the budget burns in 1 hour (burn rate 14.4) or 5% in 6 hours (burn rate 6); ticket when 10% burns in 3 days (burn rate 1). Burn rate = observed error ratio / (1 - SLO). Pair each long window with a short window of one twelfth its length so alerts stop soon after errors stop.
+- Use multi-window, multi-burn-rate alerts: for example, page when about 2% of the budget burns in 1 hour (burn rate 14.4) or 5% in 6 hours (burn rate 6); ticket when 10% burns in 3 days (burn rate 1). Burn rate = observed error ratio / (1 - SLO). Pair each long window with a short window of one twelfth its length so alerts stop soon after errors stop.
 - Every alert is **actionable**, has an **owner**, a **severity**, and a **runbook link**. If nobody needs to act, it is not an alert; make it a dashboard.
 - Page only for user-impacting issues that need action now. Everything else becomes a ticket.
 - Review noisy alerts monthly; delete or tune alerts that fired without action.

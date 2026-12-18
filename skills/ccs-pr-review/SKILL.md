@@ -46,38 +46,15 @@ Set `N` to the PR number and `BASE_BRANCH` to its target branch.
    git diff --stat "$MERGE_BASE..$HEAD_SHA"
    ```
    The leading `+` lets the same command follow a force-push on re-review. `origin` must be the repository the PR targets; in a fork workflow use the upstream remote (for example `upstream`) in the fetch and in `"upstream/$BASE_BRANCH"`. For GitLab, the merge request ref is `merge-requests/<iid>/head`.
-3. **Review.** Read the diff with context (`git diff -U10 "$MERGE_BASE..$HEAD_SHA" -- <path>`), open full files where the diff is not enough, and follow callers of changed functions (`git grep`). Apply the `ccs-code-review` checklists, `ccs-secure-coding` for security-relevant changes and the language skill for each file type.
+3. **Review from the blast radius.** List the changed symbols, then their callers and covering tests, and read only those (a code graph or language server computes this faster; see `ccs-token-efficiency`). Read the diff with context (`git diff -U10 "$MERGE_BASE..$HEAD_SHA" -- <path>`), open full files where the diff is not enough, and follow callers of changed functions (`git grep`). Apply the `ccs-code-review` checklists, `ccs-secure-coding` for security-relevant changes and the language skill for each file type.
 4. **Run it when needed.** On a clean tree: `git switch --detach "$HEAD_SHA"` (the commit fetched in step 2, so you run exactly what you review), run the focused tests or reproduce the bug, then `git switch -` to return. Follow "Running PR code safely" below.
 5. **Write the review to a file**, then post it as one review. Inline comments go on lines that appear in the diff; `side` is `RIGHT` for the new version and `LEFT` for the old; `start_line` and `line` together mark a range.
-   ````json
-   {
-     "commit_id": "<HEAD_SHA>",
-     "event": "REQUEST_CHANGES",
-     "body": "Summary: adds CSV export. One blocker (unescaped delimiter), one major (no limit on export size). Tests and verification: ran pytest tests/export -q, 14 passed.",
-     "comments": [
-       {
-         "path": "app/export/csv.py",
-         "line": 42,
-         "side": "RIGHT",
-         "body": "blocker: Fields containing commas are written unquoted, so a name like \"Smith, J\" shifts every later column. Use csv.writer with QUOTE_MINIMAL.\n```suggestion\n    writer = csv.writer(out, quoting=csv.QUOTE_MINIMAL)\n```"
-       }
-     ]
-   }
-   ````
-   ```bash
-   gh api "repos/{owner}/{repo}/pulls/$N/reviews" --method POST --input review.json
-   ```
-   - An inline comment must target a line inside GitHub's diff hunks (check with `git diff "$MERGE_BASE..$HEAD_SHA" -- <path>` at the default context); a comment on any other line makes GitHub reject the whole review (HTTP 422), so put remarks about other lines in the body.
-   - `body` is required for `REQUEST_CHANGES` and `COMMENT`. Nobody can approve or request changes on their own PR.
-   - An agent posting on a human's behalf uses `"event": "COMMENT"` and states its recommended verdict in the body.
-   - Omit `event` to leave the review pending (visible only to you; one pending review per reviewer per PR) and submit it in the web UI or with `gh api "repos/{owner}/{repo}/pulls/$N/reviews/$REVIEW_ID/events" --method POST -f event=COMMENT -f body="..."`. A summary-only review can use `gh pr review "$N" --request-changes --body-file review.md` (or `--approve`, `--comment`).
+   Review JSON format, the `gh api` call and posting rules (diff-hunk lines only or HTTP 422, `body` required for `REQUEST_CHANGES` and `COMMENT`, agents use `"event": "COMMENT"`, pending reviews) are in `references/pr-types-and-posting.md`. Always set `commit_id` to `"$HEAD_SHA"`.
 6. **Record what you reviewed**: the head SHA and the outcome, so a re-review starts from there.
 
 ## Running PR code safely
 
-- Before running anything, read the changes to build and test entry points: package manifests and lifecycle scripts (`postinstall`), `Makefile`, test configuration and fixtures (`conftest.py`), CI files and container files. These run as soon as you install or test.
-- Run code from a fork, an unknown author or an unreviewed dependency change only in a disposable container or VM with no credentials: unset `GH_TOKEN`, `GITHUB_TOKEN` and cloud credential variables, do not mount `~/.ssh`, `~/.aws`, `~/.config/gcloud` or `~/.kube`, and allow no access to production or shared networks.
-- Never run PR code with production credentials or against shared environments.
+Read build and test entry points first (manifests, lifecycle scripts, `Makefile`, `conftest.py`, CI and container files); they run on install or test. Run fork, unknown-author or dependency-changing code only in a disposable container or VM with no credentials (unset `GH_TOKEN`, `GITHUB_TOKEN` and cloud variables; do not mount `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.kube`). Never run PR code with production credentials or against shared environments. Details: `references/pr-types-and-posting.md`.
 
 ## Choosing the verdict
 
@@ -93,7 +70,7 @@ Set `N` to the PR number and `BASE_BRANCH` to its target branch.
 - **New commits on top**: review `git diff "$LAST_REVIEWED_SHA..$NEW_HEAD"` only. If they include a merge from the target branch (`git log --merges "$LAST_REVIEWED_SHA..$NEW_HEAD"`), use the range-diff below instead.
 - **Force-push or rebase**: compare the two versions of the series with `git range-diff "$OLD_BASE..$LAST_REVIEWED_SHA" "$NEW_BASE..$NEW_HEAD"`, where each base is that version's merge base with the target branch. This separates the author's changes from the rebase; commits it cannot pair are listed as removed and added, so read those in full.
 - Check each earlier blocker and major finding: resolved, answered, or still open. Say which in the review body.
-- Ask authors to add fixup commits during review and to rebase only when needed (conflicts, or branch protection requires an up-to-date branch), announcing the old and new head SHAs; fixups are squashed or autosquashed at merge (`ccs-git-workflow`).
+- Ask authors to push fixup commits and rebase only when needed (conflicts, or required up-to-date branch), announcing old and new head SHAs; squash or autosquash at merge (`ccs-git-workflow`).
 
 ## Merge readiness
 
@@ -108,18 +85,7 @@ A PR is ready to merge when all of these hold on the current head commit:
 
 ## Special PR types
 
-| PR type | What to check |
-| --- | --- |
-| Dependency bump | Changelog of the dependency for breaking changes and security fixes; lockfile changes match the manifest; licence unchanged; CI including integration tests green |
-| Generated code, lockfiles, snapshots | The generator input changed accordingly and regeneration is reproducible; do not review generated lines one by one |
-| Database migration | Backward compatible with the running version (expand and contract), lock and runtime on production-sized data, rollback path (`ccs-database-design`) |
-| Infrastructure (Terraform, Kubernetes) | The plan output attached to the PR, destroy or replace actions, IAM widening, cost (`ccs-terraform`, `ccs-containers-kubernetes`) |
-| CI or pipeline change (`.github/workflows`, pipeline files) | Triggers such as `pull_request_target` or `workflow_run` that run fork code with secrets, widened `permissions:`, secrets echoed or passed to new steps, third-party actions pinned to a full commit SHA (`ccs-ci-cd`) |
-| Security fix | Reproduce the issue before and after; add a regression test; a second reviewer (`ccs-security-reviewer` agent for a first pass) |
-| Large mechanical change (rename, formatter) | The command that produced it is in the description; rerun it and compare; review the non-mechanical remainder separately |
-| Revert | The revert is clean (`git revert` of the named commit) and the reason is in the description |
-| Hotfix | Smallest possible change, a test, and a follow-up work item for the root cause |
-| AI-authored | The extra checks in `ccs-code-review` ("Reviewing AI-generated code") and `ccs-critical-analysis` |
+Per-type checks (dependency bump, generated code, migration, infrastructure, CI change, security fix, mechanical change, revert, hotfix, AI-authored) are in `references/pr-types-and-posting.md`. Always check CI changes for `pull_request_target` or `workflow_run` running fork code with secrets.
 
 ## Agents reviewing PRs
 
@@ -131,7 +97,7 @@ A PR is ready to merge when all of these hold on the current head commit:
 
 **Good review body.** "Request changes at a1b2c3d. Goal understood: add CSV export for orders. One blocker: unquoted delimiters corrupt rows (inline at app/export/csv.py:42). One major: no row limit, so a large tenant can exhaust memory; suggest streaming with a 100k-row cap. Ran pytest tests/export -q: 14 passed. Praise: the fixture builder makes the edge cases easy to read."
 
-**Bad review.** Twelve separate comments posted over an hour without labels, a final "LGTM" approval on a commit that is no longer the head, and no mention of the failing migration check.
+**Bad review.** Twelve unlabelled comments posted over an hour, then "LGTM" on a commit that is no longer the head.
 
 ## Common rationalizations
 
@@ -142,8 +108,8 @@ A PR is ready to merge when all of these hold on the current head commit:
 | "I reviewed it yesterday, the approval still stands" | An approval applies to the commit reviewed; new commits need at least an incremental look |
 | "Diffing against main is close enough" | Commits merged to main after the branch was cut appear as the author's changes and hide the real diff |
 | "The agent's review found nothing, approve" | An agent review is advisory and can miss what it was not told to check; a human code owner approves |
-| "Posting comments as I go is faster" | Drip-fed comments interrupt the author repeatedly and arrive without a verdict |
-| "It is only a dependency bump" | Dependency updates are a common route for breaking changes and supply-chain risk |
+
+More rationalizations: `references/pr-types-and-posting.md`.
 
 ## Verification checklist
 

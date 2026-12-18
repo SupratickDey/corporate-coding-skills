@@ -11,10 +11,10 @@ Immutable, typed, principled Scala. Prefer clarity over cleverness: code is read
 
 | Concern | Standard |
 | --- | --- |
-| Version | Scala 3 LTS for new projects; 2.13 for Spark or legacy dependencies (with `-Xsource:3`) |
-| Build | sbt (or Mill) with pinned plugin versions; `sbt-tpolecat` for strict compiler flags |
+| Version | Scala 3 LTS for new projects (the 3.9 LTS line for libraries, 3.3 LTS line still maintained); 2.13 for Spark or legacy dependencies (with `-Xsource:3`); pin `scalaVersion` and check scala-lang.org/download for the current patch |
+| Build | sbt 2.x (or Mill) with pinned plugin versions (check each plugin supports your sbt major); `sbt-tpolecat` for strict compiler flags (CI mode adds fatal warnings and is the default) |
 | Format | scalafmt with a committed `.scalafmt.conf` |
-| Lint/refactor | scalafix (OrganizeImports, RemoveUnused, DisableSyntax: no `null`, `var`, `return`, `throw` in pure code), WartRemover optional |
+| Lint/refactor | scalafix (semantic rules need SemanticDB enabled; OrganizeImports, RemoveUnused, DisableSyntax: no `null`, `var`, `return`, `throw` in pure code), WartRemover optional |
 | Compiler | `-Werror` (or `-Xfatal-warnings`), unused warnings on, `-deprecation`, `-feature` |
 | Tests | MUnit or ScalaTest, ScalaCheck for properties, Testcontainers-scala |
 | Dependencies | `sbt-dependency-check` or Scala Steward updates, OSV scanning |
@@ -71,7 +71,7 @@ def requestRefund(id: OrderId, now: Instant): IO[Either[RefundError, Refund]] = 
 
 ## Akka / Pekko
 
-- Prefer Apache Pekko (Apache-licensed fork) for new code; Akka requires a commercial licence for recent versions.
+- Prefer Apache Pekko (Apache-licensed fork) for new code; recent Akka versions use the Business Source License 1.1 (converts to Apache 2.0 after three years; production use by larger companies needs a paid licence, https://akka.io/blog/why-we-are-changing-the-license-for-akka).
 - Typed actors; messages are immutable case classes; supervision strategies defined; avoid blocking inside actors; use Streams with backpressure.
 
 ## Apache Spark

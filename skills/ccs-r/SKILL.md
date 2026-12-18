@@ -11,12 +11,12 @@ Reproducible, readable, tested R. The tidyverse style guide (enforced by styler 
 
 | Concern | Standard |
 | --- | --- |
-| Version | Current R release (or the organisation's pinned version); recorded in `renv.lock` |
+| Version | Current R release (4.6.x as of 2026-12) or the organisation's pinned version; recorded in `renv.lock` |
 | Environments | `renv` per project; `renv.lock` committed; `renv::restore()` in CI |
 | Projects | RStudio/Positron projects or `here::here()` for paths; never `setwd()` |
 | Format | `styler` (tidyverse style) |
 | Lint | `lintr` with a committed `.lintr` |
-| Tests | `testthat` (3rd edition), `covr` for coverage |
+| Tests | `testthat` 3rd edition (`Config/testthat/edition: 3` in `DESCRIPTION`), `covr` for coverage |
 | Docs | `roxygen2` for functions; Quarto for reports |
 | Packages | `usethis`, `devtools`, `R CMD check` clean (0 errors, 0 warnings, 0 notes where possible) |
 
@@ -26,7 +26,7 @@ Reproducible, readable, tested R. The tidyverse style guide (enforced by styler 
 - Avoid names that mask base functions (`c`, `t`, `mean`, `data`, `df` for a data frame is acceptable locally but prefer descriptive names).
 - `<-` for assignment; spaces around operators; 80-character lines; the native pipe `|>` (or `%>%` consistently).
 - Explicit `package::function()` in package code and for rarely used functions in scripts; `library()` calls at the top of scripts, never `require()` inside functions.
-- Use `TRUE`/`FALSE`, never `T`/`F`.
+- Use `TRUE`/`FALSE`, never `T`/`F`; double quotes for strings.
 
 ## Functions
 

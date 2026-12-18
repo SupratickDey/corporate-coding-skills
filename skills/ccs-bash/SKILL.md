@@ -17,8 +17,8 @@ Shell is glue: excellent for orchestrating commands, terrible for logic. Keep sc
 | Concern | Standard |
 | --- | --- |
 | Shebang | `#!/usr/bin/env bash` for bash scripts; `#!/bin/sh` only for strictly POSIX scripts |
-| Bash version | 4.4+ (note macOS ships 3.2; install newer bash or stay POSIX for portable scripts) |
-| Lint | ShellCheck with zero warnings (disable specific checks inline only with a reason) |
+| Bash version | 4.4+ required (`inherit_errexit`); current upstream is 5.3; macOS ships 3.2, so install newer bash or stay POSIX for portable scripts |
+| Lint | ShellCheck with zero warnings, version pinned in CI or pre-commit (disable specific checks inline only with a reason) |
 | Format | `shfmt -i 2 -ci -bn` |
 | Tests | bats-core for non-trivial scripts |
 | File naming | `kebab-case.sh`, executable bit set, no extension for user-facing CLIs on PATH |
@@ -102,6 +102,7 @@ main "$@"
 
 - `set -Eeuo pipefail` at the top: exit on errors (`-e`), on unset variables (`-u`), on failures anywhere in a pipeline (`pipefail`), and propagate `ERR` traps into functions (`-E`).
 - Know the `set -e` gaps: it is disabled in conditions (`if cmd`, `cmd || true`, `cmd && ...`) and in command substitutions in older bash without `inherit_errexit`. Check critical commands explicitly.
+- Declare then assign when the command can fail: `local out; out=$(cmd)`. `local out=$(cmd)` returns the status of `local`, so `set -e` never sees the failure (ShellCheck SC2155).
 - `trap cleanup EXIT` for temporary resources; `trap ... ERR` for diagnostics.
 - Exit codes: `0` success, `1` general failure, `2` usage error; document others.
 - Errors and logs go to stderr; only program output goes to stdout.
@@ -131,7 +132,7 @@ main "$@"
 ## Portability
 
 - GNU vs BSD differences (`sed -i`, `date`, `readlink -f`, `grep -P`, `stat`) break scripts on macOS. Either target bash on Linux only (document it) or use portable constructs.
-- Use `#!/bin/sh` only if you avoid bashisms (`[[`, arrays, `local` is widely supported but not POSIX); check with `shellcheck -s sh` and test with `dash`.
+- Use `#!/bin/sh` only if you avoid bashisms (`[[`, arrays, `local` is widely supported but not POSIX); check with `shellcheck -s sh` (it reports `[[` as SC3010) and test with `dash`.
 
 ## Security
 
@@ -165,7 +166,7 @@ main "$@"
 
 ## Review checklist
 
-- [ ] Correct shebang; `set -Eeuo pipefail`; ShellCheck and shfmt clean.
+- [ ] Correct shebang; `set -Eeuo pipefail`; ShellCheck and shfmt clean; no `local x=$(cmd)` for fallible commands.
 - [ ] All expansions quoted; arrays for argument lists; `local` in functions.
 - [ ] Inputs validated; usage message; meaningful exit codes; logs to stderr.
 - [ ] Temporary files via `mktemp` with EXIT trap; destructive operations guarded with dry run.

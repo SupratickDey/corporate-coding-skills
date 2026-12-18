@@ -11,9 +11,9 @@ Effective Dart (style, documentation, usage, design) is the foundation. Flutter 
 
 | Concern | Standard |
 | --- | --- |
-| Version | Latest stable Flutter and Dart 3.x; versions pinned with FVM or in CI |
-| Format | `dart format` (CI checks with `--set-exit-if-changed`) |
-| Lint | `analysis_options.yaml` including `package:very_good_analysis` or `package:flutter_lints` plus stricter rules; `strict-casts`, `strict-inference`, `strict-raw-types` enabled |
+| Version | Latest stable Flutter and Dart 3.x (Flutter 3.50 deprecates `package:flutter/material.dart` and `cupertino.dart` for `material_ui` and `cupertino_ui`; migrate with `dart fix --apply --code=migrate_design_widgets`); versions pinned with FVM or in CI |
+| Format | `dart format` (CI: `dart format -o none --set-exit-if-changed .`); width via `formatter: page_width:` in `analysis_options.yaml` (language 3.7+) |
+| Lint | `analysis_options.yaml` (strict flags under `analyzer: language:`) including `package:very_good_analysis` or `package:flutter_lints` plus stricter rules; `strict-casts`, `strict-inference`, `strict-raw-types` enabled |
 | Analyzer | `flutter analyze` (or `dart analyze`) with zero issues |
 | Dependencies | `pubspec.lock` committed for apps; version ranges for packages; `dart pub outdated` reviewed |
 | Tests | `flutter test` (unit and widget), golden tests, `integration_test` package; mocktail for mocks |
@@ -81,7 +81,8 @@ lib/
 ```
 
 - Presentation depends on domain; data implements domain interfaces.
-- State management: choose one per app and apply consistently - **Riverpod** (recommended for new apps), **Bloc/Cubit** (strict event-driven flows), or Provider for small apps. Business logic lives in notifiers/blocs, not widgets.
+- Follow the official layering (views, view models, repositories, services; optional domain layer: https://docs.flutter.dev/app-architecture/guide).
+- State management: choose one per app and apply consistently - **Riverpod** (3.x; recommended for new apps), **Bloc/Cubit** (strict event-driven flows), or Provider for small apps. Business logic lives in notifiers/blocs, not widgets.
 - Dependency injection through Riverpod providers or `get_it`; no global mutable singletons.
 - Navigation with `go_router` (typed routes) including deep link validation.
 

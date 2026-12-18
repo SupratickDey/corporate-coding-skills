@@ -11,11 +11,11 @@ Clear, functional, fault-tolerant Elixir built on OTP principles. The community 
 
 | Concern | Standard |
 | --- | --- |
-| Version | Latest stable Elixir and OTP; `.tool-versions` (asdf/mise) committed |
+| Version | Elixir 1.20 on OTP 27 to 29 (1.19 and older get security patches only); `.tool-versions` (asdf/mise) committed |
 | Format | `mix format --check-formatted` |
 | Lint | Credo `--strict` |
 | Types | Typespecs on public functions; Dialyzer via `dialyxir` in CI (Elixir's set-theoretic type checking warnings enabled as they mature) |
-| Security | Sobelow (Phoenix), `mix deps.audit` / `mix hex.audit` |
+| Security | Sobelow (Phoenix); `mix deps.audit` (mix_audit, known vulnerabilities) and `mix hex.audit` (retired packages) both in CI |
 | Tests | ExUnit, Mox for behaviour-based mocks, ExMachina or plain factories, StreamData for properties |
 | Compile | `mix compile --warnings-as-errors` |
 
@@ -81,7 +81,7 @@ end
 ## Security
 
 - Sobelow clean; CSRF protection on browser pipelines; secure cookies; CSP headers via `put_secure_browser_headers`.
-- Never `Code.eval_string` or `:erlang.binary_to_term/1` on untrusted input (`[:safe]` still decodes executable terms such as funs); if unavoidable use `Plug.Crypto.non_executable_binary_to_term(bin, [:safe])`, and prefer JSON or signed tokens.
+- Never `Code.eval_string` or `:erlang.binary_to_term/1` on untrusted input (`[:safe]` still decodes executable terms such as funs); if unavoidable use `Plug.Crypto.non_executable_binary_to_term(bin, [:safe])`, and prefer JSON or signed tokens. Even that function cannot stop `{module, function, args}` tuples inside decoded data, so sign or encrypt payloads first.
 - Escape output (HEEx does by default; `raw/1` only with sanitized content).
 - Secrets via runtime config (`config/runtime.exs`) from environment; never compiled into releases.
 - Rate limiting (Hammer or plug-based) on public endpoints.

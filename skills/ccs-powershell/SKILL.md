@@ -11,10 +11,10 @@ PowerShell is object-oriented automation. Write advanced functions that behave l
 
 | Concern | Standard |
 | --- | --- |
-| Version | PowerShell 7.4+ (`#Requires -Version 7.4`); Windows PowerShell 5.1 only for legacy modules that require it |
-| Lint | PSScriptAnalyzer with zero warnings (custom settings file committed) |
+| Version | PowerShell 7.6 LTS or later (`#Requires -Version 7.6`; 7.4 LTS and 7.5 went out of support 2026-11-10); Windows PowerShell 5.1 only for legacy modules that require it |
+| Lint | PSScriptAnalyzer (pin the version, 1.25.0 as of 2026-03) with zero warnings; custom settings file committed |
 | Format | Invoke-Formatter or VS Code PowerShell extension formatting (OTBS brace style), 4-space indent |
-| Tests | Pester 5 |
+| Tests | Pester 5 or 6 (6 needs Windows PowerShell 5.1 or 7.4+); `Install-Module Pester` pinned with `-RequiredVersion` in CI |
 | Packaging | Modules (`.psm1` + `.psd1` manifest) for reusable code; publish to an internal repository |
 | Secrets | `Microsoft.PowerShell.SecretManagement` with a vault (Azure Key Vault, SecretStore) |
 
@@ -28,7 +28,7 @@ PowerShell is object-oriented automation. Write advanced functions that behave l
 ## Advanced function template
 
 ```powershell
-#Requires -Version 7.4
+#Requires -Version 7.6
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
@@ -93,7 +93,7 @@ function Remove-AcmeStaleBackup {
 - `$ErrorActionPreference = 'Stop'` at script scope (or `-ErrorAction Stop` on individual calls) so non-terminating errors can be caught.
 - `try { } catch [SpecificException] { } finally { }`; catch specific exception types first; rethrow with `throw` to preserve the error record.
 - Use `$PSCmdlet.ThrowTerminatingError()` in advanced functions for terminating errors with proper error records; `Write-Error` for non-terminating errors the caller may continue past.
-- Check `$LASTEXITCODE` after calling native executables (they do not throw); in 7.4+ set `$PSNativeCommandUseErrorActionPreference = $true`.
+- Check `$LASTEXITCODE` after calling native executables (they do not throw); set `$PSNativeCommandUseErrorActionPreference = $true` (PowerShell 7.4+, default `$false`) so a non-zero exit follows `$ErrorActionPreference`; turn it off locally for tools such as robocopy whose non-zero codes are not errors.
 - Never empty `catch {}` blocks.
 
 ## Modules
@@ -124,7 +124,7 @@ function Remove-AcmeStaleBackup {
 
 ## Testing
 
-- Pester 5 tests (`Describe`, `Context`, `It`, `BeforeAll`, `Mock`) for every public function; mock external cmdlets (`Mock Remove-Item`), use `TestDrive:` for file operations, assert `Should -Invoke` for side effects.
+- Pester tests (`Describe`, `Context`, `It`, `BeforeAll`, `Mock`) for every public function; mock external cmdlets (`Mock Remove-Item`), use `TestDrive:` for file operations, assert `Should -Invoke` for side effects (`Assert-MockCalled` is removed in Pester 6). In Pester 6 each test file must be self-contained, a `Mock` with no matching `-ParameterFilter` no longer calls the real command, and duplicate `BeforeAll` blocks in one block throw.
 - Run PSScriptAnalyzer and Pester in CI on Windows and Linux if cross-platform.
 
 ```powershell

@@ -24,7 +24,7 @@ Concurrency bugs are rare in tests and common in production. They depend on timi
 | Pipelines | Channels or queues with bounded buffers | Go channels, `asyncio.Queue(maxsize)`, `BlockingQueue`, Kafka between services |
 | Work across machines | Distributed queues and idempotent consumers | See `ccs-messaging-queues` |
 
-Container limits count: Go 1.25 sets `GOMAXPROCS` from the cgroup CPU limit and the JVM reads cgroup limits, but Python and Node size from host cores, so set worker counts from the container limit explicitly. Python 3.14 defaults `multiprocessing` and `ProcessPoolExecutor` to `forkserver` on Linux: workers no longer inherit parent globals, so pass state explicitly.
+Container limits count: Go 1.25 sets `GOMAXPROCS` from the cgroup CPU limit, the JVM and Node `os.availableParallelism()` read cgroup limits, but Python `os.cpu_count()` and Node `os.cpus().length` report host cores, so set worker counts from the container limit explicitly. Python 3.14 defaults `multiprocessing` and `ProcessPoolExecutor` to `forkserver` on Linux: workers no longer inherit parent globals, so pass state explicitly.
 
 Principle: **share nothing by default.** Prefer immutable data, message passing and single ownership. Shared mutable state is the exception, kept small, encapsulated, and protected by one clear mechanism.
 
@@ -64,7 +64,7 @@ More patterns (file TOCTOU, lazy initialisation, mutation while iterating): `ref
 
 ### Memory visibility and safe publication
 
-Publish shared objects only through locks, atomics, `volatile`/`final` fields, thread-safe queues or channels; prefer immutable objects; use the language's lazy-initialisation primitive, not hand-rolled double-checked locking (`references/leaks-and-detection.md`).
+Publish shared objects only through locks, atomics, `volatile`/`final` fields, thread-safe queues or channels; prefer immutable objects; never let `this` escape a constructor; use the language's lazy-initialisation primitive, not hand-rolled double-checked locking (`references/leaks-and-detection.md`).
 
 ## Pools, queues and backpressure
 

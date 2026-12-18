@@ -32,7 +32,7 @@ This skill is guidance for engineering teams, not legal or audit advice. The com
 | GDPR / UK GDPR / DPDP Act 2023 and Rules 2025 / CCPA | Personal data protection | Privacy by design, minimisation, rights handling, breach notification (see `ccs-secure-coding` references) |
 | SLSA v1.x | Supply-chain levels for software artifacts | Build provenance, hermetic builds, signed artifacts (see `ccs-ci-cd`) |
 | CIS Benchmarks and Controls v8 | Hardening baselines for OS, cloud, Kubernetes, databases | Infrastructure as code defaults (see `ccs-terraform`, `ccs-containers-kubernetes`) |
-| ISO/IEC 25010:2023 | Software product quality model (nine characteristics) | Non-functional requirements: reliability, performance efficiency, security, maintainability, compatibility, usability, portability |
+| ISO/IEC 25010:2023 | Software product quality model (nine characteristics) | Non-functional requirements: functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability, flexibility, safety |
 | ISO/IEC/IEEE 29119 | Software testing processes and documentation | Test strategy, test plans, completion reports (see `ccs-quality-assurance`) |
 | WCAG 2.2 AA (EN 301 549, Section 508, European Accessibility Act in force since 28 June 2025) | Accessibility | Required for public-sector, EU consumer-facing products and many enterprise clients (see `ccs-html-css`, `ccs-react`) |
 | ITIL 4 | IT service management | Change enablement, incident, problem and release management |
@@ -81,7 +81,7 @@ Perceivable (text alternatives, captions, contrast at least 4.5:1 for text), ope
 
 ## Quality model (ISO/IEC 25010:2023) as a requirements checklist
 
-When writing a spec, state a measurable target for each of the nine characteristics: functional suitability, performance efficiency (latency, throughput, resource use), compatibility (interoperability, coexistence), interaction capability (usability, inclusivity, accessibility; called usability in the 2011 edition), reliability (availability, fault tolerance, recoverability), security (confidentiality, integrity, non-repudiation, accountability, authenticity, resistance), maintainability (modularity, reusability, testability, analysability), flexibility (adaptability, installability, replaceability, scalability; portability in 2011) and safety where relevant.
+When writing a spec, state a measurable target for each of the nine characteristics: functional suitability, performance efficiency (latency, throughput, resource use), compatibility (interoperability, coexistence), interaction capability (learnability, operability, user error protection, inclusivity, user assistance; called usability in the 2011 edition), reliability (availability, fault tolerance, recoverability), security (confidentiality, integrity, non-repudiation, accountability, authenticity, resistance), maintainability (modularity, reusability, testability, analysability), flexibility (adaptability, installability, replaceability, scalability; portability in 2011) and safety where relevant.
 
 ## Common rationalizations
 

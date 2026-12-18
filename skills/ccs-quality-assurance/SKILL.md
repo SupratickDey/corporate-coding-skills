@@ -33,8 +33,8 @@ Write it once per product, revisit each major release:
 - Stable selectors (`data-testid`, accessible roles and names), never CSS paths or text that changes with copy edits.
 - Each test creates its own data via APIs and cleans up; no dependence on test order.
 - Use auto-waiting and web-first assertions; never fixed sleeps.
-- Run in CI against an ephemeral or staging environment; capture traces, screenshots and video on failure (`trace: 'retain-on-failure'`). Retries at most once in CI (`retries: 1`), and report every retried pass as a flake to fix (`ccs-test-driven-development` flaky policy).
-- Shard across workers (`--shard=1/4`) before the suite exceeds 10 minutes; keep the PR-blocking E2E set under 15 minutes.
+- Run in CI against an ephemeral or staging environment; capture traces, screenshots and video on failure (`trace: 'retain-on-failure'`). No blanket retries (`retries: 0`, per `ccs-ci-cd`); quarantine an intermittently failing test with a work item under the `ccs-test-driven-development` flaky policy and reproduce it with `--repeat-each=20`.
+- Shard across CI jobs (`--shard=1/4` on each of four jobs) so the PR-blocking E2E smoke subset fits the 10-minute PR pipeline budget in `ccs-ci-cd`; run the full suite on merge to main or nightly.
 
 ```ts
 test('checkout shows the order total', async ({ page }) => {

@@ -8,9 +8,9 @@ How common control requirements map to concrete engineering practices in this sk
 | --- | --- | --- | --- |
 | A.5.7 | Threat intelligence | Subscribe to advisories for the stack; KEV and EPSS in triage | `ccs-security-testing` |
 | A.5.21 | Managing information security in the ICT supply chain | SBOM, dependency pinning, provenance, vendor review | `ccs-secure-coding`, `ccs-ci-cd` |
+| A.5.23 | Information security for use of cloud services | Cloud landing zone, IAM, guardrails in IaC | `ccs-cloud-architecture`, `ccs-terraform` |
 | A.5.24 to A.5.26 | Incident management planning, assessment and response | Runbooks, severity levels, postmortems | `ccs-observability`, `ccs-systematic-debugging` |
 | A.5.30 | ICT readiness for business continuity | Backup and failover tests, RPO and RTO | `ccs-cloud-architecture` |
-| A.5.23 | Information security for use of cloud services | Cloud landing zone, IAM, guardrails in IaC | `ccs-cloud-architecture`, `ccs-terraform` |
 | A.8.2 | Privileged access rights | No standing admin; just-in-time elevation; break-glass accounts audited | `ccs-cloud-architecture` |
 | A.8.3 | Information access restriction | Object-level authorization, RBAC, row/column security | `ccs-secure-coding` |
 | A.8.4 | Access to source code | Repo permissions by team, CODEOWNERS, branch protection | `ccs-git-workflow` |

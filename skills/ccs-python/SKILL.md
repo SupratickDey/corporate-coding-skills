@@ -1,6 +1,6 @@
 ---
 name: ccs-python
-description: Python 3.11+ standard - uv or Poetry, Ruff, strict typing, src layout, exceptions, async, pytest. Use when writing or reviewing Python.
+description: Python 3.12+ standard - uv or Poetry, Ruff, strict typing, src layout, exceptions, async, pytest. Use when writing or reviewing Python.
 ---
 
 # Python Standard
@@ -11,10 +11,10 @@ Readable, typed, tested Python. PEP 8 and PEP 20 are the foundation; tooling enf
 
 | Concern | Standard | Notes |
 | --- | --- | --- |
-| Version | Python 3.14 for new projects, 3.12 minimum; pin in `.python-version` and `requires-python` | 3.11 is security-only until 2027-10 and 3.10 is end-of-life; move to 3.15 (released 2026-10) once your dependencies publish wheels for it |
+| Version | Python 3.14 for new projects, 3.12 minimum for new code; pin in `.python-version` and `requires-python` | Existing 3.11 services are security-only until 2027-10 and 3.10 is end-of-life; move to each new release (3.15, released 2026-10) within a year of its release, sooner once your dependencies publish wheels for it |
 | Project and env | `uv` (preferred) or Poetry; one virtualenv per project | Never install into the system Python |
 | Config | `pyproject.toml` only (no `setup.py`, `setup.cfg`, `requirements.txt` as source of truth) | Export a locked `requirements.txt` for Docker if needed |
-| Lock | `uv.lock` or `poetry.lock` committed | CI runs `uv sync --locked` (fails if the lock is stale); images use `uv export --format requirements-txt --no-emit-project`, which writes `--hash=` pins |
+| Lock | `uv.lock` or `poetry.lock` committed | Hash-pinned installs in CI and images: CI runs `uv sync --locked` (fails if the lock is stale); images use `uv export --format requirements-txt --no-emit-project`, which writes `--hash=` pins (Poetry: export with hashes and install with `pip install --require-hashes`) |
 | Format | `ruff format` (Black-compatible), line length 100 | No style debates |
 | Lint | `ruff check` with rule sets below | Replaces flake8, isort, pyupgrade, bandit basics |
 | Types | `mypy --strict` or `pyright` strict on new code | Gradual on legacy with a ratchet |
@@ -93,9 +93,11 @@ CustomerId = NewType("CustomerId", str)
 
 ISO_4217_LENGTH = 3
 
+
 class InvalidCurrencyError(ValueError):
     def __init__(self, code: str) -> None:
         super().__init__(f"invalid ISO 4217 currency: {code!r}")
+
 
 @dataclass(frozen=True, slots=True)
 class Money:

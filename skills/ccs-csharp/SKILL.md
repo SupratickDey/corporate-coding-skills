@@ -16,8 +16,8 @@ Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and
 | Settings | `<Nullable>enable</Nullable>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<AnalysisLevel>latest-recommended</AnalysisLevel>`, `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`, `<ImplicitUsings>enable</ImplicitUsings>` |
 | Style | `.editorconfig` with naming and formatting rules; `dotnet format` in CI |
 | Analyzers | Built-in .NET analyzers, StyleCop.Analyzers or Roslynator (team choice), SonarAnalyzer, security analyzers |
-| Tests | xUnit v3 (`xunit.v3`, test projects are executables on Microsoft Testing Platform) or NUnit consistently, Shouldly or AwesomeAssertions (FluentAssertions v8+ needs a commercial licence; see `ccs-test-driven-development`), NSubstitute or Moq, Testcontainers, `WebApplicationFactory` |
-| Vulnerabilities | `dotnet list package --vulnerable --include-transitive` in CI; NuGet audit is on by default (`NuGetAuditMode` defaults to `all` on net10.0, `direct` otherwise), set `<NuGetAuditMode>all</NuGetAuditMode>` and `<NuGetAuditLevel>moderate</NuGetAuditLevel>` explicitly |
+| Tests | xUnit v3 (`xunit.v3`; test projects are executables; `dotnet test` uses VSTest unless you opt in to Microsoft Testing Platform with `"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json` on SDK 10) or NUnit consistently, Shouldly or AwesomeAssertions (FluentAssertions v8+ needs a commercial licence; see `ccs-test-driven-development`), NSubstitute or Moq, Testcontainers, `WebApplicationFactory` |
+| Vulnerabilities | `dotnet list package --vulnerable --include-transitive` in CI; NuGet audit is on by default (`NuGetAuditMode` defaults to `all` on net10.0, `direct` otherwise), set `<NuGetAuditMode>all</NuGetAuditMode>` explicitly and keep `NuGetAuditLevel` at its default `low`; with `TreatWarningsAsErrors` the NU1901 to NU1904 findings fail the build, so never add them to `WarningsNotAsErrors`; suppress a reviewed advisory with `<NuGetAuditSuppress Include="advisory URL" />`, never by raising the level |
 
 ## Naming
 

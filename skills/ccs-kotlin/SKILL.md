@@ -15,8 +15,8 @@ Idiomatic, null-safe, immutable Kotlin. Kotlin coding conventions and Android Ko
 | Build | Gradle Kotlin DSL, version catalogs, configuration cache |
 | Format | ktlint (official style) or ktfmt; enforced via Spotless |
 | Static analysis | detekt with type resolution; Android Lint for Android |
-| Compiler | `allWarningsAsErrors = true` in CI (Kotlin 2.5 enables the unused return value checker by default, so ignored results now warn); `kotlin { explicitApi() }` for libraries; the 2.5 compiler needs JDK 17+ and Gradle 8.14 to 9.8.1 |
-| Tests | JUnit 5 or Kotest, MockK, kotlinx-coroutines-test, Turbine for Flows, Testcontainers |
+| Compiler | `allWarningsAsErrors = true` in CI (Kotlin 2.5 enables the unused return value checker in `check` mode by default, so ignored results of standard-library and `@MustUseReturnValues` functions now warn); `kotlin { explicitApi() }` for libraries; the 2.5 compiler needs JDK 17+ (mandatory from 2.5.20) and is fully compatible with Gradle 8.14 to 9.8.1 |
+| Tests | JUnit 5 or 6 (6 needs Java 17 and Kotlin 2.2+) or Kotest, MockK, kotlinx-coroutines-test, Turbine for Flows, Testcontainers |
 
 ## Naming and style
 
@@ -95,7 +95,7 @@ fun RefundResult.message(): String = when (this) {
 
 ## Testing
 
-- Kotest or JUnit 5 with backtick-named tests: ``fun `rejects refund after 30 days`()``.
+- Kotest or JUnit 5/6 with backtick-named tests: ``fun `rejects refund after 30 days`()``.
 - MockK for mocks (`coEvery` for suspend functions); prefer fakes for repositories.
 - Property-based testing with Kotest property testing for parsers and calculations.
 

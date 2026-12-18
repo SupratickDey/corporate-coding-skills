@@ -17,7 +17,7 @@ export const config = Object.freeze(Env.parse(process.env));
 
 ## 2. Fastify route with schema validation and error mapping
 
-Executed with Fastify, `fastify-type-provider-zod` and Zod 4 using `app.inject`: valid body 201, domain error 404 problem+json, invalid body 400.
+Executed with Fastify, `fastify-type-provider-zod` and Zod 4 using `app.inject`: valid body 201, domain error 404 problem+json, invalid body or malformed JSON 400.
 
 ```typescript
 import Fastify from "fastify";
@@ -38,14 +38,17 @@ class OrderNotFound extends DomainError {
 }
 
 app.setErrorHandler((err, req, reply) => {
-  // Fastify's default handler maps validation errors to 400; a custom handler must do it itself.
+  // Fastify's default handler maps client errors to 4xx; a custom handler must do it itself.
   if (err instanceof DomainError) {
     return reply.status(err.status).type("application/problem+json")
       .send({ title: err.message, status: err.status, code: err.code, instance: req.url });
   }
-  if (err instanceof Error && "validation" in err) {   // request body failed schema validation: a client error, not a 500
-    return reply.status(400).type("application/problem+json")
-      .send({ title: "Invalid request", status: 400, code: "VALIDATION_FAILED", instance: req.url });
+  // Fastify client errors (schema validation, malformed JSON, body too large) carry a 4xx statusCode.
+  const status = typeof err === "object" && err !== null && "statusCode" in err && typeof err.statusCode === "number" ? err.statusCode : 500;
+  if (status >= 400 && status < 500) {
+    const code = typeof err === "object" && err !== null && "validation" in err ? "VALIDATION_FAILED" : "BAD_REQUEST";
+    return reply.status(status).type("application/problem+json")
+      .send({ title: "Invalid request", status, code, instance: req.url });
   }
   req.log.error({ err }, "unhandled error");
   return reply.status(500).type("application/problem+json")

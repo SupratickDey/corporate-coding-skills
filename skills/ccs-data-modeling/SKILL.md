@@ -5,11 +5,11 @@ description: Analytical modelling - star schemas, facts, dimensions, SCDs, Data 
 
 # Analytical Data Modelling
 
-Application databases are normalised to protect writes; analytical models are shaped to make questions easy, fast and consistent to answer. This skill covers the analytical side. For the normalised application schema, see `ccs-database-design`; for pipelines and tests, see `ccs-data-engineering` and `ccs-dbt`. A complete star schema built from the order management application is in `references/star-schema-example.md`.
+Application databases are normalised to protect writes; analytical models make questions easy, fast and consistent to answer. For the normalised application schema, see `ccs-database-design`; for pipelines and tests, see `ccs-data-engineering` and `ccs-dbt`. A complete star schema built from the order management application is in `references/star-schema-example.md`.
 
 ## When to use
 
-- Designing marts, facts and dimensions in BigQuery, Snowflake, ClickHouse, Databricks, Redshift, Synapse or Postgres-based warehouses.
+- Designing marts, facts and dimensions in BigQuery, Snowflake, ClickHouse, Databricks, Redshift or Postgres warehouses.
 - Translating OLTP tables into analytical models.
 - Choosing a modelling approach for a new data platform or domain.
 - Reviewing dbt or Dataform mart models for grain, keys and history handling.
@@ -29,13 +29,13 @@ Application databases are normalised to protect writes; analytical models are sh
 
 | Approach | Use when | Notes |
 | --- | --- | --- |
-| **Kimball dimensional (star schema)** | Default for marts consumed by BI, analysts and metrics layers | Intuitive, performant, conformed dimensions across processes |
-| **Data Vault 2.0** (hubs, links, satellites) | Many volatile sources, strong auditability, enterprise integration layer | Use as the integration (silver) layer, then publish stars for consumption; never expose vaults to BI users |
+| **Kimball dimensional (star schema)** | Default for marts consumed by BI, analysts and metrics layers | Intuitive, performant, conformed dimensions |
+| **Data Vault 2.0** (hubs, links, satellites) | Many volatile sources, strong auditability | Use as the integration layer; publish stars for consumption, never expose vaults to BI users |
 | **One Big Table (OBT)** | A single, well-defined use case or a columnar engine where joins are costly (ClickHouse, BigQuery dashboards) | Build from the star; do not replace conformed dimensions with it |
 | **Activity schema / event stream** | Product analytics on user events | Single activity table plus entity tables |
 | **Normalised (Inmon) EDW** | Existing enterprise warehouses | Publish dimensional marts on top |
 
-Layering (see `ccs-data-engineering`): raw (as received) to staging (cleaned, typed, one model per source table) to intermediate (integration, optionally Data Vault) to marts (stars, OBTs, metrics).
+Layering (see `ccs-data-engineering`): raw, staging (typed, one model per source table), intermediate (integration, optionally Data Vault), marts (stars, OBTs, metrics).
 
 ## The four-step dimensional design process
 
@@ -66,16 +66,16 @@ Rules:
 
 ## Dimension tables
 
-- Wide, flat, descriptive, denormalised (snowflaking is the exception, not the default). Decode codes into readable labels (`status_code` plus `status_label`).
+- Wide, flat, descriptive, denormalised (snowflaking is the exception). Decode codes into labels (`status_code` plus `status_label`).
 - **Surrogate key** (`customer_key`) as the primary key: integer sequence or a deterministic hash of the business key plus version (`dbt_utils.generate_surrogate_key`). Keep the **durable business key** (`customer_id`) as a column.
 - **Conformed dimensions** (`dim_date`, `dim_customer`, `dim_product`) are shared across facts with identical keys and attribute meanings, which makes cross-process analysis possible. Maintain them once, in one model.
 - **Date dimension** generated, not derived on the fly: one row per date with calendar and fiscal attributes, holidays, week definitions, `is_weekend`, and so on. Add a separate time-of-day dimension only if needed.
 - **Role-playing dimensions**: one physical dimension used in several roles (order date, ship date, delivery date) via views or aliased joins.
 - **Degenerate dimensions**: transaction identifiers (order number, invoice number) stored directly on the fact, without a dimension table.
-- **Junk dimensions**: combine low-cardinality flags and indicators (gift wrap, express, channel flags) into one small dimension instead of many columns or tiny dimensions.
-- **Outriggers**: a dimension referencing another (customer referencing first purchase date); use sparingly.
+- **Junk dimensions**: combine low-cardinality flags (gift wrap, express) into one small dimension.
+- **Outriggers**: a dimension referencing another; use sparingly.
 - **Bridge tables**: many-to-many relationships (account with multiple customers, patient with multiple diagnoses), with weighting factors to avoid double counting.
-- **Mini-dimensions**: split rapidly changing attributes (age band, credit score band) from a large dimension to keep SCD2 history manageable.
+- **Mini-dimensions**: split rapidly changing attributes (age band, credit band) off a large dimension.
 
 ## Slowly changing dimensions (SCD)
 
@@ -85,12 +85,10 @@ Rules:
 | 1 | Overwrite, no history | Corrections, attributes where history is irrelevant (spelling of a name) |
 | 2 | New row per change with `valid_from`, `valid_to`, `is_current` | Attributes whose history matters for reporting (customer segment, region, product category) |
 | 3 | Previous value in an extra column | A single planned reorganisation (old and new territory) |
-| 4 | Mini-dimension for rapidly changing attributes | Demographic bands, scores |
-| 5 | Mini-dimension (Type 4) plus a Type 1 outrigger of the current mini-dimension key on the base dimension | Current band reporting without joining through the fact |
-| 6 | Type 1 current values alongside Type 2 history (1+2+3) | Report on both "as was" and "as is" |
-| 7 | Dual foreign keys: surrogate (as was) plus durable key (as is) | Flexible as-was and as-is reporting from the same fact |
 
-SCD2 rules: half-open validity intervals (`valid_from <= t < valid_to`), `valid_to` of the current row set to a far-future date (`9999-12-31`) rather than null for simpler joins, no gaps or overlaps (test them), and fact rows join to the version valid at the event time. In dbt use snapshots on staging or source data; in Snowflake use streams and tasks or dynamic tables; in BigQuery Dataform use incremental models with merge logic.
+Types 4 to 7 (mini-dimension, 4 plus 1 outrigger, 1+2+3, dual keys) are in `references/modeling-reference.md`.
+
+SCD2 rules: half-open validity intervals (`valid_from <= t < valid_to`), `valid_to` of the current row set to a far-future date (`9999-12-31`) rather than null for simpler joins, no gaps or overlaps (test them), and fact rows join to the version valid at the event time. Implement with dbt snapshots, Snowflake streams and tasks or dynamic tables, or Dataform incremental merge models.
 
 ## Late-arriving data
 
@@ -100,24 +98,13 @@ SCD2 rules: half-open validity intervals (`valid_from <= t < valid_to`), `valid_
 
 ## The bus matrix
 
-Plan the warehouse as a matrix of business processes (rows) against conformed dimensions (columns). It shows which facts can be analysed together and drives the build order.
+Plan the warehouse as a matrix of business processes (rows) against conformed dimensions (columns); it shows which facts can be analysed together and drives build order.
 
-| Business process | Date | Customer | Product | Channel | Promotion | Warehouse |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Orders | X | X | X | X | X | |
-| Payments | X | X | | X | | |
-| Fulfilment | X | X | X | | | X |
-| Inventory snapshot | X | | X | | | X |
+Example matrix: `references/modeling-reference.md`; worked bus matrix: `references/star-schema-example.md`.
 
 ## Physical design by platform
 
-| Platform | Guidance |
-| --- | --- |
-| BigQuery | Partition facts by event date; cluster by the most filtered dimension keys; consider nested and repeated fields for header-line structures in OBTs; keep dimensions as small tables (broadcast joins) |
-| Snowflake | Rely on natural load ordering; add clustering keys only for very large facts with poor pruning; transient tables for staging |
-| ClickHouse | Prefer denormalised OBTs or dictionaries for dimension lookups (`dictGet`); `ORDER BY` on common filters; star joins work best with small right-hand dimensions |
-| Databricks | Delta tables with liquid clustering or Z-ordering on filter keys; `MERGE` for SCD2; constraints are informational, so test them |
-| Redshift | Distribution style `ALL` for small dimensions, `KEY` on the main join key for large facts, sort keys on dates |
+Partition facts by event date and cluster or sort on the most filtered keys; keep dimensions small enough to broadcast. Per-platform guidance (BigQuery, Snowflake, ClickHouse, Databricks, Redshift) is in `references/modeling-reference.md`.
 
 Constraints (primary and foreign keys) are mostly informational in warehouses: declare them for documentation and optimisers where supported, and **enforce them with tests**.
 

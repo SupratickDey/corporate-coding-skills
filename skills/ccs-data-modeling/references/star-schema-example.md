@@ -277,7 +277,8 @@ models:
     description: "Grain: one row per order line as placed. Amounts in INR minor units."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [order_line_id]
+          arguments:
+            combination_of_columns: [order_line_id]
     columns:
       - name: customer_key
         data_tests:
@@ -293,13 +294,17 @@ models:
   - name: dim_customer
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [customer_id, valid_from]
+          arguments:
+            combination_of_columns: [customer_id, valid_from]
       - dbt_utils.mutually_exclusive_ranges:
-          lower_bound_column: valid_from
-          upper_bound_column: valid_to
-          partition_by: customer_id
-          gaps: not_allowed
+          arguments:
+            lower_bound_column: valid_from
+            upper_bound_column: valid_to
+            partition_by: customer_id
+            gaps: not_allowed
 ```
+
+The `arguments:` wrapper is required from dbt 1.10 (dbt warns without it). Define the snapshot in YAML for new projects (see `ccs-dbt`); the Jinja block above still works.
 
 Reconciliation test (singular test): the sum of `net_amount_inr_minor` for yesterday equals the sum computed directly from staging within 0.1%.
 
@@ -311,7 +316,7 @@ Reconciliation test (singular test): the sum of `net_amount_inr_minor` for yeste
 | Snowflake | `to_char` works; `datediff('hour', a, b)` for lags; consider clustering `fct_order_lines` on `order_date_key` only if pruning is poor |
 | ClickHouse | Materialise an OBT `obt_order_lines` with customer and product attributes denormalised; `ORDER BY (tenant_key, order_date, customer_key)`; dimension lookups through dictionaries |
 | Databricks | Delta tables, `MERGE` for SCD2 or dbt snapshots, liquid clustering on `tenant_key, order_date_key` |
-| Redshift | `DISTSTYLE ALL` for dimensions, `DISTKEY(customer_key)` and `SORTKEY(order_date_key)` for the fact |
+| Redshift | `DISTSTYLE AUTO` by default; `ALL` only for small dimensions, `DISTKEY(customer_key)` (also on `dim_customer`) and `SORTKEY(order_date_key)` for the fact |
 
 ## 9. One Big Table for dashboards (optional)
 

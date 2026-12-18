@@ -33,7 +33,7 @@ BigQuery is fast and serverless, which makes it easy to scan terabytes by accide
 - Avoid `ORDER BY` without `LIMIT` on large results; avoid cross joins and skewed join keys; filter before joining; join large tables to small ones (put the largest table first is no longer required, but reduce inputs early).
 - Avoid repeatedly transforming the same data in views queried often; materialize with tables, incremental models or materialized views.
 - Use query parameters (`@start_date`) from applications; never string-format values into SQL.
-- Watch `INFORMATION_SCHEMA.JOBS` for expensive queries by user and label; label jobs from pipelines (`job labels: pipeline=..., model=...`).
+- Watch `INFORMATION_SCHEMA.JOBS` for expensive queries by user and label; label jobs from pipelines (`pipeline=...`, `model=...`; in Dataform set `defaultJobLabels` in `workflow_settings.yaml`, core 3.1.3 or later).
 
 ## Cost governance
 
@@ -47,13 +47,13 @@ BigQuery is fast and serverless, which makes it easy to scan terabytes by accide
 - Prefer partition-replacing writes or `MERGE` on business keys for idempotency (see `ccs-data-engineering`).
 - Limit `MERGE` target scans with a partition predicate in the `ON` clause.
 - Avoid high-frequency single-row DML; batch, or use the Storage Write API for streaming ingestion (exactly-once with committed streams).
-- Use `CREATE OR REPLACE TABLE ... AS` for full refreshes of small tables; table snapshots and time travel (default 7 days, configurable) for recovery.
+- Use `CREATE OR REPLACE TABLE ... AS` for full refreshes of small tables. For recovery, time travel covers 2 to 7 days (default 7) and is followed by a fixed 7-day fail-safe that only support can use, so schedule table snapshots for longer retention.
 
 ## Security
 
 - IAM at dataset level (or table level when needed), granted to groups and service accounts, never to individual users for production.
 - Separate roles: `bigquery.dataViewer` for consumers, `dataEditor` for pipelines on their own datasets, `jobUser` in the project running queries.
-- **Column-level security** with Data Catalog / Dataplex policy tags on personal and confidential columns; dynamic data masking rules for analysts.
+- **Column-level security** with policy tags (taxonomies managed in Knowledge Catalog, formerly Dataplex Universal Catalog and Data Catalog) on personal and confidential columns; dynamic data masking rules for analysts.
 - **Row-level security** with row access policies for tenant or region isolation.
 - **Authorized views / authorized datasets** to share subsets without granting access to underlying tables.
 - CMEK for restricted data where required; VPC Service Controls perimeters for sensitive projects to prevent exfiltration.
@@ -65,7 +65,7 @@ BigQuery is fast and serverless, which makes it easy to scan terabytes by accide
 ### Repository layout
 
 ```
-workflow_settings.yaml        defaultProject, defaultDataset, defaultLocation, vars, dataformCoreVersion
+workflow_settings.yaml        defaultProject, defaultDataset, defaultAssertionDataset, defaultLocation, vars, dataformCoreVersion (pinned)
 definitions/
   sources/<source>.sqlx       declarations of raw tables
   staging/<source>/stg_<source>__<entity>.sqlx
@@ -105,13 +105,12 @@ config {
 }
 
 pre_operations {
+  ${when(incremental(), `
   declare lookback_ts default (
-    ${when(incremental(),
-      `select coalesce(timestamp_sub(max(updated_at), interval 3 day), timestamp("2000-01-01"))
-       from ${self()}
-       where order_ts >= timestamp_sub(current_timestamp(), interval 35 day)`,
-      `select timestamp("2000-01-01")`)}
-  );
+    select coalesce(timestamp_sub(max(updated_at), interval 3 day), timestamp("2000-01-01"))
+    from ${self()}
+    where order_ts >= timestamp_sub(current_timestamp(), interval 35 day)
+  );`)}
 }
 
 select
@@ -123,7 +122,7 @@ select
   order_ts,
   updated_at
 from ${ref("stg_shop__orders")}
-where updated_at >= lookback_ts
+${when(incremental(), `where updated_at >= lookback_ts`)}
 qualify row_number() over (partition by order_id order by updated_at desc) = 1
 ```
 
@@ -136,7 +135,7 @@ Rules:
 - Use `type: "view"` for light logic over small data; `table` or `incremental` for heavy or frequently queried models; materialized views only for supported aggregations.
 - Keep JavaScript in `includes/` small, pure and documented; prefer SQL over clever JS generation.
 - Assertions as `dependencies` for downstream models where bad data must block (`dependOnDependencyAssertions`).
-- Unit tests (`type: "test"`) for complex transformation logic with fixture inputs.
+- Unit tests (`type: "test"`) for complex transformation logic with fixture inputs. A test resolves `dataset` in the default schema, so for a table in another schema write `dataset: ["mart_commerce", "fct_daily_revenue"]`. Tests run the query with `incremental()` false and skip pre and post operations, so keep logic that needs a `pre_operations` variable inside `${when(incremental(), ...)}` as in the example above, or the test query references an undeclared variable.
 
 ### Environments and releases
 

@@ -17,17 +17,17 @@ Snowflake separates storage and compute; cost is driven mostly by warehouse upti
 
 ## Access control (RBAC)
 
-- Never use `ACCOUNTADMIN` for daily work; limit it to two or three break-glass users with MFA. Use `SYSADMIN` for object ownership and `SECURITYADMIN`/`USERADMIN` for grants and users.
+- Never use `ACCOUNTADMIN` for daily work or as a default role, and never create objects with it; limit it to two or three break-glass users with MFA and a monitored mailbox. Use `SYSADMIN` for object ownership and `SECURITYADMIN`/`USERADMIN` for grants and users.
 - **Access roles** own privileges on objects (`AR_MARTS_FINANCE_READ`, `AR_MARTS_FINANCE_WRITE`); **functional roles** represent jobs (`FR_FINANCE_ANALYST`, `FR_TRANSFORMER`) and are granted access roles. Users and service accounts get functional roles only.
 - Use future grants so new objects inherit privileges, and managed access schemas so only the schema owner (or a role with MANAGE GRANTS) can grant on objects.
-- Service users use key-pair authentication or OAuth (workload identity federation where available); humans use SSO with MFA. Disable password authentication for service users.
+- Service users are created with `TYPE = SERVICE` and use key-pair authentication, OAuth or programmatic access tokens (workload identity federation where available). Snowflake is blocking passwords for service users and password-only sign-in for humans in 2026 (phased per account), and `LEGACY_SERVICE` is being migrated to `SERVICE`; inventory `TYPE` with `SHOW USERS` now. Humans use SSO with MFA.
 - Network policies restricting access to known IP ranges or private connectivity (PrivateLink/Private Service Connect).
 
 ## Warehouses and cost
 
 - Separate warehouses per workload: `WH_LOAD`, `WH_TRANSFORM`, `WH_BI`, `WH_DATA_SCIENCE`, and per environment. This isolates performance and attributes cost.
 - Start small (X-Small/Small) and size up only when the query profile shows spilling or long queueing; scale out with multi-cluster warehouses for concurrency (BI), not size.
-- `AUTO_SUSPEND = 60` seconds (or lower for bursty workloads), `AUTO_RESUME = TRUE`.
+- `AUTO_SUSPEND = 60` seconds for load and transform warehouses, `AUTO_RESUME = TRUE`. Every resume bills a 60-second minimum and suspension drops the warehouse cache, so for BI warehouses with queries every few minutes use a longer value (for example 300) and confirm with `WAREHOUSE_METERING_HISTORY`.
 - **Resource monitors** with credit quotas and notify/suspend actions on every warehouse and at account level.
 - `STATEMENT_TIMEOUT_IN_SECONDS` and `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` set per warehouse.
 - Query tags (`ALTER SESSION SET QUERY_TAG = '{"pipeline":"orders","model":"fct_orders"}'`) from pipelines and dbt for attribution.
@@ -59,7 +59,7 @@ Snowflake separates storage and compute; cost is driven mostly by warehouse upti
 
 - Prefer dbt for SQL transformations (see `ccs-dbt`).
 - **Streams and tasks** for CDC-driven incremental processing inside Snowflake: tasks with `WHEN SYSTEM$STREAM_HAS_DATA()`, serverless or dedicated warehouses, task graphs with error notifications.
-- **Dynamic tables** for declarative incremental pipelines with a target lag; check refresh mode (incremental vs full) and cost.
+- **Dynamic tables** for declarative pipelines with a `TARGET_LAG` (minimum 60 seconds; `DOWNSTREAM` on intermediate tables). Set `REFRESH_MODE` explicitly (`ADAPTIVE` is the documented choice for incremental workloads) because `AUTO` resolves from the query at creation; check the resolved mode and refresh cost in `DYNAMIC_TABLE_REFRESH_HISTORY`.
 - Snowpark (Python, Java, Scala) for logic awkward in SQL; push computation down rather than pulling data to clients; package dependencies from the Anaconda channel or artifact repository with pinned versions.
 
 ## Data protection and governance
@@ -75,7 +75,7 @@ Snowflake separates storage and compute; cost is driven mostly by warehouse upti
 
 ## Infrastructure as code
 
-- Manage warehouses, roles, grants, databases, schemas, integrations and policies with Terraform (Snowflake provider) or Snowflake's declarative tools (`CREATE OR ALTER`, Snowflake CLI, DCM); manage schema migrations with schemachange or dbt.
+- Manage warehouses, roles, grants, databases, schemas, integrations and policies with Terraform (Snowflake provider) or Snowflake's declarative tools (`CREATE OR ALTER`, Snowflake CLI, DCM Projects with `PLAN` before `DEPLOY`; some DCM object types are still preview, so check the docs); manage schema migrations with schemachange or dbt. Review the plan or diff in the pull request.
 - No manual DDL in production; changes via pull requests and pipelines.
 
 ## Review checklist

@@ -88,13 +88,15 @@ Rules:
 
 Types 4 to 7 (mini-dimension, 4 plus 1 outrigger, 1+2+3, dual keys) are in `references/modeling-reference.md`.
 
-SCD2 rules: half-open validity intervals (`valid_from <= t < valid_to`), `valid_to` of the current row set to a far-future date (`9999-12-31`) rather than null for simpler joins, no gaps or overlaps (test them), and fact rows join to the version valid at the event time. Implement with dbt snapshots, Snowflake streams and tasks or dynamic tables, or Dataform incremental merge models.
+SCD2 rules: half-open validity intervals (`valid_from <= t < valid_to`), `valid_to` of the current row set to `9999-12-31` rather than null for simpler joins, `valid_from` of a customer's first version backdated (for example `1900-01-01`) so facts older than the snapshot still match, no gaps or overlaps (test them), and fact rows join to the version valid at the event time. Implement with dbt snapshots (`hard_deletes: invalidate`), Snowflake streams and tasks or dynamic tables, or Dataform incremental merge models.
+- **Privacy**: SCD2 history keeps old personal values. Keep personal attributes (name, email, phone) as Type 1 or in a restricted dimension, and make erasure requests purge or pseudonymise every version row and any snapshot copy (see `ccs-data-engineering`).
 
 ## Late-arriving data
 
 - **Late-arriving facts**: look up the dimension version valid at the event time, not the current one.
 - **Late-arriving dimensions (early facts)**: insert an inferred member row with the business key and placeholder attributes, then update it (Type 1 on that row) when the real record arrives.
 - Reprocess a lookback window in incremental models (see `ccs-data-engineering`).
+- Count early facts: report the number of fact rows on Unknown or inferred members per load and alert when it exceeds an agreed share (for example 1 percent).
 
 ## The bus matrix
 
@@ -106,7 +108,7 @@ Example matrix: `references/modeling-reference.md`; worked bus matrix: `referenc
 
 Partition facts by event date and cluster or sort on the most filtered keys; keep dimensions small enough to broadcast. Per-platform guidance (BigQuery, Snowflake, ClickHouse, Databricks, Redshift) is in `references/modeling-reference.md`.
 
-Constraints (primary and foreign keys) are mostly informational in warehouses: declare them for documentation and optimisers where supported, and **enforce them with tests**.
+Constraints (primary and foreign keys) are mostly informational in warehouses (Snowflake, BigQuery and Databricks do not enforce them): declare them for documentation and optimisers where supported, and **enforce them with tests**.
 
 ## Naming
 

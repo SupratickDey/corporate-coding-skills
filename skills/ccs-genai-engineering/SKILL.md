@@ -27,7 +27,7 @@ LLM features are probabilistic software. They need the same engineering discipli
 - Structure: role and task, context, constraints, output format, examples (few-shot), then the input delimited clearly (XML tags or fenced blocks).
 - Separate system instructions from user content. Never concatenate user input into the system prompt.
 - Be explicit about what to do when information is missing ("If the answer is not in the context, reply with `INSUFFICIENT_CONTEXT`").
-- Pin model versions (`gpt-4.1-2025-04-14`, `claude-sonnet-4-5-20250929` style identifiers, specific Gemini versions); treat model upgrades as changes that require running evals.
+- Pin exact model IDs from the provider's model page and keep them in config, not code (for example `claude-sonnet-5-5` is a fixed snapshot, and older Anthropic models use dated IDs such as `claude-haiku-4-5-20251001`). Do not use floating `-latest` aliases. Each ID has its own retirement date: track them and assign an owner to migrate before the cutoff. Treat model upgrades as changes that require running evals.
 - Log the prompt template ID and version with every call.
 
 ## Structured output
@@ -75,13 +75,16 @@ result = llm.generate_structured(prompt=triage_prompt.render(ticket=ticket_text)
 - Cap iterations, tokens, wall time and spend per run.
 - **Human in the loop** for any irreversible or high-impact action (sending emails externally, payments, deleting data, production changes). The agent proposes; a human approves.
 - Log every tool call with inputs (masked), outputs, duration and outcome.
-- MCP servers: authenticate clients, scope tools per user, validate inputs, and treat tool results returned to the model as untrusted.
+- Do not combine private-data access, untrusted content and an outbound channel (email, web request, file write) in one agent without human approval on the outbound step.
+- MCP servers: validate every input and treat tool results returned to the model as untrusted. Over HTTP, follow the current MCP authorization spec (revision 2026-07-28 at `modelcontextprotocol.io/specification`): OAuth 2.1 with PKCE, serve Protected Resource Metadata, send the `resource` parameter, accept only tokens issued for your server (audience check), never pass a client token through to another API, and return 403 with `insufficient_scope` rather than widening access. Over stdio, take credentials from the environment, not the protocol.
 
 ## Security and safety
 
+- Map the feature against the OWASP Top 10 for LLM Applications (2025 edition) and, for agents, the OWASP Top 10 for Agentic Applications (2026): prompt injection, sensitive information disclosure, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, unbounded consumption.
 - **Prompt injection**: content from users, documents, web pages, emails and tool outputs may contain instructions. Mitigations: keep privileged instructions in system prompts; delimit untrusted content; never let retrieved text grant permissions; validate outputs; restrict tools; require approval for sensitive actions; run injection test cases in evals.
 - **Data protection**: mask personal data and secrets before sending to providers unless the provider is approved for that data class; respect data residency; disable provider training on your data (enterprise agreements, zero data retention where needed).
-- **Output safety**: moderation or classifier checks for user-facing generation where relevant; HTML-escape rendered output; never execute generated code outside a sandbox.
+- **Output safety**: moderation or classifier checks for user-facing generation where relevant; HTML-escape rendered output; never execute generated code outside a sandbox. Put no secrets in prompts: assume the system prompt can be extracted.
+- **Transparency**: tell users they are interacting with AI and label generated content (EU AI Act Article 50 applies from 2026-08-02; confirm scope and the high-risk timeline, currently 2027-12-02 for Annex III systems, with legal).
 - **Supply chain**: pin model versions and SDKs; verify open-weight models' source and licence; scan downloaded model files (avoid untrusted pickle-based weights; prefer safetensors).
 
 ## Evaluation
@@ -92,10 +95,10 @@ No LLM feature ships without evals.
 2. **Define metrics** per task:
    - Classification and extraction: accuracy, precision, recall, F1, exact match per field.
    - RAG: retrieval recall@k and MRR; answer faithfulness (grounded in context), answer relevance, citation correctness.
-   - Generation: rubric-based LLM-as-judge with a calibrated judge prompt, plus human review on a sample.
+   - Generation: rubric-based LLM-as-judge with a calibrated judge prompt, plus human review on a sample. Use a judge model different from the generator, randomise answer order in pairwise comparisons, and report judge agreement with at least 50 human labels before trusting it.
    - Safety: injection success rate, refusal correctness, PII leakage rate.
    - Operational: latency p50/p95, tokens and cost per request.
-3. **Run evals in CI** on prompt, model, retrieval or code changes; block merges on regressions beyond agreed thresholds.
+3. **Run evals in CI** on prompt, model, retrieval or code changes; run each case 3 to 5 times at production temperature, gate on pass rate rather than a single run, and block merges on regressions beyond agreed thresholds.
 4. **Monitor in production**: sample live traffic for offline grading, collect user feedback, track drift.
 
 Tools: promptfoo, DeepEval, Ragas, OpenAI Evals, LangSmith, Langfuse, Arize Phoenix, Vertex AI evaluation, or a simple pytest harness.
@@ -115,7 +118,7 @@ Budget the context window in code, summarise older turns, retrieve long-term mem
 
 ## Observability
 
-Log or trace per call: request ID, feature, prompt template version, model and version, input and output token counts, latency, cost, finish reason, tool calls, validation result, eval or feedback score. Mask personal data in stored prompts and completions and apply retention rules. Use OpenTelemetry GenAI semantic conventions where supported.
+Log or trace per call: request ID, feature, prompt template version, model and version, input and output token counts, latency, cost, finish reason, tool calls, validation result, eval or feedback score. Mask personal data in stored prompts and completions and apply retention rules. Use the OpenTelemetry GenAI semantic conventions (now maintained in the `open-telemetry/semantic-conventions-genai` repository; check their stability level before depending on attribute names).
 
 ## Testing
 

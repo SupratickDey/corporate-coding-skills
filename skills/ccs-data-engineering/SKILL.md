@@ -45,7 +45,8 @@ Rules:
 - Keep a full-refresh path that is tested and documented.
 
 ### Schema contracts
-- Define schemas explicitly (dbt/Dataform model contracts, Avro/Protobuf for streams, JSON Schema for files). Do not rely on autodetect in production.
+- Define schemas explicitly (dbt/Dataform model contracts, Avro/Protobuf for streams, JSON Schema for files, a data contract in the Open Data Contract Standard YAML for cross-team products). Do not rely on autodetect in production.
+- A contract names the owner, grain, schema, freshness SLA, quality rules and classification, lives in the repository, and a CI check fails when a change breaks it.
 - Additive changes (new nullable columns) are allowed; breaking changes (rename, type change, drop) need versioning and consumer sign-off.
 - Validate source data against the contract at ingestion; quarantine bad records in a dead-letter table with the error reason instead of failing the whole load or silently dropping them.
 
@@ -71,7 +72,7 @@ Every model has tests. Minimum set:
 | `unique` | Primary keys, business keys per grain |
 | `accepted_values` | Status and enum columns |
 | `relationships` | Foreign keys to dimensions |
-| Row count and freshness | Every source and mart (alert if stale or volume deviates sharply) |
+| Row count and freshness | Every source and mart: alert when stale past the SLA or when daily volume leaves an agreed band around the trailing 28-day median (for example 30 percent) |
 | Reconciliation | Totals between layers or against the source system (sums, counts) for critical metrics |
 | Custom business rules | Non-negative amounts, end date after start date, percentages between 0 and 100 |
 
@@ -82,11 +83,13 @@ Every model has tests. Minimum set:
 ## Orchestration
 
 - DAGs are code in the repo, reviewed and tested (DAG import test in CI).
-- Tasks are idempotent, atomic and parameterized by logical date, never by "now".
+- Tasks are idempotent, atomic and parameterized by the run's logical date or data interval (Airflow `logical_date`, Dagster partitions), never by `now()`.
 - Retries with backoff for transient errors; alerting on final failure to the owning team.
 - Sensors and dependencies on data availability (partition exists, upstream success), not on wall-clock guesses.
 - No heavy processing on the orchestrator workers; push compute to the warehouse, Spark, Dataflow or containers.
-- Backfills: run through the orchestrator with explicit date ranges, in batches, with cost estimates first.
+- Backfills: run through the orchestrator with explicit date ranges, in batches, with cost estimates first; cap concurrency so a backfill cannot starve scheduled runs.
+- Credentials come from workload identity or a secret manager, never from files in the repo; one service account per pipeline with least privilege.
+- Observability: emit run duration, rows read and written, freshness lag and failure counts per task; every alert links to a runbook and names an owner.
 
 ## Streaming
 

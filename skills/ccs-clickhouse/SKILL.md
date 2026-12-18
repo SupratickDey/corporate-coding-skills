@@ -33,7 +33,7 @@ The sorting key is the most important design decision. It determines on-disk ord
 - Put the columns used in the most selective and most frequent `WHERE` clauses first.
 - Keep the primary key short (a prefix of `ORDER BY` via `PRIMARY KEY` when the sort key is long).
 - Time usually appears after tenant and type, not first, unless queries are always time-range scans across all tenants.
-- Validate with `EXPLAIN indexes = 1` that granules are skipped.
+- Validate with `EXPLAIN indexes = 1` that granules are skipped; add data-skipping indexes (`minmax`, `bloom_filter`) only for filters outside the key, and re-check with the same `EXPLAIN`.
 
 ## Partitioning
 
@@ -47,7 +47,7 @@ The sorting key is the most important design decision. It determines on-disk ord
 - `DateTime`/`DateTime64(3, 'UTC')` with explicit time zone; `Date` for days.
 - Avoid `Nullable` unless semantically needed (it adds storage and overhead); use defaults instead.
 - `Enum8/16` for fixed sets known at design time.
-- `JSON` type (new implementation) or `Map`/`Tuple` for semi-structured data; extract hot fields into typed columns or materialized columns.
+- `JSON` type (production ready from ClickHouse 25.3; do not use it on older versions) or `Map`/`Tuple` for semi-structured data. Declare type hints for known paths (`JSON(user.id UInt64, SKIP debug)`), keep `max_dynamic_paths` at the default 1024 unless measured, and extract hot fields into typed or materialized columns. If a payload is only stored and read whole, use `String`.
 - Codecs for specific columns: `Delta`/`DoubleDelta` + `ZSTD` for timestamps and monotonic counters, `Gorilla` for floats in metrics, `ZSTD(3)` as a general default for large strings.
 
 ```sql
@@ -76,7 +76,7 @@ SETTINGS index_granularity = 8192;
 - When clients cannot batch, enable **async inserts** (`async_insert = 1`, `wait_for_async_insert = 1` for durability) or buffer in Kafka and use the Kafka table engine or ClickPipes.
 - Insert deduplication: replicated and cloud tables deduplicate identical retried blocks; use `insert_deduplication_token` for idempotent retries.
 - Load from object storage with the `s3` table function or `S3Queue` engine; use Parquet/Native formats for efficiency.
-- Do not use `ALTER TABLE ... UPDATE/DELETE` mutations for routine changes; they rewrite parts. Use `ReplacingMergeTree`, lightweight deletes (`DELETE FROM`) sparingly, or TTL.
+- Do not use `ALTER TABLE ... UPDATE/DELETE` mutations for routine changes; they rewrite whole columns of parts. Use `ReplacingMergeTree`, lightweight `DELETE FROM` sparingly, or TTL. Lightweight `UPDATE` is beta and meant for changes to up to about 10 percent of a table; batch statements and test it before relying on it in production.
 
 ## Materialized views and projections
 
@@ -112,13 +112,13 @@ SETTINGS index_granularity = 8192;
 
 - Separate users and roles per application and team with least privilege (`GRANT SELECT ON analytics.* TO role_bi`); row policies for tenant isolation (`CREATE ROW POLICY ... USING tenant_id = ...`).
 - TLS for all client connections; IP allow-lists or private endpoints.
-- Passwords stored as SHA-256 or bcrypt hashes in user config; service credentials from a secret manager.
+- Prefer SQL-driven access control (`CREATE USER`, `CREATE ROLE`, `GRANT`) kept in migrations over hand-edited XML. Passwords are stored only as SHA-256 or bcrypt hashes; service credentials come from a secret manager.
 - Settings profiles with readonly mode for BI users.
 
 ## Monitoring
 
 - `system.query_log` (slow and heavy queries), `system.parts` (part counts per partition), `system.merges`, `system.mutations`, `system.replication_queue`, `system.errors`, `system.asynchronous_metrics`.
-- Alert on: parts per partition growing (over 300), replication lag, failed mutations, disk usage, memory limit errors, query error rate.
+- Alert on: active parts per partition above 300 (inserts are delayed at 1000 and rejected with `Too many parts` at 3000 by default), replication lag, failed mutations, disk usage, memory limit errors, query error rate.
 
 ## Schema migrations
 

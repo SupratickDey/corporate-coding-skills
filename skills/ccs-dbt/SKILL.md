@@ -7,6 +7,12 @@ description: dbt standard - staging, intermediate and marts layers, sources, mat
 
 dbt turns SQL transformations into a tested, documented, version-controlled software project. These rules follow dbt Labs' best practice guides. Also load `ccs-data-modeling` (grain, facts, dimensions, SCDs), `ccs-sql`, `ccs-data-engineering` and the warehouse skill (`ccs-bigquery-dataform`, `ccs-snowflake`, `ccs-clickhouse`).
 
+## Version and baseline
+
+- Pin the dbt version (`dbt-core==1.12.*` plus the adapter, or the current dbt v2 release) in `requirements.txt` or the container image, and the same in CI and production. Each minor is supported for one year: v1.11 is critical-fixes-only until 2026-12-18 and v1.10 is unsupported (check `docs.getdbt.com/docs/dbt-versions/core`).
+- Treat deprecation warnings as failures in CI: `dbt parse --no-partial-parse --warn-error-options '{"error": ["Deprecations"]}'`.
+- Pin every package in `packages.yml` (`version:` or git `revision:`) and commit `package-lock.yml`.
+
 ## Project structure
 
 ```
@@ -45,16 +51,15 @@ analyses/                  ad hoc analyses (compiled, not run)
 | Intermediate `int_` | ephemeral or view | Purpose-built transformations (joins, pivots, re-graining); not exposed to end users |
 | Marts `fct_`, `dim_` | table or incremental | Business-defined entities and processes; wide, documented, tested, contracted; exposed to BI and consumers |
 
-- Models reference other models only with `{{ ref() }}` and sources with `{{ source() }}`. Never hardcode database or schema names.
-- Dependencies flow staging to intermediate to marts. Marts do not reference other marts' intermediate models across domains without a documented reason.
+- Reference models only with `{{ ref() }}` and sources with `{{ source() }}`; never hardcode database or schema names.
+- Dependencies flow staging to intermediate to marts; no cross-domain references to another domain's intermediate models without a documented reason.
 
 ## Model style
 
 - One CTE per referenced model at the top (`with orders as (select * from {{ ref('stg_shop__orders') }})`), then logical CTEs, then `final`, then `select * from final`.
 - Explicit column lists in logical CTEs and final output.
 - Standard column naming in staging: primary keys `<entity>_id`, booleans `is_`/`has_`, timestamps `<event>_at` in UTC, dates `<event>_date`, money in minor units or explicit currency columns.
-- Keep Jinja minimal and readable; logic belongs in SQL. Macros for repeated patterns, documented with arguments.
-- SQLFluff with the dbt templater in CI.
+- Keep Jinja minimal; logic belongs in SQL. Macros only for repeated patterns, documented with arguments. SQLFluff with the dbt templater in CI.
 
 ```sql
 with
@@ -111,15 +116,24 @@ where updated_at >= (select timestamp_sub(max(updated_at), interval 3 day) from 
 {% endif %}
 ```
 
-- Always define `unique_key` when using `merge`/`delete+insert`; choose the strategy per adapter: BigQuery `merge` or `insert_overwrite` (partition replacement, cheaper), Snowflake `merge` or `delete+insert`, Databricks `merge` or `replace_where`, ClickHouse `delete+insert` or `append` with ReplacingMergeTree, Postgres/Redshift `delete+insert`/`merge`. Consider the `microbatch` strategy for large time-series models.
-- Include a lookback window for late-arriving data; keep incremental predicates prunable.
-- `on_schema_change` set deliberately (`fail` for contracted models).
-- Full refresh must work and be tested periodically (`dbt build --full-refresh -s model` in a scheduled job or before major releases).
+- Always define `unique_key` with `merge`/`delete+insert`. Strategy per adapter: BigQuery `merge` or `insert_overwrite` (cheaper partition replacement), Snowflake `merge` or `delete+insert`, Databricks `merge` or `replace_where`, ClickHouse `delete+insert` or `append` with ReplacingMergeTree, Postgres/Redshift `delete+insert`/`merge`. Use `microbatch` (dbt 1.9+) for large time-series models.
+- Include a lookback window for late data (the example above uses BigQuery syntax) and keep predicates prunable.
+- Set `on_schema_change` deliberately (`fail` for contracted models).
+- Test `dbt build --full-refresh -s model` on a schedule or before major releases.
 
 ## Snapshots
 
-- Use snapshots for SCD Type 2 history of mutable source tables; `timestamp` strategy when a reliable `updated_at` exists, otherwise `check` with explicit columns.
-- Snapshot raw sources (or light staging), not marts; snapshots are not rebuilt, so protect them.
+- Use snapshots for SCD Type 2 history of mutable source tables; `timestamp` strategy when a reliable `updated_at` exists, otherwise `check` with explicit `check_cols`.
+- Define new snapshots in YAML (dbt 1.9+) and set `hard_deletes: invalidate` so deleted source rows close their validity range:
+
+```yaml
+snapshots:
+  - name: snp_customers
+    relation: ref('stg_app__customers')
+    config: { schema: snapshots, unique_key: customer_id, strategy: check, check_cols: [segment, country_code], hard_deletes: invalidate }
+```
+
+- Snapshot raw sources (or light staging), not marts. Snapshots cannot be rebuilt from sources, so give the schema its own restricted role, back it up, and never `--full-refresh` it.
 
 ## Tests
 
@@ -129,9 +143,9 @@ Minimum per model:
 - Enums: `accepted_values`.
 - Business rules: `dbt_utils.expression_is_true`, `dbt_expectations` tests (ranges, row counts, recency).
 - Sources: freshness thresholds (`warn_after`, `error_after`) and key tests.
-- **Unit tests** (dbt 1.8+) for complex SQL logic (case statements, window functions, date logic) with mocked inputs and expected outputs.
+- **Unit tests** (dbt 1.8+) for complex SQL logic (case statements, window functions, date logic) with mocked inputs and expected outputs. Run them in dev and CI only: `dbt build --exclude-resource-type unit_test` in production.
 - Severity: `error` for keys and contracts; `warn` with thresholds (`warn_if`, `error_if`) for data quality signals.
-- Store failures (`--store-failures`) for triage; use elementary or dbt Cloud for monitoring test history.
+- Store failures (`--store-failures`) for triage; use elementary or the dbt platform for test history.
 
 ```yaml
 models:
@@ -174,7 +188,7 @@ unit_tests:
 
 ## Contracts, versions and access
 
-- Enforce **model contracts** on public marts (column names, data types, constraints). An enforced contract must declare every column the model returns, with adapter-specific `data_type` names.
+- Enforce **model contracts** on public marts (column names, data types, constraints). An enforced contract must declare every column the model returns, with adapter-specific `data_type` names. Constraints are ignored on views (dbt warns), so contracted marts are `table` or `incremental`.
 - Since dbt 1.10, pass generic test arguments under `arguments:` (required in dbt Fusion).
 - Use **model versions** for breaking changes to contracted models, with a deprecation date on old versions.
 - Set `access: public | protected | private` and groups for multi-team projects; use dbt Mesh (cross-project refs) for large organisations.
@@ -183,24 +197,23 @@ unit_tests:
 
 - Every model and column documented in YAML; use doc blocks for shared definitions.
 - Owners and tiers in `meta`; exposures for dashboards, ML models and applications that depend on marts, so impact analysis covers downstream consumers.
-- Publish docs (`dbt docs generate` or dbt Cloud Explorer) and push metadata to the catalog (see `ccs-metadata-management`).
+- Publish docs (`dbt docs generate` or the dbt platform catalog) and push metadata to the data catalog (see `ccs-metadata-management`).
 
 ## Environments and CI/CD
 
 - Targets: `dev` (per-developer schema, for example `dbt_<user>`), `ci` (ephemeral schema per PR), `prod`.
 - Credentials from secret environment variables (`{{ env_var('DBT_ENV_SECRET_SNOWFLAKE_PRIVATE_KEY') }}`; the `DBT_ENV_SECRET_` prefix makes dbt scrub values from logs), using key-pair or OAuth rather than passwords; never committed in `profiles.yml`.
-- **Slim CI** on every PR: `dbt build --select state:modified+ --defer --state <prod-manifest>` so only changed models and their children build, deferring unchanged parents to production.
+- **Slim CI** on every PR: `dbt build --select state:modified+ --defer --state <prod-manifest>` so only changed models and their children build, deferring unchanged parents to production. Add `--empty` (zero-row build) to validate compilation and contracts cheaply, and `dbt clone` to seed the CI schema from production.
 - Production runs via dbt Cloud jobs or an orchestrator (Airflow with Cosmos, Dagster, Prefect) using `dbt build` (runs, tests, snapshots, seeds in DAG order) with selectors per schedule.
-- Run `dbt source freshness` before downstream models.
+- Run `dbt source freshness` before downstream models; fail the job when a source is past `error_after`.
+- Developer and CI credentials never write to production schemas.
 - Lint with SQLFluff and `dbt-project-evaluator` to enforce structure rules.
 
 ## Performance
 
-- Materialize heavy, reused logic as tables; keep views light.
-- Use incremental models for large facts; partition and cluster per warehouse.
+- Materialize heavy, reused logic as tables; keep views light; use incremental models for large facts, partitioned and clustered per warehouse.
 - Avoid deeply chained ephemeral models (they inline into huge queries).
-- Monitor model run times (`run_results.json`, dbt Cloud, elementary) and optimise the slowest models first.
-- Set `threads` according to warehouse capacity.
+- Monitor run times (`run_results.json`, elementary) and optimise the slowest models first; set `threads` to warehouse capacity.
 
 ## Semantic layer
 

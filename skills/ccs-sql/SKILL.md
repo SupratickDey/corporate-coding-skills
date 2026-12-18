@@ -9,7 +9,7 @@ SQL is code: formatted, reviewed, tested and versioned. For schema design and mi
 
 ## Tooling
 
-- SQLFluff with the correct dialect (`postgres`, `mysql`, `tsql`, `oracle`, `bigquery`, `snowflake`, `clickhouse`) and templater (`dbt`, `jinja`) in pre-commit and CI.
+- SQLFluff (pin the version, currently 4.x) with the correct dialect (`postgres`, `mysql`, `tsql`, `oracle`, `bigquery`, `snowflake`, `clickhouse`) and templater (`dbt`, `jinja`) in pre-commit and CI; commit a `.sqlfluff` file so editors and CI agree.
 - SQL files live in the repository (migrations, views, dbt/Dataform models, query files for applications); no SQL edited only in production consoles.
 
 ## Formatting
@@ -61,6 +61,8 @@ limit 100;
 - **Qualify columns** with table aliases when more than one table is involved.
 - **Filter early**: push predicates into the earliest CTE; filter on partition/clustering/index columns.
 - **Sargable predicates**: do not wrap indexed columns in functions (`where date(created_at) = ...` prevents index use; use a range on `created_at`).
+- **Half-open ranges for timestamps**: `ts >= :start and ts < :end`, never `between` (it includes the upper bound, so midnight rows count twice across adjacent windows).
+- **Guard division**: `numerator / nullif(denominator, 0)` (or `safe_divide` on BigQuery); a zero denominator otherwise fails the whole query on PostgreSQL and SQL Server (MySQL silently returns NULL).
 - **`union all` not `union`** unless deduplication is required.
 - **Deterministic ordering**: `order by` with a unique tiebreaker when results feed pagination or "latest" logic.
 - **Avoid `distinct` as a fix for duplicate rows** caused by join fan-out; fix the join or aggregate first.
@@ -103,7 +105,7 @@ where rn = 1;
 - Dynamic identifiers (table, column, sort direction) only from an allow-list in application code, or quoted with the database's identifier-quoting function (`quote_ident`, `QUOTENAME`).
 - In stored procedures, never build dynamic SQL by concatenating parameters; use `sp_executesql` with parameters, `EXECUTE ... USING` (PostgreSQL), or bind variables (Oracle).
 - Least privilege database roles per application; no application connects as owner or superuser.
-- Do not select personal data you do not need; mask in views for analysts.
+- Do not select personal data you do not need; mask in views for analysts. Never log bound parameter values for queries that touch personal data.
 
 ## Transactions and locking
 
@@ -115,7 +117,7 @@ where rn = 1;
 
 - Read the plan: `explain (analyze, buffers)` (PostgreSQL), `explain analyze` (MySQL 8), actual execution plans (SQL Server), `dbms_xplan` (Oracle), query profile (warehouses).
 - Look for sequential scans on large tables, nested loops over large inputs, sorts spilling to disk, row estimate mismatches (update statistics).
-- Paginate with keyset pagination (`where (created_at, id) < (:last_created_at, :last_id) order by created_at desc, id desc limit 50`) instead of large offsets.
+- Paginate with keyset pagination (`where (created_at, id) < (:last_created_at, :last_id) order by created_at desc, id desc limit 50`) instead of large offsets. Row-value comparison works on PostgreSQL and MySQL 8; on SQL Server and Oracle expand it to `created_at < :c or (created_at = :c and id < :i)`.
 - Avoid correlated subqueries over large sets when a join or window function works.
 - Use `exists` for existence checks rather than `count(*) > 0`.
 
@@ -132,7 +134,7 @@ where rn = 1;
 | Upsert | `insert ... on conflict do update` | `insert ... on duplicate key update` | `merge` (with care) or update-then-insert in a transaction | `merge` |
 | Limit | `limit n offset m` | `limit m, n` | `offset m rows fetch next n rows only` / `top` | `fetch first n rows only` |
 | Timestamps | `timestamptz` | `datetime(6)` in UTC or `timestamp` | `datetime2`, `datetimeoffset` | `timestamp with time zone` |
-| Booleans | `boolean` | `tinyint(1)` / `boolean` alias | `bit` | `number(1)` or `boolean` (23ai) |
+| Booleans | `boolean` | `tinyint(1)` / `boolean` alias | `bit` | `number(1)` or `boolean` (23ai and later, including 26ai) |
 | String concat | `\|\|` | `concat()` | `+` or `concat()` | `\|\|` |
 | Identifier quoting | `"name"` | `` `name` `` | `[name]` | `"NAME"` |
 

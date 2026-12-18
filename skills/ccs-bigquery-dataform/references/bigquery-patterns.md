@@ -144,7 +144,7 @@ where abs(mart.v - stg.v) > 0.001 * stg.v
 ## 9. Dataform unit test
 
 ```sqlx
-config { type: "test", dataset: "fct_daily_revenue" }
+config { type: "test", dataset: ["mart_commerce", "fct_daily_revenue"] }   // name only works for tables in the default schema
 
 input "fct_orders" {
   select "o1" as order_id, "t1" as tenant_id, timestamp("2026-12-01 10:00:00") as order_ts, 1000 as total_amount_minor union all

@@ -18,8 +18,8 @@ Detail moved from the main skill.
 | BigQuery | Partition facts by event date; cluster by the most filtered dimension keys; consider nested and repeated fields for header-line structures in OBTs; keep dimensions as small tables (broadcast joins) |
 | Snowflake | Rely on natural load ordering; add clustering keys only for very large facts with poor pruning; transient tables for staging |
 | ClickHouse | Prefer denormalised OBTs or dictionaries for dimension lookups (`dictGet`); `ORDER BY` on common filters; star joins work best with small right-hand dimensions |
-| Databricks | Delta tables with liquid clustering or Z-ordering on filter keys; `MERGE` for SCD2; constraints are informational, so test them |
-| Redshift | Distribution style `ALL` for small dimensions, `KEY` on the main join key for large facts, sort keys on dates |
+| Databricks | Delta tables with liquid clustering (automatic liquid clustering needs predictive optimization) instead of partitioning or `ZORDER` on new tables; `MERGE` for SCD2; constraints are informational, so test them |
+| Redshift | Start with `DISTSTYLE AUTO` (automatic table optimization); explicit `ALL` for small dimensions that cannot be collocated, `KEY` on the shared join key of the fact and largest dimension (high cardinality, low skew), sort keys on dates |
 
 
 ## SCD types 4 to 7

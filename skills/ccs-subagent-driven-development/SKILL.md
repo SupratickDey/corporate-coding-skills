@@ -7,17 +7,21 @@ description: Running plans through subagents in one checkout - scratchpad, ledge
 
 An orchestrator plans, dispatches and verifies; subagents do focused work with fresh context. All of them work in **one checkout** and coordinate through **files in one git-ignored scratchpad**, never through pasted text or per-agent copies of the repository. The orchestrator's context is the scarce resource: it holds rulings and status lines, while briefs, reports and diffs stay on disk. Adapted from the Superpowers subagent-driven-development method (see `docs/REFERENCES.md`).
 
+## When to use
+
+Plans with two or more tasks when the agent can dispatch subagents; work that may outlive a context compaction; several read-only investigations that can run at once. Not for a single small change.
+
 ## Core rules
 
-1. **One checkout per piece of work, not per agent.** Work on a feature branch in the existing checkout. No clone, `git worktree` or `isolation: worktree` per subagent (in Claude Code that setting by default branches from the default branch, not your `HEAD`). One extra worktree for the whole piece of work only when the human asks or the main checkout must stay usable during a long run.
-2. **One scratchpad per task**: `SCRATCH=$(bash <skill-dir>/scripts/scratchpad.sh TASK_SLUG)`, run by absolute path from the project's working tree (or with `-C <repo>`). It holds `ledger.md`, `constraints.md`, briefs, reports and review packages. Add `.agent-scratch/` to `.dockerignore` before building images.
+1. **One checkout per piece of work, not per agent.** Work on a feature branch in the existing checkout. No clone, `git worktree` or `isolation: worktree` per subagent (in Claude Code that setting by default branches from the default branch, not your `HEAD`). One extra worktree for the whole piece of work only when the human asks or the main checkout must stay usable during a long run; base it on the current `HEAD`, run every task in it, and remove it at the end.
+2. **One scratchpad per task**: `SCRATCH=$(bash <skill-dir>/scripts/scratchpad.sh TASK_SLUG)`, run by absolute path from the project's working tree (or with `-C <repo>`). It holds `ledger.md`, `constraints.md`, briefs, reports and review packages. Never run it from inside the skill directory (it may be its own git clone), never read or write another task's scratchpad, and add `.agent-scratch/` to `.dockerignore` before building images.
 3. **Files, not pastes.** Briefs and reports are files; a dispatch is a few lines naming the brief path; a reply is a status block of at most 10 lines.
 4. **Constraints once.** Global constraints (exact values, interfaces, definition of done, standards) live in `$SCRATCH/constraints.md`; every brief references it by path instead of copying it.
 5. **Implementers run one at a time.** Parallel dispatch only for read-only work, or for writers on disjoint, listed files under "Parallel work".
-6. **Subagents do not dispatch subagents.** State it in every brief; the shipped agents have no `Agent` tool. For built-in agents, set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` if nesting must be off.
+6. **Subagents do not dispatch subagents.** State it in every brief; the shipped agents have no `Agent` tool, and custom agents should omit `Agent` from `tools` or list it in `disallowedTools`. For built-in agents, set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` if nesting must be off.
 7. **The ledger is the source of truth.** Append a line after every dispatch, review, fix round and ruling. After compaction trust `ledger.md` and `git log`, and never re-dispatch a task marked complete.
 8. **Every task gets a fresh reviewer**; self-review never replaces it.
-9. **Name the model and bound the run for every dispatch** (roles table below).
+9. **Name the model and bound the run for every dispatch** (roles table below); an omitted model inherits the orchestrator's, often the most expensive.
 10. **Stop and ask only for** irreversible or destructive operations, security-sensitive actions, unauthorised side effects outside the checkout (push to a shared branch, merge, publish, deploy), or a plan so broken that every option is a guess. Decide everything else and record the ruling (`ccs-critical-analysis`).
 
 ## When to delegate
@@ -46,7 +50,7 @@ A run that hits `maxTurns` returns partial output; resume it or split the task, 
 ## Orchestrator context budget
 
 - Read a report's status block only: `head -n 10 "$SCRATCH/task-3-report.md"`. Open other sections only when a decision needs them.
-- Check progress with `bash <skill-dir>/scripts/ledger-status.sh "$SCRATCH"` (counts, next pending task, open rulings, last lines) instead of reading the whole ledger.
+- Check progress with `bash <skill-dir>/scripts/ledger-status.sh "$SCRATCH"` (task counts, next pending task, rulings, last lines) instead of reading the whole ledger.
 - Never read review packages or diffs yourself unless adjudicating a specific finding; reviewers read them.
 - After compaction, invoke this skill again (only the start of an invoked skill may survive compaction), then run `ledger-status.sh`.
 - Filter command output and read by line range (`ccs-token-efficiency`).

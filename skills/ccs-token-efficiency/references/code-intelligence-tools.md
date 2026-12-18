@@ -1,6 +1,6 @@
 # Code-intelligence and token-saving tools
 
-Optional tools that automate the rules in `../SKILL.md`. They are examples, not endorsements. Every one needs the adoption checks in the skill (data review, freshness, one-checkout fit, licence, measured benefit) before use on company code. Feature descriptions below come from each project's own documentation as reviewed in December 2026; savings figures are the vendors' claims, not measurements by this library.
+Optional tools that automate the rules in `../SKILL.md`. They are examples, not endorsements. Every one needs the adoption checks in the skill (data review, freshness, one-checkout fit, licence, measured benefit) before use on company code. Feature descriptions below come from each project's own documentation as reviewed in December 2026 (telemetry and update behaviour change between versions: re-check the pinned version's documentation); savings figures are the vendors' claims, not measurements by this library.
 
 ## Techniques and the tools that automate them
 
@@ -17,11 +17,11 @@ Optional tools that automate the rules in `../SKILL.md`. They are examples, not 
 
 | Tool | What it does | Data and operations notes |
 | --- | --- | --- |
-| Tokenade | Local CLI between the agent and its tools: output filtering, read deduplication, code navigation (search, map, skeleton, impact) | Its documentation states it sends a usage record per compaction (token counts, agent, model, program name) for plan metering; check the licence and plan terms and review that telemetry before use |
-| codegraph | Pre-indexed code knowledge graph (Tree-sitter, SQLite) served over MCP, re-indexed incrementally on file changes | Local index in a `.codegraph/` directory; its installer can edit global agent instruction and permission files, so review those changes |
+| Tokenade | Local CLI between the agent and its tools: output filtering, read deduplication, code navigation (search, map, skeleton, impact) | Version 2.x documents no telemetry (1.x reported usage counts to meter paid plans, so pin 2.x); it checks GitHub Releases daily and installs updates automatically, so pin the version and disable auto-update (`TOKENADE_NO_AUTO_UPDATE=1` or `tokenade upgrade --off`) |
+| codegraph | Pre-indexed code knowledge graph (Tree-sitter, SQLite) served over MCP, re-indexed incrementally on file changes | Local index in `.codegraph/`; sends anonymous daily usage statistics unless disabled (`codegraph telemetry off`, `CODEGRAPH_TELEMETRY=0` or `DO_NOT_TRACK=1`); its installer edits agent MCP config and instruction files and sets Claude Code auto-allow permissions unless run with `--no-permissions`, so review those changes |
 | code-review-graph | Tree-sitter graph over MCP built for review: blast-radius analysis, minimal review set, review-delta and PR review workflows | Local SQLite graph; hooks update it on edits and commits; optional embeddings for semantic search |
 | Serena | MCP toolkit that drives real language servers: find symbol, find references, implementations, diagnostics, symbol-level edits | Local; needs each language's server installed; tool names can collide with other MCP servers |
-| tokensave | Rust MCP server with a semantic code graph, impact analysis and edit primitives; single binary, many languages | Local libSQL index; some versions document per-agent worktrees for multi-agent work, which this library does not use: keep agents on one checkout with sequential writers |
+| tokensave | Rust MCP server with a semantic code graph, impact analysis and edit primitives; single binary, many languages | Local libSQL index; uploads a usage counter and makes version and pricing checks unless disabled (`tokensave disable-upload-counter`, `TOKENSAVE_TELEMETRY=off` or `DO_NOT_TRACK=1`); its docs assume one worktree per agent, which this library does not use: keep agents on one checkout with sequential writers |
 | claude-context | Hybrid BM25 and vector code search over MCP with incremental (Merkle tree) re-indexing | Requires an embedding provider and a vector database; with the default hosted providers, code chunks leave the machine, so use local providers (for example a local embedding model and a self-hosted vector database) or get approval for the data class |
 
 ## Evaluation procedure

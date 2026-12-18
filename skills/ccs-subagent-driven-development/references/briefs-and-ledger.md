@@ -94,6 +94,7 @@ Read <scratchpad>/constraints.md.
 - Standards: <ccs-* skills that apply, for example ccs-python, ccs-test-driven-development>
 
 ## Rules
+- BASE: <sha recorded before dispatch>; self-review with `git diff BASE..HEAD`.
 - Work in the current checkout on the current branch: <absolute path>. Do not clone, create a worktree or switch branches.
 - Do not dispatch subagents, including reviewers; review happens after your report.
 - If anything is unclear, return NEEDS_CONTEXT with your questions instead of guessing.

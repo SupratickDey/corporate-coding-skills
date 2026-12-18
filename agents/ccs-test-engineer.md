@@ -1,7 +1,7 @@
 ---
 name: ccs-test-engineer
 description: Test specialist that writes and fixes automated tests. Use to add missing tests, reproduce a bug with a failing test, or fix flaky tests per ccs-test-driven-development.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: inherit
 maxTurns: 60
 ---

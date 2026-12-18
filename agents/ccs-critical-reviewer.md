@@ -1,7 +1,7 @@
 ---
 name: ccs-critical-reviewer
 description: Independent read-only adversarial reviewer for plans, designs, decisions and LLM suggestions. Use before Standard or Deep decisions or when a suggestion needs challenging; returns a verdict, claim ledger and challenges.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
 model: inherit
 maxTurns: 40
 ---

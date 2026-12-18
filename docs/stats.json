@@ -3,7 +3,7 @@
     "skills": 67,
     "language_and_stack_skills": 26,
     "engineering_standard_skills": 41,
-    "words": 120496,
+    "words": 120698,
     "code_examples": 288,
     "checklist_items": 485,
     "rationalizations": 275,
@@ -11,20 +11,20 @@
     "skills_with_checklist_pct": 100,
     "agents_supported": 3,
     "listing_tokens_est": 2524,
-    "baseline_tokens_est": 894,
-    "avg_body_tokens_est": 2189,
+    "baseline_tokens_est": 940,
+    "avg_body_tokens_est": 2192,
     "max_body_tokens_est": 2935
   },
   "by_category": [
     {
       "category": "Engineering workflow",
       "skills": 16,
-      "words": 35647
+      "words": 35838
     },
     {
       "category": "Security, quality and compliance",
       "skills": 5,
-      "words": 11605
+      "words": 11610
     },
     {
       "category": "Architecture and design",
@@ -39,7 +39,7 @@
     {
       "category": "Data and AI",
       "skills": 8,
-      "words": 13724
+      "words": 13730
     },
     {
       "category": "Languages and frameworks",
@@ -57,9 +57,9 @@
       "name": "ccs-ai-assisted-development",
       "category": "Engineering workflow",
       "description": "Responsible use of LLMs and coding agents - approved tools, data classes, prompting, verification, subagents, untrusted input. Use when working with Claude Code, Codex, Gemini CLI or Copilot.",
-      "words": 2680,
+      "words": 2692,
       "skill_md_lines": 130,
-      "body_tokens_est": 2801,
+      "body_tokens_est": 2826,
       "reference_files": 1,
       "code_examples": 0,
       "checklist_items": 9,
@@ -291,9 +291,9 @@
       "name": "ccs-data-modeling",
       "category": "Data and AI",
       "description": "Analytical modelling - star schemas, facts, dimensions, SCDs, Data Vault, grain, conformed dimensions. Use when designing warehouse or lakehouse models.",
-      "words": 3741,
+      "words": 3747,
       "skill_md_lines": 142,
-      "body_tokens_est": 2745,
+      "body_tokens_est": 2755,
       "reference_files": 2,
       "code_examples": 10,
       "checklist_items": 7,
@@ -343,9 +343,9 @@
       "name": "ccs-edge-cases",
       "category": "Security, quality and compliance",
       "description": "Edge-case catalogue - empty and huge inputs, numbers, Unicode, time zones, files, networks, plus property, fuzz and mutation testing. Use when hardening code or tests.",
-      "words": 3175,
+      "words": 3180,
       "skill_md_lines": 146,
-      "body_tokens_est": 2749,
+      "body_tokens_est": 2759,
       "reference_files": 2,
       "code_examples": 2,
       "checklist_items": 6,
@@ -837,9 +837,9 @@
       "name": "ccs-subagent-driven-development",
       "category": "Engineering workflow",
       "description": "Running plans through subagents in one checkout - scratchpad, ledger, briefs and reports as files, review loop, parallel rules, resuming. Use when delegating multi-step work.",
-      "words": 4362,
-      "skill_md_lines": 115,
-      "body_tokens_est": 2503,
+      "words": 4484,
+      "skill_md_lines": 119,
+      "body_tokens_est": 2647,
       "reference_files": 2,
       "code_examples": 9,
       "checklist_items": 8,
@@ -915,9 +915,9 @@
       "name": "ccs-token-efficiency",
       "category": "Engineering workflow",
       "description": "Token-efficient agent work - filtered command output, structure-first reading, symbol navigation, blast-radius review, code-intelligence tools. Use when context or cost matters.",
-      "words": 1689,
+      "words": 1746,
       "skill_md_lines": 69,
-      "body_tokens_est": 1613,
+      "body_tokens_est": 1634,
       "reference_files": 1,
       "code_examples": 0,
       "checklist_items": 7,

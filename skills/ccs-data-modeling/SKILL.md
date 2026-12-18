@@ -9,7 +9,7 @@ Application databases are normalised to protect writes; analytical models make q
 
 ## When to use
 
-- Designing marts, facts and dimensions in BigQuery, Snowflake, ClickHouse, Databricks, Redshift or Postgres warehouses.
+- Designing marts, facts and dimensions in BigQuery, Snowflake, ClickHouse, Databricks, Redshift, Synapse or Postgres warehouses.
 - Translating OLTP tables into analytical models.
 - Choosing a modelling approach for a new data platform or domain.
 - Reviewing dbt or Dataform mart models for grain, keys and history handling.
@@ -75,7 +75,7 @@ Rules:
 - **Junk dimensions**: combine low-cardinality flags (gift wrap, express) into one small dimension.
 - **Outriggers**: a dimension referencing another; use sparingly.
 - **Bridge tables**: many-to-many relationships (account with multiple customers, patient with multiple diagnoses), with weighting factors to avoid double counting.
-- **Mini-dimensions**: split rapidly changing attributes (age band, credit band) off a large dimension.
+- **Mini-dimensions**: split rapidly changing attributes (age band, credit band) off a large dimension to keep SCD2 history manageable.
 
 ## Slowly changing dimensions (SCD)
 

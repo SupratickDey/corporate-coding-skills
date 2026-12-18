@@ -1,7 +1,7 @@
 ---
 name: ccs-security-reviewer
 description: Independent read-only security reviewer. Use for changes touching auth, input handling, secrets, crypto, personal data, files, external calls or dependencies; returns findings mapped to OWASP and CWE.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
 model: inherit
 maxTurns: 40
 ---

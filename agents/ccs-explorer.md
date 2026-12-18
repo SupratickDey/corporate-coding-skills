@@ -1,7 +1,7 @@
 ---
 name: ccs-explorer
 description: Fast, cheap, read-only code explorer. Use to locate code, map a module, trace callers or answer one question about the repository, returning a short cited answer and a notes file instead of file contents.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
 model: haiku
 maxTurns: 30
 ---

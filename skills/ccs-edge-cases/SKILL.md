@@ -25,7 +25,7 @@ Most production bugs live at the edges: the empty list, the 31st of the month, t
 
 - Empty: `""`, `[]`, `{}`, empty file, empty request body, zero rows returned.
 - One element; two elements (first pairwise logic); many; exactly at the limit; limit plus one.
-- Very large: maximum page size, megabyte strings, deeply nested JSON, million-row files.
+- Very large: maximum page size, megabyte strings, deeply nested JSON (recursion limits), million-row files.
 - Duplicates: repeated IDs in a batch, the same request twice, duplicate keys in JSON objects.
 - Order: unsorted input, reverse order, stable sort requirements, ties in sort keys.
 - Missing vs null vs empty vs default: `{"name": null}`, `{}`, `{"name": ""}` usually mean different things; decide and document.
@@ -119,7 +119,7 @@ Walk these four checklists in `references/extended-edge-catalogue.md`: resource 
 
 ## Finding edge cases automatically
 
-- **Property-based testing**: state properties that must hold for all inputs (round trips, invariants, idempotence, commutativity, "never negative", "sum of parts equals total") and let the framework generate inputs, including edges, and shrink failures to minimal examples. Tools: Hypothesis, fast-check, jqwik, FsCheck, proptest, Go native fuzzing and `rapid`, ScalaCheck, StreamData.
+- **Property-based testing**: state properties that must hold for all inputs (round trips, invariants, idempotence, commutativity, "never negative", "sum of parts equals total") and let the framework generate inputs, including edges, and shrink failures to minimal examples. Tools: Hypothesis, fast-check, jqwik, FsCheck and CsCheck, proptest, Go native fuzzing and `rapid`, ScalaCheck, StreamData, PropEr.
 - **Fuzzing**: for parsers, decoders and anything handling untrusted bytes (Go fuzzing, cargo-fuzz, libFuzzer, Atheris, Jazzer).
 - **Mutation testing**: checks whether tests detect changed boundaries (`<` vs `<=`): mutmut, Stryker, PIT.
 - **Boundary value analysis and equivalence partitioning**: for each range, test min, min plus one, a typical value, max minus one, max, and both just outside.

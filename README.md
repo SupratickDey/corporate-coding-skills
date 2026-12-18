@@ -9,11 +9,11 @@ Production-grade engineering standards packaged as **Agent Skills** for **Claude
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 67 | 26 | 41 | 120,496 | 288 | 485 | 275 |
+| 67 | 26 | 41 | 120,698 | 288 | 485 | 275 |
 
 | Context cost (estimated tokens) | Every turn: skill listing | Every turn: AGENTS.md baseline | Per invoked skill: average | Per invoked skill: largest |
 | --- | ---: | ---: | ---: | ---: |
-| Measured by `scripts/build_stats.py` | 2,524 | 894 | 2,189 | 2,935 |
+| Measured by `scripts/build_stats.py` | 2,524 | 940 | 2,192 | 2,935 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.
@@ -39,7 +39,7 @@ Coding agents are fast, but without guidance they default to generic habits: the
 This library fixes that by giving every agent the same playbook, written the way senior engineers actually work:
 
 - **One source of truth, three agents.** The same `SKILL.md` files work in Claude Code, Codex and Gemini CLI through the open Agent Skills format.
-- **Token budgets, enforced.** Agents see only each skill's name and description until a task needs it. Descriptions are capped at 250 characters and about 10,000 characters in total so the always-loaded skill listing stays small (Claude Code drops descriptions when the listing exceeds its budget); each skill body is capped at 12,000 characters, and the always-on baseline at 5,000. The measured cost is in the statistics below.
+- **Token budgets, enforced.** Agents see only each skill's name and description until a task needs it. Descriptions are capped at 250 characters each and 14,000 in total (about 10,000 today) so the always-loaded skill listing stays small. Claude Code sizes that listing at 1% of the context window and drops the least-used skills' descriptions when it overflows, so on small context windows also consider `skillListingBudgetFraction` or `name-only` overrides for skills you rarely use; each skill body is capped at 12,000 characters, and the always-on baseline at 5,000. The measured cost is in the statistics below.
 - **Built to be followed, not admired.** Every skill has a workflow, concrete rules, good and bad code, a verification checklist, and a table of common excuses with rebuttals.
 - **Generic and adoptable.** No company names or proprietary tools. Fork it, set your own baseline in one file, and roll it out.
 

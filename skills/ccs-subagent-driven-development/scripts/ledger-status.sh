@@ -25,10 +25,10 @@ awk '
   /^Ruling:/ { rulings++ }
   /\(deferred\)/ { deferred++ }
   /parked/ { parked++ }
-  /^Task [0-9]+:/ {
-    n = $2; sub(":", "", n)
+  /^Task +[0-9]+ *:/ {
+    n = $0; sub(/^Task +/, "", n); sub(/ *:.*/, "", n)
     if (!(n in state)) { order[++count] = n; state[n] = "pending" }
-    line = $0; sub(/^Task [0-9]+: /, "", line)
+    line = $0; sub(/^Task +[0-9]+ *: */, "", line)
     if (line ~ /^complete/) { state[n] = "complete" }
     else if (line ~ /^pending/) { if (!(n in name)) { name[n] = line; sub(/^pending - /, "", name[n]) } }
     else if (line !~ /^minor/ && state[n] != "complete") { state[n] = "in progress"; last[n] = line }
@@ -44,3 +44,4 @@ awk '
 ' "${ledger}"
 echo "Last ${tail_n} ledger lines:"
 tail -n "${tail_n}" "${ledger}"
+[[ -z "$(tail -c 1 "${ledger}")" ]] || echo

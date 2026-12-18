@@ -28,5 +28,5 @@ Run `python3 scripts/validate_skills.py` and `scripts/check_stats_fresh.sh`. CI 
 
 1. `python3 scripts/validate_skills.py` passes.
 2. `python3 scripts/build_stats.py` regenerates `docs/stats.json`, `docs/dashboard.html`, the README statistics block and the screenshots (screenshots need Playwright with Chromium).
-3. If you added a skill, add it to the routing tables in `context/STANDARDS.md` and `skills/ccs-engineering-standards/SKILL.md`, to the category map in `scripts/build_stats.py`, and to the catalog in `README.md`.
+3. If you added a skill, add it to the routing table in `skills/ccs-engineering-standards/SKILL.md`, to the category map in `scripts/build_stats.py`, and to the catalog in `README.md`.
 4. Update `CHANGELOG.md` and bump the version in all three manifests for releases.

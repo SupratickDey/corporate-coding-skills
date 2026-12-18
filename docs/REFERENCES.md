@@ -10,7 +10,9 @@ The skills in this repository are original text that distils the public standard
 - OpenAI Codex skills: https://developers.openai.com/codex/skills
 - Gemini CLI skills and extensions: https://geminicli.com/docs/cli/skills/ and https://geminicli.com/docs/extensions/reference
 - obra/superpowers, MIT License (workflow skills: planning, TDD, systematic debugging, verification; the subagent-driven-development, dispatching-parallel-agents and using-git-worktrees skills informed `ccs-subagent-driven-development`, and the receiving-code-review and requesting-code-review skills informed `ccs-review-feedback` and `ccs-code-review`, reviewed at commit 522986d): https://github.com/obra/superpowers
-- Claude Code subagents (frontmatter fields, nested spawning, `isolation: worktree`): https://code.claude.com/docs/en/sub-agents
+- Claude Code subagents (frontmatter fields, nested spawning, `isolation: worktree`, `maxTurns`, models): https://code.claude.com/docs/en/sub-agents
+- Claude Code skills (listing budget, description cap, skill content after compaction): https://code.claude.com/docs/en/skills
+- Token-saving and code-intelligence tools reviewed for `ccs-token-efficiency`: Tokenade (https://tokenade.net), codegraph (https://github.com/colbymchenry/codegraph), code-review-graph (https://github.com/tirth8205/code-review-graph), Serena (https://github.com/oraios/serena), tokensave (https://crates.io/crates/tokensave), claude-context (https://github.com/zilliztech/claude-context)
 - Karpathy-inspired coding guidelines (think before coding, simplicity, surgical changes, goal-driven execution): https://github.com/forrestchang/andrej-karpathy-skills
 - addyosmani/agent-skills (production engineering skills, anti-rationalization tables): https://github.com/addyosmani/agent-skills
 - mattpocock/skills: https://github.com/mattpocock/skills

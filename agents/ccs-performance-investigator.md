@@ -1,7 +1,7 @@
 ---
 name: ccs-performance-investigator
 description: Read-only performance and resource investigator. Use when something is slow, CPU-bound, memory-hungry, leaking, OOMKilled or expensive, to profile and locate the bottleneck following ccs-profiling and ccs-performance. Returns evidence and recommended fixes; does not change production code.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
 model: inherit
 maxTurns: 60
 ---

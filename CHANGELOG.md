@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-18
+
+### Added
+
+- `ccs-token-efficiency`: token-saving practices adopted from code-intelligence tools (Tokenade, codegraph, code-review-graph, Serena, tokensave, claude-context) and written as tool-agnostic rules: filter command output but keep failures, bound every listing, read structure before content, navigate by symbol, never re-read unchanged content, review from the blast radius, batch independent calls, send cheap work to cheap agents, and measure. Ships `scripts/run-quiet.sh` (full log on disk; short tail on success; whole output or error lines plus tail on failure; line and byte caps; stdin passthrough; no orphaned child on interrupt) and a reference comparing the tools, their data flows and an adoption procedure.
+- Agents `ccs-implementer` (standard model, 80 turns, one task per brief, status-block reply) and `ccs-explorer` (small model, read-only, 30 turns, at most 200-word cited answers).
+- `ccs-subagent-driven-development`: `scripts/ledger-status.sh` summarises progress so the orchestrator never re-reads the whole ledger; a shared `constraints.md` referenced by path from every brief; a 10-line status block at the top of every report and as every reply; a "when to delegate" table; a roles table with model and `maxTurns` per role; an orchestrator context budget; `references/orchestration-details.md` for the full procedure.
+- Token budgets in `scripts/validate_skills.py` (description at most 250 characters, all descriptions at most 14,000, SKILL.md body at most 12,000, `context/STANDARDS.md` at most 5,000, agent description at most 300) and token metrics in `scripts/build_stats.py`, the README and the dashboard.
+
+### Changed
+
+- All 67 skill descriptions rewritten as trigger-first summaries: the skill listing that loads on every turn fell from about 9,300 to about 2,500 estimated tokens, so Claude Code is far less likely to drop descriptions to fit its listing budget.
+- The always-on baseline (`context/STANDARDS.md`, shipped as `AGENTS.md`) fell from about 2,000 to about 900 estimated tokens per turn: its skill map, which duplicated the skill listing, was replaced by a pointer, and the text was tightened. It adds a "spend context deliberately" rule.
+- Ten skills over the body cap were restructured with the most important rules first and detail moved to new reference files (`ccs-critical-analysis`, `ccs-ai-assisted-development`, `ccs-context-memory-management`, `ccs-concurrency-parallelism`, `ccs-edge-cases`, `ccs-data-modeling`, `ccs-pr-review`, `ccs-code-comments-and-style`, `ccs-engineering-standards`, `ccs-subagent-driven-development`). The largest invoked skill fell from about 4,900 to about 2,900 estimated tokens; total guidance is unchanged at about 120,000 words.
+- All seven agents have `maxTurns`, the `Skill` tool so they can load the skills their briefs name, and short descriptions; the code reviewer returns the status block when asked.
+- `ccs-pr-review` reviews from the blast radius first; `ccs-ai-assisted-development` and `ccs-context-memory-management` link the token-efficiency rules.
+
 ## [1.5.0] - 2026-12-15
 
 ### Added

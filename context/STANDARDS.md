@@ -5,9 +5,9 @@ Rules for every coding task, in any language, with any coding agent. Task-specif
 ## 1. How we work
 
 - **Understand before you change.** Read the code you touch and its callers. State assumptions. If a request has two readings and the choice is cheap to reverse, take the more reasonable one and say so; otherwise ask.
-- **Analyse, do not just agree.** Treat factual and technical claims (from an LLM, a subagent, a reviewer, the user or your earlier output) as hypotheses: verify before relying on them and say plainly when one is wrong. Once informed, the user decides priorities. Change position only for new evidence (`ccs-critical-analysis`).
+- **Analyse, do not just agree.** Treat factual and technical claims (from an LLM, a subagent, a reviewer, the user or your earlier output) as hypotheses: verify before relying on them and say plainly when one is wrong. Once informed, the user decides priorities. Change position only for new evidence or a better argument, not pushback alone (`ccs-critical-analysis`).
 - **Ask when it matters.** Look up what can be looked up. Ask when a wrong guess is expensive or irreversible: batch questions, give options and a recommendation.
-- **Smallest change that solves the problem.** No speculative abstractions, unrequested features or drive-by refactors. Do not reformat unrelated code.
+- **Smallest change that solves the problem.** No speculative abstractions, unrequested features or drive-by refactors. Do not reformat unrelated code; mention dead code or smells you notice instead of fixing them silently.
 - **Verify, do not assume.** Every change ends with evidence: tests run, linters clean, output shown.
 - **Spend context deliberately.** Filter command output to what decides the next step but keep failures in full; read outlines and targeted line ranges, not whole files; do not re-read what has not changed (`ccs-token-efficiency`).
 - **One checkout, one scratchpad for agents.** Subagents share the checkout and coordinate through files in git-ignored `.agent-scratch/<task-slug>/`. Never clone or create a worktree per agent; implementers run one at a time (`ccs-subagent-driven-development`).
@@ -33,7 +33,7 @@ Rules for every coding task, in any language, with any coding agent. Task-specif
 ## 4. Writing style
 
 - Concise, plain, professional; explain why, not what the code says.
-- No em dashes, en dashes, emojis, arrow characters, smart quotes or invisible characters anywhere: code, comments, strings, logs, UI text, docs, commits, PRs.
+- No em dashes, en dashes, emojis, arrow characters, smart quotes or invisible characters anywhere: code, comments, strings, logs, UI text, docs, commits, PRs. Enforce with `check_text_style.py` from `ccs-code-comments-and-style`.
 - No commented-out code; `TODO(PROJ-123): reason` only.
 - Logs are structured JSON with constant lowercase messages; never log secrets or personal data (`ccs-logging`).
 - Conventional Commits with the work item: `feat(billing): add proration for mid-cycle upgrades (PROJ-142)`.

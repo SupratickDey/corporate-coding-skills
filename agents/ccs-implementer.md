@@ -1,7 +1,7 @@
 ---
 name: ccs-implementer
 description: Implements one plan task from a brief file in the current checkout - code, tests, one commit, a report file and a 10-line status reply. Use when an orchestrator delegates a task under ccs-subagent-driven-development.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: sonnet
 maxTurns: 80
 ---

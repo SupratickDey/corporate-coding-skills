@@ -7,6 +7,11 @@ description: Repository and directory layout - standard files, layered and hexag
 
 A newcomer should find the entry point, the business logic, the tests and the run instructions within five minutes. Structure communicates architecture.
 
+## When to use
+
+- Creating a repository or service, or adding a top-level module or package.
+- Reviewing layout, dependency direction, standard files (README, CODEOWNERS, lockfiles) or a monorepo split.
+
 ## Principles
 
 1. **Package by feature (domain), not by technical layer.** `orders/`, `billing/`, `customers/` beat `controllers/`, `models/`, `services/` at the top level. Inside a feature, layers are fine.

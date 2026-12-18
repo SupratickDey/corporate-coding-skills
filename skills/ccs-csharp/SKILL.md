@@ -105,7 +105,7 @@ public static string Describe(PaymentResult result) => result switch
 
 ## Logging
 
-- `ILogger<T>` with message templates: `logger.LogInformation("Invoice {InvoiceId} issued", invoiceId);` never string interpolation.
+- `ILogger<T>` with message templates: `logger.LogInformation("invoice issued {InvoiceId}", invoiceId);` never string interpolation.
 - Use `LoggerMessage` source generators for hot paths.
 - Scopes for correlation; JSON console formatter or Serilog with structured sinks; redact sensitive data.
 

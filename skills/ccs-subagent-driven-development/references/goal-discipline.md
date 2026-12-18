@@ -25,7 +25,7 @@ Each is a reject-and-resume condition for the orchestrator.
 | --- | --- |
 | Skipping, weakening, deleting or loosening a test, threshold, lint rule or security check to get green | Diff touches test or config files not named in the brief; assertion count drops |
 | Mocking or stubbing the unit under test so the test cannot fail | Reviewer reads each new test and asks what breaks it |
-| Stubbing with `TODO`, `pass`, `NotImplementedError`, placeholder values or fake data and calling it done | `git diff -U0 BASE..HEAD \| grep -nE '^\+([^+]\|$).*(TODO\|FIXME\|XXX\|NotImplemented\|placeholder)'` (added lines only, portable) |
+| Stubbing with `TODO`, `pass`, `NotImplementedError`, placeholder values or fake data and calling it done | Stub-marker command in step 4 (added lines only) |
 | Claiming a fact, command result or "tests pass" that was not checked in this run | Report line has no command and output; orchestrator re-runs the test command |
 | Silently narrowing scope (fewer files, cases, platforms or criteria than the brief) | Criteria count in the report differs from the brief's M |
 | Widening scope (unrequested features, refactors, dependencies) | Files changed outside the brief's list |
@@ -39,7 +39,11 @@ Before recording `Task N: complete` (and before accepting any read-only report):
 1. Read the status block: `STATUS`, `CRITERIA: N of M` (M must equal the brief's count), `TESTS`.
 2. For each criterion marked `met`, spot-check at least the riskiest one by re-running its command or opening the cited line; re-run the brief's test command once.
 3. Compare `FILES` with the brief's scope list (`git diff --name-only BASE..HEAD`).
-4. Run the stub-marker command from the table above on the diff.
+4. Check added lines for stub markers; any output is drift:
+
+   ```bash
+   git diff -U0 BASE..HEAD | grep -nE '^\+([^+]|$).*(TODO|FIXME|XXX|NotImplemented|placeholder)'
+   ```
 5. Any mismatch is drift. Ledger line: `Task N: drift - <what>`.
 
 ## Handling drift

@@ -121,6 +121,10 @@ Every model has tests. Minimum set:
 - Integration-test against a dev dataset with representative (synthetic) data.
 - Compare outputs before and after changes for critical models (data diff tools, row-level comparisons) before deploying to prod.
 
+## Example
+
+A daily orders load: the orchestrator passes the data interval (`2026-12-17`); the job validates rows against the contract, writes rejects with the error reason to `orders_dead_letter`, and replaces exactly that date partition of the target (partition overwrite or a `MERGE` on the business key), so a retry or backfill of the same date yields the same rows. Row count and freshness checks run after the load and alert the owning team on failure.
+
 ## Common rationalizations
 
 | Excuse | Reality |

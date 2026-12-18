@@ -117,7 +117,7 @@ def main() -> int:
 
     known = set(skill_names) | {p.stem for p in (ROOT / "agents").glob("ccs-*.md")}
     for md in ROOT.rglob("*.md"):
-        if ".git" in md.parts:
+        if ".git" in md.parts or ".agent-scratch" in md.parts:
             continue
         text = md.read_text(encoding="utf-8")
         rel = md.relative_to(ROOT)
@@ -127,7 +127,7 @@ def main() -> int:
 
     # Professional text style applies to every text file in the repository, not only Markdown.
     for path in ROOT.rglob("*"):
-        if not path.is_file() or ".git" in path.parts or path.suffix.lower() in BINARY_SUFFIXES:
+        if not path.is_file() or ".git" in path.parts or ".agent-scratch" in path.parts or path.suffix.lower() in BINARY_SUFFIXES:
             continue
         try:
             text = path.read_text(encoding="utf-8")

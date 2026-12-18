@@ -136,6 +136,10 @@ Every new service starts from a template that includes:
 | Entity services | `CustomerService`, `OrderService` as CRUD wrappers with logic elsewhere | Services around business capabilities |
 | Shared domain library | Every service imports `common-models` | Each service owns its model; share only contracts and generic tooling |
 
+## Example
+
+Checkout calls Payments synchronously with a timeout from its latency budget, at most 3 attempts with backoff and jitter on the idempotent authorize call (with an `Idempotency-Key`), and a circuit breaker. Order placement runs as an orchestrated saga: Orders writes the order and an `OrderPlaced` event in one transaction (outbox), Inventory reserves stock, and if payment capture fails the saga releases the reservation and cancels the order as business operations, not rollbacks. Each consumer dedupes by message ID in an inbox table.
+
 ## Common rationalizations
 
 | Excuse | Reality |

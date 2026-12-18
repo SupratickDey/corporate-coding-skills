@@ -7,6 +7,11 @@ description: HTML and CSS standard - semantic markup, WCAG 2.2 AA, forms, respon
 
 Semantic, accessible, responsive and maintainable markup and styles. Most accessibility is won or lost in HTML.
 
+## When to use
+
+- Writing or reviewing HTML, templates, CSS, design tokens or email HTML.
+- Accessibility (WCAG 2.2 AA), responsive layout, page performance and SEO metadata work.
+
 ## HTML
 
 ### Document basics

@@ -31,7 +31,8 @@ def configure_logging(level: str, service: str, version: str, environment: str) 
     def static_fields(_, __, event_dict: dict) -> dict:
         # Static metadata is added here, not bound with contextvars, because per-request
         # clear_contextvars() would wipe it and new threads would not inherit it.
-        event_dict["level"] = event_dict["level"].upper()
+        name = event_dict["level"].upper()
+        event_dict["level"] = {"WARNING": "WARN", "CRITICAL": "FATAL"}.get(name, name)   # standard level names
         event_dict.update(service=service, version=version, environment=environment)
         return event_dict
 
@@ -178,8 +179,10 @@ builder.Logging.AddJsonConsole(o =>
 builder.Services.AddRedaction();                    // Microsoft.Extensions.Compliance.Redaction
 builder.Logging.EnableRedaction();
 
-logger.LogInformation("Order {OrderId} placed with {LineCount} lines", order.Id, order.Lines.Count);
+logger.LogInformation("order placed {OrderId} {LineCount}", order.Id, order.Lines.Count);
 ```
+
+The JSON console writes `Timestamp`, `LogLevel` (`Information`, `Warning`, `Critical`), `Message` (rendered, values included) and `State` (holes plus `{OriginalFormat}`). Map them in the log pipeline: rename to `timestamp`, `level` (`INFO`, `WARN`, `ERROR`, `FATAL`) and `message` taken from `State.{OriginalFormat}`, and add `service`, `version` and `environment`; or use a formatter that writes the standard fields directly.
 
 Classify sensitive properties with data classification attributes so the redactor masks them. With `IncludeScopes = true`, the logging infrastructure adds `TraceId` and `SpanId` from the current `Activity` to scopes, controlled by `ActivityTrackingOptions` (set it explicitly with `builder.Logging.Configure(o => o.ActivityTrackingOptions = ActivityTrackingOptions.TraceId | ActivityTrackingOptions.SpanId);`).
 

@@ -24,7 +24,7 @@ Append one line per event; never rewrite earlier lines. The first line names the
 ```markdown
 # Ledger: proj-123-export
 
-Started 2026-12-15T13:29:56Z on branch feature/proj-123-export at 3f2a9c1.
+Started 2026-12-15T13:29:56Z on branch feat/PROJ-123-export at 3f2a9c1.
 Plan: docs/plans/proj-123-export.md
 Start commit: 3f2a9c1
 

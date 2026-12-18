@@ -20,7 +20,7 @@ Security is a property of every line, not a phase at the end. This skill lists t
 
 For any new endpoint, job or integration, answer in the PR description:
 
-Cover assets, entry points and trust boundaries, abuse cases (prompt with STRIDE), and the control plus test for each; the template is in `references/vulnerability-patterns.md` (Threat model template).
+Cover assets, entry points and trust boundaries, abuse cases (prompt with STRIDE), and the control plus test for each; the template is in `references/vulnerability-patterns.md` (section 17, Threat model template).
 
 ## Rules (MUST)
 

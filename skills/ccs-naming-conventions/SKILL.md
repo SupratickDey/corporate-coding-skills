@@ -7,6 +7,10 @@ description: Naming conventions for code, files, repos, branches, databases, API
 
 Consistent names make code searchable, infrastructure auditable and costs attributable. When a repository already has a convention, follow it; otherwise use these.
 
+## When to use
+
+- Naming identifiers, files, branches, database objects, APIs, events, config keys, metrics or cloud resources.
+
 ## Universal rules
 
 1. **Intention-revealing**: the name says what it is or does, in domain language (`invoiceDueDate`, not `d2`).
@@ -175,11 +179,7 @@ Hard limits to check before choosing a pattern: PostgreSQL identifiers 63 bytes 
 
 ## Kubernetes and containers
 
-- Namespaces: `<team>-<env>` or `<app>-<env>`, lowercase.
-- Object names: `<app>-<component>` such as `billing-api`, `billing-worker`.
-- Labels: `app.kubernetes.io/name`, `app.kubernetes.io/instance`, `app.kubernetes.io/version`, `app.kubernetes.io/component`, `app.kubernetes.io/part-of`, `app.kubernetes.io/managed-by`, plus `team`, `environment`.
-- Images: `<registry>/<org>/<app>[-<component>]:<semver>` plus git SHA tag; deploy by digest. Example: `asia-south1-docker.pkg.dev/acme/apps/billing-api:1.4.0`.
-- Helm charts: chart name equals app name; values keys `camelCase`.
+Namespaces, object names, `app.kubernetes.io/*` labels, image references (deploy by digest) and Helm chart names follow `references/kubernetes-and-containers.md`; read it before naming any cluster object or image.
 
 ## Review checklist
 

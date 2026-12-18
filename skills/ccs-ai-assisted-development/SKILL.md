@@ -99,7 +99,7 @@ Subagents start without your context. Every brief states:
 
 ### Goal discipline (agents stay on task)
 
-- **Restate and re-read**: at the start the agent restates the goal and acceptance criteria in its own words (directly below the report's status block); before reporting (and after any compaction) it re-reads the brief or plan file, because the file, not memory, defines the task.
+- **Restate and re-read**: at the start the agent restates the goal and acceptance criteria in its own words (directly below the report's status block); before reporting, after any compaction and every 10 turns it re-reads the brief or plan file, because the file, not memory, defines the task.
 - **Report N of M**: every report and status block says `CRITERIA: N of M met` with evidence per criterion; `DONE` only when N equals M, otherwise `DONE_WITH_CONCERNS` or `BLOCKED` naming what is missing.
 - **Forbidden shortcuts**: skipping or weakening tests, mocking the unit under test, stubbing with `TODO` or placeholder data, claiming unverified facts as verified, silently narrowing or widening scope, presenting partial work as done. Ask or return `NEEDS_CONTEXT` instead.
 - **Check before accepting**: the orchestrator or human compares each report with the criteria, the diff and a test re-run; drift is re-briefed or rejected and resumed (`ccs-subagent-driven-development`, its goal-discipline reference).

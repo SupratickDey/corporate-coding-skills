@@ -99,6 +99,10 @@ Prefer managed databases, queues, caches, identity and observability over self-h
 - [ ] Tags, budgets and cost alerts configured; cost estimate documented.
 - [ ] Everything defined in code and deployed through a pipeline.
 
+## Example
+
+A Tier 2 order service on GCP: Cloud Run (regional, so multi-zone) behind a load balancer with Cloud Armor; Cloud SQL for PostgreSQL on a private IP with cross-region backups in a separate project; secrets from Secret Manager through the service's own service account; labels `owner`, `team`, `environment`, `cost-center`, `application` and `data-classification`; a budget alert; everything in Terraform deployed by the pipeline. The ADR records RPO under 1 hour, RTO under 4 hours and the date of the last restore test.
+
 ## Common rationalizations
 
 | Excuse | Reality |

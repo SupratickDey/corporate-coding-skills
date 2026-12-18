@@ -99,6 +99,10 @@ Track before and after where it matters: cyclomatic complexity (`ruff check --se
 - Give the agent one named refactoring per step and the exact test command. Reject any step whose diff changes a test assertion or a public signature.
 - Run the tests yourself after each step; do not accept "behaviour preserved" without output.
 
+## Example
+
+Extracting tax calculation from an untested 600-line `OrderService.place()`: first add characterization tests that pin current outputs for representative orders, including rounding cases; then extract `TaxCalculator` in small commits with the tests green after each and no behaviour change mixed in. A rounding bug found on the way gets its own failing test and a separate commit.
+
 ## Common rationalizations
 
 | Excuse | Reality |

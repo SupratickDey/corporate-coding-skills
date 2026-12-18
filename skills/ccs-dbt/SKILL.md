@@ -147,7 +147,7 @@ The enforced contract for this model (`order_id`, `status`, `paid_amount_minor`,
 ## Contracts, versions and access
 
 - Enforce **model contracts** on public marts (column names, data types, constraints). An enforced contract must declare every column the model returns, with adapter-specific `data_type` names. Constraints are ignored on views (dbt warns), so contracted marts are `table` or `incremental`.
-- Since dbt 1.10, pass generic test arguments under `arguments:` (required in dbt Fusion).
+- Since dbt 1.10.5, pass generic test arguments under `arguments:` (required in dbt Fusion).
 - Use **model versions** for breaking changes to contracted models, with a deprecation date on old versions.
 - Set `access: public | protected | private` and groups for multi-team projects; use dbt Mesh (cross-project refs) for large organisations.
 

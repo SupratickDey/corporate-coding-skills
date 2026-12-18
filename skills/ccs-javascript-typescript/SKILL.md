@@ -141,7 +141,7 @@ export type CreateRefund = z.infer<typeof CreateRefund>;
 | Merging untrusted objects (`Object.assign`, deep merge) | Schema validation; guard against `__proto__`, `constructor`, `prototype` keys (prototype pollution) |
 | Regex from user input | Escape, or use linear-time matching; limit input length |
 | JWTs in `localStorage` | `HttpOnly` secure cookies |
-| `npm install` of unvetted packages | Check maintainers, downloads, install scripts; `--ignore-scripts` in CI where possible. pnpm: keep `minimumReleaseAge` (default 1440 minutes; 10080 for production repos), `strictDepBuilds` and `blockExoticSubdeps` on and list build-script packages explicitly in `allowBuilds` |
+| `npm install` of unvetted packages | Check maintainers, downloads, install scripts; `--ignore-scripts` in CI where possible. pnpm: set `minimumReleaseAge` to 10080 (7 days, the `ccs-secure-coding` cooldown; the default is 1440 minutes), keep `strictDepBuilds` and `blockExoticSubdeps` on and list build-script packages explicitly in `allowBuilds` |
 | Path joins with user input | `const rel = path.relative(base, path.resolve(base, input))`, then reject if `rel.startsWith('..')` or `path.isAbsolute(rel)` (a plain prefix check lets `/data2` pass for `/data`) |
 
 ## Performance

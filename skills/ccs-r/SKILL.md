@@ -12,7 +12,7 @@ Reproducible, readable, tested R. The tidyverse style guide (enforced by styler 
 | Concern | Standard |
 | --- | --- |
 | Version | Current R release (4.6.2 as of 2026-12) or the organisation's pinned version; recorded in `renv.lock` |
-| Environments | `renv` per project; `renv.lock` committed; `renv::restore()` in CI (GitHub Actions: `r-lib/actions/setup-renv@v2` installs renv, caches and restores); `renv.lock` scanned with OSV-Scanner |
+| Environments | `renv` per project; `renv.lock` committed; `renv::restore()` in CI (GitHub Actions: `r-lib/actions/setup-renv@<full-commit-sha> # v2` installs renv, caches and restores); `renv.lock` scanned with OSV-Scanner |
 | Projects | RStudio/Positron projects or `here::here()` for paths; never `setwd()` |
 | Format | `styler` (tidyverse style) |
 | Lint | `lintr` with a committed `.lintr` (create with `lintr::use_lintr()`); zero lints in CI (`lintr::lint_package()` for packages) |

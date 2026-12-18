@@ -11,11 +11,11 @@ Write TypeScript by default; plain JavaScript only for tiny scripts or where the
 
 | Concern | Standard |
 | --- | --- |
-| Runtime | Node.js active LTS (pin in `.nvmrc`/`.node-version` and `engines`); Bun or Deno only with an ADR |
+| Runtime | Node.js LTS: 26 or 24 for new services, 22 only for existing ones (pin in `.nvmrc`/`.node-version` and `engines`); never an odd-numbered Current release in production; Bun or Deno only with an ADR |
 | Package manager | pnpm (preferred) or npm; one per repo; lockfile committed; `packageManager` field set; CI uses `pnpm install --frozen-lockfile` / `npm ci` |
 | Modules | ESM (`"type": "module"`); CommonJS only for legacy |
-| Compiler | TypeScript latest stable, `strict` plus the flags below |
-| Lint | ESLint flat config with `typescript-eslint` (type-checked rules), `eslint-plugin-import`/`import-x`, `eslint-plugin-security`; or Biome for lint and format |
+| Compiler | TypeScript 6.x or 7.x (7.0 is the native Go compiler, released 2026-07), `strict` plus the flags below; list `"types": ["node"]` explicitly because 6.0 changed the default to `[]`. typescript-eslint refuses to run on TS 7 (executed: "typescript-eslint does not support TS 7.0"), so keep `typescript@6` (or the `@typescript/typescript6` alias) for lint and editor until it supports 7.x, and run the 7.x `tsc` for type-check CI |
+| Lint | ESLint 10 flat config (eslintrc is gone) with `typescript-eslint` typed linting (`parserOptions.projectService: true`, `recommendedTypeChecked` or `strictTypeChecked`), `eslint-plugin-import`/`import-x`, `eslint-plugin-security`; or Biome for lint and format |
 | Format | Prettier (or Biome); no style debates |
 | Tests | Vitest (preferred) or Jest; Playwright for E2E |
 | Security | `npm audit`/`pnpm audit`, OSV-Scanner, Socket or Snyk for supply chain |
@@ -37,10 +37,13 @@ Write TypeScript by default; plain JavaScript only for tiny scripts or where the
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"]
   }
 }
 ```
+
+This file type-checks under `tsc` 7.0.2 (executed). TypeScript 6.0 deprecates `baseUrl` (put the prefix in `paths`), `moduleResolution: node` and `target: es5`, and defaults `strict` to true; setting `strict` explicitly keeps the intent visible.
 
 ## Naming and style
 
@@ -125,7 +128,7 @@ export type CreateRefund = z.infer<typeof CreateRefund>;
 - Vitest with `describe`/`it` named by behaviour; `vi.useFakeTimers()` for time; MSW for HTTP mocking; Testcontainers for databases; supertest or Fastify `inject` for HTTP handlers.
 - Type-level tests for complex generic types (`expectTypeOf`).
 - No snapshot tests for logic; snapshots only for stable serialized output, reviewed on change.
-- Coverage via `@vitest/coverage-v8`.
+- Coverage via `@vitest/coverage-v8`. Flaky-test check: `vitest run --repeats 20 --sequence.shuffle.tests` (both flags exist in Vitest 5, executed).
 
 ## Security pitfalls
 
@@ -138,7 +141,7 @@ export type CreateRefund = z.infer<typeof CreateRefund>;
 | Merging untrusted objects (`Object.assign`, deep merge) | Schema validation; guard against `__proto__`, `constructor`, `prototype` keys (prototype pollution) |
 | Regex from user input | Escape, or use linear-time matching; limit input length |
 | JWTs in `localStorage` | `HttpOnly` secure cookies |
-| `npm install` of unvetted packages | Check maintainers, downloads, install scripts; `--ignore-scripts` in CI where possible |
+| `npm install` of unvetted packages | Check maintainers, downloads, install scripts; `--ignore-scripts` in CI where possible. pnpm: keep `minimumReleaseAge` (default 1440 minutes; 10080 for production repos), `strictDepBuilds` and `blockExoticSubdeps` on and list build-script packages explicitly in `allowBuilds` |
 | Path joins with user input | `const rel = path.relative(base, path.resolve(base, input))`, then reject if `rel.startsWith('..')` or `path.isAbsolute(rel)` (a plain prefix check lets `/data2` pass for `/data`) |
 
 ## Performance

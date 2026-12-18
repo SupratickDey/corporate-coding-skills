@@ -66,6 +66,8 @@ class ProblemHandler {
 ## 2. Configuration properties
 
 ```java
+// Register with @ConfigurationPropertiesScan or @EnableConfigurationProperties(PaymentProperties.class).
+// A record with one constructor binds without @ConstructorBinding.
 @ConfigurationProperties(prefix = "payments")
 @Validated
 record PaymentProperties(
@@ -74,7 +76,7 @@ record PaymentProperties(
         @Min(1) @Max(10) int maxRetries) {}
 ```
 
-## 3. Virtual threads with structured fan-out and timeouts
+## 3. Virtual threads with fan-out and timeouts (compiled and run on JDK 21)
 
 ```java
 List<Rate> fetchRates(List<String> currencies) throws InterruptedException {

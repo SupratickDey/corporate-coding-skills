@@ -11,11 +11,11 @@ Idiomatic, null-safe, immutable Kotlin. Kotlin coding conventions and Android Ko
 
 | Concern | Standard |
 | --- | --- |
-| Version | Latest stable Kotlin (K2 compiler); JVM toolchain 21 for backends |
+| Version | Latest stable Kotlin (2.5.0 as of 2026-12; K2 compiler); JVM toolchain 25 or 21 for backends, matching `ccs-java` |
 | Build | Gradle Kotlin DSL, version catalogs, configuration cache |
 | Format | ktlint (official style) or ktfmt; enforced via Spotless |
 | Static analysis | detekt with type resolution; Android Lint for Android |
-| Compiler | `allWarningsAsErrors = true` in CI; explicit API mode (`explicitApi()`) for libraries |
+| Compiler | `allWarningsAsErrors = true` in CI (Kotlin 2.5 enables the unused return value checker by default, so ignored results now warn); `kotlin { explicitApi() }` for libraries; the 2.5 compiler needs JDK 17+ and Gradle 8.14 to 9.8.1 |
 | Tests | JUnit 5 or Kotest, MockK, kotlinx-coroutines-test, Turbine for Flows, Testcontainers |
 
 ## Naming and style
@@ -87,9 +87,10 @@ fun RefundResult.message(): String = when (this) {
 
 - Architecture: UI (Jetpack Compose) to ViewModel (state holder, `StateFlow<UiState>`) to domain (use cases, optional) to data (repositories, data sources). Unidirectional data flow.
 - Compose: stateless composables with state hoisting; `remember`/`rememberSaveable` correctly; stable parameters; previews for key states; avoid heavy work in composition.
-- Dependency injection with Hilt (or Koin, consistently).
-- No secrets in the APK (they are extractable); use backend tokens. Use DataStore with values encrypted by an Android Keystore-backed key (for example via Tink) for sensitive local data; do not adopt the deprecated EncryptedSharedPreferences; network security config disallowing cleartext.
+- Dependency injection with Hilt (or Koin, consistently). Kotlin 2.5 deprecates the direct `kotlin-android` plugin integration and recommends AGP 9.0+ with built-in Kotlin support (minimum AGP 8.8.2).
+- No secrets in the APK (they are extractable); use backend tokens. Use DataStore with values encrypted by an Android Keystore-backed key (for example via Tink) for sensitive local data; do not adopt the deprecated EncryptedSharedPreferences (the `security-crypto` release notes deprecate all its APIs in favour of platform APIs and direct Android Keystore use); network security config disallowing cleartext.
 - Handle configuration changes and process death; test with UI tests (Compose testing, Espresso) and screenshot tests where valuable.
+- Target API 36 for new apps and updates on Google Play from 2026-08-31 (35 for existing apps to stay visible to new users on newer devices).
 - Strict mode in debug builds; R8 shrinking and obfuscation in release.
 
 ## Testing

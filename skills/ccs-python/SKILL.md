@@ -11,10 +11,10 @@ Readable, typed, tested Python. PEP 8 and PEP 20 are the foundation; tooling enf
 
 | Concern | Standard | Notes |
 | --- | --- | --- |
-| Version | Python 3.12 (3.11 minimum); pin in `.python-version` and `requires-python` | Upgrade within a year of a new release |
+| Version | Python 3.14 for new projects, 3.12 minimum; pin in `.python-version` and `requires-python` | 3.11 is security-only until 2027-10 and 3.10 is end-of-life; move to 3.15 (released 2026-10) once your dependencies publish wheels for it |
 | Project and env | `uv` (preferred) or Poetry; one virtualenv per project | Never install into the system Python |
 | Config | `pyproject.toml` only (no `setup.py`, `setup.cfg`, `requirements.txt` as source of truth) | Export a locked `requirements.txt` for Docker if needed |
-| Lock | `uv.lock` or `poetry.lock` committed | Hash-pinned installs in CI and images |
+| Lock | `uv.lock` or `poetry.lock` committed | CI runs `uv sync --locked` (fails if the lock is stale); images use `uv export --format requirements-txt --no-emit-project`, which writes `--hash=` pins |
 | Format | `ruff format` (Black-compatible), line length 100 | No style debates |
 | Lint | `ruff check` with rule sets below | Replaces flake8, isort, pyupgrade, bandit basics |
 | Types | `mypy --strict` or `pyright` strict on new code | Gradual on legacy with a ratchet |
@@ -71,7 +71,7 @@ Use the `src/` layout so tests run against the installed package, not the workin
 - Modules short and lowercase; no `utils.py` dumping grounds. Name modules by what they contain (`pricing.py`, `currency.py`).
 - Imports: absolute, grouped (stdlib, third party, first party) by Ruff `I`. No wildcard imports. No imports inside functions except to break cycles or defer heavy optional dependencies, with a comment.
 - f-strings for formatting, except in logging calls (use lazy `%s` args or structured fields).
-- Use `pathlib.Path`, not `os.path` string manipulation.
+- Use `pathlib.Path`, not `os.path` string manipulation. Pass `encoding="utf-8"` to `open()` and `read_text()` (UTF-8 is the default only from 3.15, PEP 686).
 - Comprehensions for simple transforms; loops when there is logic or side effects. No nested comprehensions more than two levels.
 - `enumerate`, `zip(strict=True)`, unpacking, `any`/`all` instead of index juggling.
 
@@ -91,14 +91,20 @@ from typing import NewType
 
 CustomerId = NewType("CustomerId", str)
 
+ISO_4217_LENGTH = 3
+
+class InvalidCurrencyError(ValueError):
+    def __init__(self, code: str) -> None:
+        super().__init__(f"invalid ISO 4217 currency: {code!r}")
+
 @dataclass(frozen=True, slots=True)
 class Money:
     amount: Decimal
     currency: str
 
     def __post_init__(self) -> None:
-        if len(self.currency) != 3:
-            raise ValueError(f"invalid ISO 4217 currency: {self.currency!r}")
+        if len(self.currency) != ISO_4217_LENGTH:
+            raise InvalidCurrencyError(self.currency)
 ```
 
 ## Errors and exceptions
@@ -119,16 +125,17 @@ Use `pydantic-settings` to load and validate environment variables once at start
 
 - `logging.getLogger(__name__)` per module, or `structlog` for structured JSON. Configure handlers once in the entry point, never in libraries.
 - `logger.info("order placed", extra={"order_id": oid})` or structlog key-values; never f-strings with sensitive data.
-- Use `logger.exception(...)` inside `except` to capture the traceback.
+- Use `logger.exception(...)` inside `except` to capture the traceback. With structlog, never use `structlog.processors.dict_tracebacks`: it logs every frame's local variables (secrets, personal data). Use `ExceptionRenderer(ExceptionDictTransformer(show_locals=False))` (`references/python-patterns.md`).
 - No `print()` in application code.
 
 ## Concurrency
 
 - I/O-bound: `asyncio` with async libraries (`httpx`, `asyncpg`, SQLAlchemy async) or threads via `concurrent.futures.ThreadPoolExecutor`.
-- CPU-bound: `ProcessPoolExecutor`, multiprocessing, or native extensions (NumPy, Polars). Free-threaded builds (3.13t+) only after measurement.
+- CPU-bound: `ProcessPoolExecutor`, multiprocessing, or native extensions (NumPy, Polars). Free-threaded builds (officially supported since 3.14, PEP 779) only after measurement.
 - Never call blocking functions (`requests`, `time.sleep`, sync DB drivers) inside `async def`; use `asyncio.to_thread` if unavoidable.
 - Use `asyncio.TaskGroup` (3.11+) for structured concurrency; always set timeouts (`asyncio.timeout`, client timeouts).
 - Bound concurrency with `asyncio.Semaphore` when fanning out to external services.
+- HTTP client: `httpx` activity has slowed; Pydantic maintains the API-compatible fork `httpx2` (`import httpx2`, Python 3.11+, OS trust store instead of certifi) and Starlette's `TestClient` now warns to install it. Pick one per service; the classes are distinct types.
 
 ## Security pitfalls
 
@@ -143,6 +150,7 @@ Use `pydantic-settings` to load and validate environment variables once at start
 | `requests.get(url, verify=False)` | Proper CA bundle |
 | `tempfile.mktemp` | `tempfile.NamedTemporaryFile` / `mkstemp` |
 | `xml.etree` on untrusted XML | `defusedxml` |
+| `tarfile.extractall(path)` on untrusted archives | `extractall(path, filter="data")` (rejects `../` members); check `zipfile` names |
 | `hashlib.md5` for security | `hashlib.sha256`, `hmac`, Argon2 for passwords |
 | `jinja2.Environment()` without autoescape for HTML | `autoescape=select_autoescape()` |
 
@@ -157,7 +165,7 @@ Use `pydantic-settings` to load and validate environment variables once at start
 
 ## Performance
 
-- Profile first (`py-spy`, `scalene`, `cProfile`).
+- Profile first (`py-spy`, `scalene`, `cProfile`; Python 3.15 adds a built-in sampling profiler, PEP 799). On 3.15+ use `lazy import` (PEP 810) for rarely used heavy modules; earlier, import inside the function with a comment.
 - Use the right structure: `set`/`dict` lookups, `collections.deque`, `heapq`, `bisect`.
 - Vectorize numeric work with NumPy/Polars/pandas; avoid row-wise `DataFrame.apply` loops.
 - Generators and iterators for large data streams; avoid materializing huge lists.

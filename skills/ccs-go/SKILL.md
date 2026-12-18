@@ -11,9 +11,9 @@ Simple, explicit, concurrent-safe Go. Effective Go, Go Code Review Comments and 
 
 | Concern | Standard |
 | --- | --- |
-| Version | Latest stable Go minus at most one minor; `go` and `toolchain` directives in `go.mod` |
+| Version | One of the two supported releases (1.27 and 1.26 as of 2026-12; each is supported until two newer ones exist); `go` and `toolchain` directives in `go.mod`; CI pins the same version so `gofmt` output (1.27 changed alignment logic) does not drift |
 | Format | `gofmt` (via `goimports` or `gofumpt`); non-negotiable |
-| Lint | `golangci-lint` v2 with: `govet`, `staticcheck`, `errcheck`, `ineffassign`, `unused`, `gosec`, `revive`, `errorlint`, `bodyclose`, `noctx`, `sqlclosecheck`, `contextcheck`, `gocritic`, `misspell`, `nilerr`, `prealloc` |
+| Lint | `golangci-lint` v2 (v2 config format; v2.16.0 is current and supports Go 1.27; `gosimple` and `stylecheck` are merged into `staticcheck`) with: `govet`, `staticcheck`, `errcheck`, `ineffassign`, `unused`, `gosec`, `revive`, `errorlint`, `bodyclose`, `noctx`, `sqlclosecheck`, `contextcheck`, `gocritic`, `misspell`, `nilerr`, `prealloc` |
 | Vulnerabilities | `govulncheck ./...` in CI |
 | Tests | `go test -race -shuffle=on -count=1 ./...` |
 | Build | `CGO_ENABLED=0 go build -trimpath` for static binaries |
@@ -64,7 +64,7 @@ service/
 
 - Errors are values; return them as the last result. Check every error. Never `_ =` an error without a comment explaining why.
 - Wrap with context using `%w`: `return fmt.Errorf("load order %s: %w", id, err)`. Message is lowercase, no punctuation, describes the operation.
-- Inspect with `errors.Is` (sentinels) and `errors.As` (types). Never compare error strings.
+- Inspect with `errors.Is` (sentinels) and `errors.As` (types; Go 1.26 adds the generic `errors.AsType`). Never compare error strings.
 - Sentinel errors for expected conditions: `var ErrNotFound = errors.New("order: not found")`.
 - Custom error types when callers need structured data.
 - Handle each error once: either log it or return it, not both.
@@ -99,7 +99,7 @@ func (s *Service) Refund(ctx context.Context, tenantID, orderID string) (Refund,
 - Prefer `golang.org/x/sync/errgroup` with context for fan-out; set limits with `g.SetLimit(n)`.
 - Protect shared state with `sync.Mutex` (keep critical sections small) or confine it to one goroutine and communicate with channels.
 - Channels: the sender closes; never close from the receiver; document buffering decisions.
-- Use `sync.Once`, `sync.WaitGroup`, `atomic` types appropriately; `sync.Map` only for its specific use cases.
+- Use `sync.Once`, `sync.WaitGroup`, `atomic` types appropriately; `sync.Map` only for its specific use cases. Go 1.25 adds `wg.Go(func() {...})`, which pairs Add and Done for you (`f` must not panic), and a `go vet` check for misplaced `wg.Add`.
 - Always run tests with `-race`.
 - Graceful shutdown: listen for `SIGINT`/`SIGTERM` via `signal.NotifyContext`, call `server.Shutdown(ctx)` with a deadline, drain workers.
 
@@ -122,15 +122,15 @@ if err := g.Wait(); err != nil {
 }
 ```
 
-(Go 1.22+ gives each loop iteration its own variable, so capturing `i` and `c` is safe.)
+(Go 1.22+ gives each loop iteration its own variable, so capturing `i` and `c` is safe, but only when the `go` directive in `go.mod` is 1.22 or higher.)
 
 ## HTTP
 
 - Servers: set `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`, and `MaxHeaderBytes`. Use `http.MaxBytesReader` for bodies.
 - Use the Go 1.22+ `http.ServeMux` patterns (`mux.HandleFunc("GET /orders/{id}", h)`) or a light router (chi). Avoid heavy frameworks unless already standard in the repo.
 - Clients: never use `http.DefaultClient` for production calls; create a client with `Timeout` and a tuned `Transport`; always `defer resp.Body.Close()` and drain bodies you do not read.
-- Middleware for recovery, request IDs, logging, tracing (otelhttp), auth.
-- Decode JSON with `json.NewDecoder(r.Body)`, `DisallowUnknownFields()` where strictness matters, then validate.
+- Middleware for recovery, request IDs, logging, tracing (otelhttp), auth. For browser-facing state-changing endpoints use `http.CrossOriginProtection` (Go 1.25), which rejects cross-origin non-safe requests via Fetch metadata. Reverse proxies use `httputil.ReverseProxy.Rewrite`; `Director` is deprecated since 1.26. Build dial addresses with `net.JoinHostPort`, not `Sprintf("%s:%d")` (vet `hostport`).
+- Decode JSON with `json.NewDecoder(r.Body)`, `DisallowUnknownFields()` where strictness matters, then validate. Since Go 1.27 `encoding/json` is backed by v2, which rejects invalid UTF-8 and duplicate object names; keep a test with such inputs when upgrading.
 
 ## Logging
 

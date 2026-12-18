@@ -11,11 +11,11 @@ Modern, immutable-by-default Java. Google Java Style and Effective Java (3rd ed.
 
 | Concern | Standard |
 | --- | --- |
-| JDK | Latest LTS (21, then 25); toolchains configured in the build (`java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }`) |
-| Build | Gradle Kotlin DSL with `libs.versions.toml` (preferred) or Maven with dependency management BOMs; wrapper committed |
+| JDK | Java 25 LTS for new services, 21 LTS minimum (17 premier support ended 2026-09); toolchains configured in the build (`java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }`) |
+| Build | Gradle 9.x Kotlin DSL with `libs.versions.toml` (preferred) or Maven with dependency management BOMs; wrapper committed |
 | Format | Spotless with google-java-format (or palantir-java-format); enforced in CI |
-| Static analysis | Error Prone + NullAway, SpotBugs with FindSecBugs, Checkstyle (only rules the formatter does not own), PMD optional |
-| Tests | JUnit 5, AssertJ, Mockito, Testcontainers, ArchUnit for architecture rules |
+| Static analysis | Error Prone (runs on JDK 21 or newer, needs the JEP 396 `--add-exports`/`--add-opens` flags; compile older targets with `--release`) + NullAway (JDK 17+, accepts JSpecify `@Nullable`), SpotBugs with FindSecBugs, Checkstyle (only rules the formatter does not own), PMD optional |
+| Tests | JUnit 5 or 6 (6 needs Java 17+), AssertJ, Mockito, Testcontainers, ArchUnit for architecture rules |
 | Coverage | JaCoCo with thresholds on changed code |
 | Dependencies | OWASP Dependency-Check or OSV-Scanner; Renovate/Dependabot; Gradle dependency locking |
 
@@ -83,15 +83,16 @@ public record Money(BigDecimal amount, Currency currency) {
 
 ## Concurrency
 
-- Java 21 **virtual threads** for blocking I/O workloads (`Executors.newVirtualThreadPerTaskExecutor()`, Spring Boot `spring.threads.virtual.enabled=true`). Avoid `synchronized` blocks around blocking I/O on virtual threads (pinning; largely fixed in JDK 24+); prefer `ReentrantLock` there.
-- Structured concurrency (`StructuredTaskScope`, preview/final per JDK version) or `CompletableFuture` with explicit executors and timeouts (`orTimeout`).
+- Java 21 **virtual threads** for blocking I/O workloads (`Executors.newVirtualThreadPerTaskExecutor()`, Spring Boot `spring.threads.virtual.enabled=true`). On JDK 24+ (JEP 491) `synchronized` no longer pins virtual threads; native frames that call back into blocking Java still do, so watch the `jdk.VirtualThreadPinned` JFR event. Before JDK 24, prefer `ReentrantLock` around blocking I/O.
+- Structured concurrency: `StructuredTaskScope` is still a preview API (needs `--enable-preview` at compile and run time) in JDK 25 (JEP 505) and JDK 26 (JEP 525), and JDK 27 per InfoQ; JEP 543 finalizes it in JDK 28 (GA planned March 2027), and API details changed between previews. Do not use it in production code on 25 LTS; use `CompletableFuture` with explicit executors and timeouts (`orTimeout`) or the virtual-thread executor pattern in `references/examples.md`. `ScopedValue` is final in JDK 25 (JEP 506).
 - Immutable objects and `java.util.concurrent` types (`ConcurrentHashMap`, `AtomicLong`) over manual synchronization.
 - Never share `SimpleDateFormat` or other non-thread-safe objects; use `java.time`.
 - Use `java.time` (`Instant`, `OffsetDateTime`, `ZoneId`) exclusively; inject a `Clock`.
 
 ## Spring Boot conventions
 
-- Constructor injection only (no field `@Autowired`); `final` dependencies.
+- Spring Boot 4.x (Spring Framework 7, JSpecify null-safety, Java 17 minimum, Java 25 supported) for new services; Boot 3.x only while a migration is scheduled. Read the migration guide before upgrading.
+- Constructor injection only (no field `@Autowired`); `final` dependencies. Records bind as `@ConfigurationProperties` without `@ConstructorBinding` when they have a single constructor.
 - Layers by feature package: controller (HTTP only), service (transactions, use cases), repository (data), domain (logic).
 - Configuration with `@ConfigurationProperties` records, validated (`@Validated`), no scattered `@Value`.
 - Request DTOs validated with Jakarta Bean Validation (`@Valid`, `@NotNull`, `@Size`); never bind entities directly to requests (mass assignment).

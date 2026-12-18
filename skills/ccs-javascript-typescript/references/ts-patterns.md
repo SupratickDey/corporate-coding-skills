@@ -8,7 +8,7 @@ import { z } from "zod";
 const Env = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
-  DATABASE_URL: z.string().url(),
+  DATABASE_URL: z.url(),   // Zod 4 top-level format (z.email(), z.uuid() likewise)
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
@@ -17,9 +17,11 @@ export const config = Object.freeze(Env.parse(process.env));
 
 ## 2. Fastify route with schema validation and error mapping
 
+Executed with Fastify, `fastify-type-provider-zod` and Zod 4 using `app.inject`: valid body 201, domain error 404 problem+json, invalid body 400.
+
 ```typescript
 import Fastify from "fastify";
-import { ZodTypeProvider, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
+import { type ZodTypeProvider, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 
 const app = Fastify({ logger: { level: config.LOG_LEVEL, redact: ["req.headers.authorization"] } });
 app.setValidatorCompiler(validatorCompiler);
@@ -36,9 +38,14 @@ class OrderNotFound extends DomainError {
 }
 
 app.setErrorHandler((err, req, reply) => {
+  // Fastify's default handler maps validation errors to 400; a custom handler must do it itself.
   if (err instanceof DomainError) {
     return reply.status(err.status).type("application/problem+json")
       .send({ title: err.message, status: err.status, code: err.code, instance: req.url });
+  }
+  if (err instanceof Error && "validation" in err) {   // request body failed schema validation: a client error, not a 500
+    return reply.status(400).type("application/problem+json")
+      .send({ title: "Invalid request", status: 400, code: "VALIDATION_FAILED", instance: req.url });
   }
   req.log.error({ err }, "unhandled error");
   return reply.status(500).type("application/problem+json")

@@ -11,13 +11,13 @@ Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and
 
 | Concern | Standard |
 | --- | --- |
-| Runtime | Latest .NET LTS (or STS if the team upgrades every release); `global.json` pins the SDK |
+| Runtime | .NET 10 LTS (supported to 2028-11-14); .NET 11 STS only if the team upgrades every release. .NET 8 and 9 left support on 2026-11-10, so migrate remaining services; `global.json` pins the SDK |
 | Projects | SDK-style; `Directory.Build.props` for shared settings; `Directory.Packages.props` for central package management |
 | Settings | `<Nullable>enable</Nullable>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<AnalysisLevel>latest-recommended</AnalysisLevel>`, `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`, `<ImplicitUsings>enable</ImplicitUsings>` |
 | Style | `.editorconfig` with naming and formatting rules; `dotnet format` in CI |
 | Analyzers | Built-in .NET analyzers, StyleCop.Analyzers or Roslynator (team choice), SonarAnalyzer, security analyzers |
-| Tests | xUnit (or NUnit consistently), FluentAssertions (v7, or v8+ with a commercial licence) or Shouldly, NSubstitute or Moq, Testcontainers, `WebApplicationFactory` |
-| Vulnerabilities | `dotnet list package --vulnerable --include-transitive` in CI, NuGet audit enabled |
+| Tests | xUnit v3 (`xunit.v3`, test projects are executables on Microsoft Testing Platform) or NUnit consistently, Shouldly or AwesomeAssertions (FluentAssertions v8+ needs a commercial licence; see `ccs-test-driven-development`), NSubstitute or Moq, Testcontainers, `WebApplicationFactory` |
+| Vulnerabilities | `dotnet list package --vulnerable --include-transitive` in CI; NuGet audit is on by default (`NuGetAuditMode` defaults to `all` on net10.0, `direct` otherwise), set `<NuGetAuditMode>all</NuGetAuditMode>` and `<NuGetAuditLevel>moderate</NuGetAuditLevel>` explicitly |
 
 ## Naming
 
@@ -36,6 +36,7 @@ Modern, nullable-safe, async-correct C#. Microsoft's .NET coding conventions and
 - `sealed` classes by default unless designed for inheritance.
 - `readonly` fields, `IReadOnlyList<T>`/`IReadOnlyDictionary` in public APIs.
 - Avoid `dynamic` and reflection-heavy magic in business code.
+- C# 14 (.NET 10): the `field` keyword works inside property accessors (rename or `@field` any existing member called `field`); null-conditional assignment `customer?.Order = x` is allowed; extension members need a team rule on where they may live.
 
 ```csharp
 public sealed record Money
@@ -81,14 +82,14 @@ public static string Describe(PaymentResult result) => result switch
 
 - Constructor injection via the built-in container; register with correct lifetimes (singleton for stateless thread-safe services, scoped for per-request such as `DbContext`, transient for lightweight). Never inject scoped services into singletons.
 - Options pattern: `services.AddOptions<PaymentOptions>().BindConfiguration("Payment").ValidateDataAnnotations().ValidateOnStart();`
-- `IHttpClientFactory` (typed clients) with resilience handlers (`Microsoft.Extensions.Http.Resilience`: retry, timeout, circuit breaker). Never `new HttpClient()` per request.
+- `IHttpClientFactory` (typed clients) with resilience handlers (`Microsoft.Extensions.Http.Resilience`: retry, timeout, circuit breaker; defaults are 3 retries, 10 s per attempt, 30 s total). Call `options.Retry.DisableForUnsafeHttpMethods()` on clients that send POST, PATCH, PUT or DELETE without idempotency keys. Never `new HttpClient()` per request.
 - Secrets from Key Vault, user-secrets locally, or environment; never in `appsettings.json`.
 - Inject `TimeProvider` for time.
 
 ## ASP.NET Core
 
 - Minimal APIs grouped by feature with `MapGroup` (or controllers if the codebase uses them consistently).
-- Validate input (FluentValidation or data annotations with endpoint filters); bind to request DTOs, never EF entities.
+- Validate input: `AddValidation()` on .NET 10 validates data annotations on query, header and body (it does not reject unknown JSON properties; set `UnmappedMemberHandling = Disallow` for that), or FluentValidation or an endpoint filter on .NET 8/9; bind to request DTOs, never EF entities.
 - Authentication with JWT bearer or OIDC; authorization policies and resource-based authorization for object-level checks.
 - Health checks (`/healthz/live`, `/healthz/ready`), OpenAPI generation, output caching where appropriate, rate limiting middleware, HTTPS and HSTS, CORS policy allow-list.
 - OpenTelemetry for traces, metrics and logs.
@@ -98,7 +99,7 @@ public static string Describe(PaymentResult result) => result switch
 - `DbContext` scoped per request; never shared across threads.
 - `AsNoTracking()` for read-only queries; project to DTOs with `Select`.
 - Avoid N+1: `Include` deliberately or projection; enable query logging in development; consider split queries for large graphs.
-- Migrations reviewed and applied by the pipeline (bundles or scripts), not `Database.Migrate()` on startup in production.
+- Migrations reviewed and applied by the pipeline as a one-shot job (`dotnet ef migrations bundle` or `script --idempotent`), not `Database.Migrate()` on startup in production. EF Core 9+ locks during `Migrate()`, but the docs still prefer a separate step for review, least-privilege credentials and rollback.
 - Raw SQL only with `FromSql` interpolation (parameterized) or `FromSqlRaw` with parameters; never concatenate.
 - Optimistic concurrency with row versions.
 

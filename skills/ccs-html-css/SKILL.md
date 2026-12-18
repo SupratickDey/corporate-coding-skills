@@ -48,7 +48,7 @@ Semantic, accessible, responsive and maintainable markup and styles. Most access
 ### ARIA
 - First rule of ARIA: do not use ARIA if a native element does the job.
 - When building custom widgets (tabs, combobox, dialog), follow the WAI-ARIA Authoring Practices patterns exactly, including keyboard behaviour, or use a vetted library.
-- Use `<dialog>` for modals where supported; trap and restore focus.
+- Use `<dialog>` for modals: `showModal()` makes the rest of the page inert and Esc closes it (browser-provided); set `autofocus` on the first control to reach and test that focus returns to the opener.
 - Live regions (`aria-live="polite"`, `role="status"`, `role="alert"`) for dynamic messages.
 
 ## Accessibility essentials (WCAG 2.2 AA)
@@ -56,16 +56,17 @@ Semantic, accessible, responsive and maintainable markup and styles. Most access
 - Text contrast at least 4.5:1 (3:1 for large text and UI components).
 - Visible focus indicator on every focusable element (`:focus-visible`), never `outline: none` without a replacement.
 - Keyboard: everything operable, logical tab order, no traps.
-- Target size at least 24 by 24 CSS pixels.
+- Target size at least 24 by 24 CSS pixels (2.5.8).
+- New in 2.2 at AA: focused elements are not fully hidden by sticky headers or banners (2.4.11, use `scroll-padding`/`scroll-margin`); every drag interaction has a pointer alternative (2.5.7); login does not require a cognitive test, so allow paste and password managers (3.3.8). At level A: help in the same place on every page (3.2.6) and no re-asking for information already entered (3.3.7). Criterion 4.1.1 Parsing is obsolete in 2.2.
 - Content reflows at 320 CSS px width and 400% zoom without horizontal scroll (except data tables, maps).
-- Respect `prefers-reduced-motion`; no auto-playing motion longer than 5 seconds without controls.
+- Respect `prefers-reduced-motion`; no moving, blinking or scrolling content that starts automatically and lasts over 5 seconds without a pause control, and a way to pause or stop auto-updating content (2.2.2).
 - Language set on `html` and on passages in other languages.
 - Test: axe or Lighthouse, keyboard-only pass, screen reader smoke test.
 
 ## CSS architecture
 
 - Choose one approach per project and stick to it:
-  - **Utility-first** (Tailwind CSS): configure the theme with design tokens; extract components rather than repeating long class lists; use `@apply` sparingly.
+  - **Utility-first** (Tailwind CSS v4 targets Safari 16.4+, Chrome 111+, Firefox 128+; configure in CSS with `@import "tailwindcss"` and an `@theme` block, and add `@reference` in component-scoped styles that use `@apply`): configure the theme with design tokens; extract components rather than repeating long class lists; use `@apply` sparingly.
   - **CSS Modules** or scoped styles in component frameworks.
   - **BEM** (`block__element--modifier`) for global CSS or server-rendered templates.
 - **Design tokens** as CSS custom properties: colours, spacing scale, typography scale, radii, shadows, z-index layers, breakpoints.
@@ -102,7 +103,7 @@ Semantic, accessible, responsive and maintainable markup and styles. Most access
 
 ## Modern CSS to prefer
 
-`:is()`, `:where()` (zero specificity), `:has()`, nesting (native), `aspect-ratio`, `clamp()`, custom properties, `@container`, `@layer`, `color-mix()`, `inset`, `scroll-margin`, `prefers-*` media features. Check support against the project browser matrix (Browserslist) and use Autoprefixer/Lightning CSS.
+`:is()`, `:where()` (zero specificity), `:has()`, nesting (native), `aspect-ratio`, `clamp()`, custom properties, `@container`, `@layer`, `color-mix()`, `inset`, `scroll-margin`, `prefers-*` media features. MDN shows Baseline widely available for `:has()` (since 2023-12), `@container` (2023-02), `@layer` (2022-03), `color-mix()` (2023-05) and `<dialog>` (2022-03). Check every other feature against the project browser matrix (Browserslist) and use Autoprefixer/Lightning CSS.
 
 ## Performance
 

@@ -97,6 +97,7 @@ import asyncio
 import httpx
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential_jitter
 
+# httpx2 is the maintained fork: `import httpx2 as httpx` (same API, executed with httpx2 2.18.1 and httpx 0.29.0)
 TRANSIENT = (httpx.ConnectError, httpx.ReadTimeout, httpx.RemoteProtocolError)
 
 class RatesClient:
@@ -140,7 +141,11 @@ Run the same contract tests against the fake and the real SQL repository.
 ## 6. Structured logging
 
 ```python
-import logging, structlog
+import logging
+
+import structlog
+from structlog.processors import ExceptionRenderer
+from structlog.tracebacks import ExceptionDictTransformer
 
 def configure_logging(level: str) -> None:
     structlog.configure(
@@ -148,7 +153,8 @@ def configure_logging(level: str) -> None:
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", utc=True),
-            structlog.processors.dict_tracebacks,
+            # show_locals defaults to True and would log local variables (secrets, personal data)
+            ExceptionRenderer(ExceptionDictTransformer(show_locals=False)),
             structlog.processors.JSONRenderer(),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(logging.getLevelName(level)),

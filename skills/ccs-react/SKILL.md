@@ -9,8 +9,9 @@ Components that are small, accessible, typed and predictable. Also load `ccs-jav
 
 ## Toolchain
 
-- TypeScript strict; React 19+; Next.js App Router for new full-stack apps, Vite for SPAs.
-- ESLint with `eslint-plugin-react`, `react-hooks` (rules-of-hooks error, exhaustive-deps error), `jsx-a11y`; React Compiler lint rules where adopted.
+- TypeScript strict; React 19.2 or later (19.3 is current); Next.js 16 App Router for new full-stack apps, Vite for SPAs.
+- Patch promptly: Server Components have had critical advisories (an unauthenticated RCE fixed in React 19.0.1, 19.1.2 and 19.2.1, December 2025) and Next.js ships scheduled monthly security releases. Renovate or Dependabot must raise React and Next.js patch updates as high priority, and a deployment is not done until the patched version is live.
+- ESLint with `eslint-plugin-react`, `react-hooks` v7 (`reactHooks.configs.flat.recommended` already includes the React Compiler rules such as `set-state-in-effect` and `purity`; it sets `exhaustive-deps` to `warn`, so override it to `error`, executed), `jsx-a11y`; ESLint 10 flat config only. Compiler v1.0 shipped 2025-10.
 - Vitest + Testing Library; Playwright for E2E; Storybook for component development and visual tests where valuable.
 
 ## Project structure (feature-based)
@@ -44,7 +45,7 @@ Features do not import from each other's internals; share through `components/ui
 ## Hooks
 
 - Follow the Rules of Hooks: top level only, only in components or custom hooks.
-- Never silence `exhaustive-deps`. If dependencies cause loops, restructure (move functions inside the effect, use functional updates, `useEffectEvent` where available).
+- Never silence `exhaustive-deps`. If dependencies cause loops, restructure (move functions inside the effect, use functional updates, `useEffectEvent`, stable since React 19.2).
 - **You probably do not need an effect**: derive values during render; handle user events in event handlers; use `key` to reset state; fetch with a data library instead of `useEffect` + `useState`.
 - Effects that subscribe must clean up (listeners, timers, subscriptions, AbortController for fetches).
 - Extract reusable stateful logic into custom hooks named `useXxx`, each with tests.
@@ -67,6 +68,7 @@ Never copy server data into global client state stores by hand.
 
 - Server Components by default; add `"use client"` only for interactivity, browser APIs or client hooks, as low in the tree as possible.
 - Fetch data on the server; pass serializable props to client components. Never send secrets or full records with sensitive fields to the client.
+- Proxy (`proxy.ts`) is not an authorization boundary: Next.js stopped treating Proxy bypasses as vulnerabilities in the December 2026 security release. Authorize next to the data, in Server Components, Server Actions, Route Handlers or a data access layer.
 - Server Actions and Route Handlers validate input with Zod and **re-check authentication and authorization on every call**; they are public endpoints.
 - Mark server-only modules with `import "server-only"`; only `NEXT_PUBLIC_` env vars reach the browser, so never put secrets there.
 - Use `loading.tsx`, `error.tsx`, `not-found.tsx` and Suspense boundaries for states.
@@ -118,6 +120,12 @@ Never copy server data into global client state stores by hand.
 - E2E for critical journeys with Playwright, including an axe check.
 
 ```tsx
+// Setup (vitest `environment: "jsdom"`, `@testing-library/jest-dom/vitest`):
+const server = setupServer();   // from "msw/node"
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
 it("shows an error when the card is declined", async () => {
   server.use(http.post("/api/pay", () => HttpResponse.json({ code: "CARD_DECLINED" }, { status: 402 })));
   render(<Checkout />);

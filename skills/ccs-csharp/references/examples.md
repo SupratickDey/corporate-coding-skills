@@ -102,6 +102,7 @@ builder.Services.AddHttpClient<RatesClient>(c =>
 })
 .AddStandardResilienceHandler(o =>
 {
+    o.Retry.DisableForUnsafeHttpMethods();   // this client only reads; remove if POST is sent with idempotency keys
     o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
     o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(10);
     o.Retry.MaxRetryAttempts = 3;

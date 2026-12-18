@@ -16,7 +16,7 @@ Consistent names make code searchable, infrastructure auditable and costs attrib
 5. **Units and formats explicit**: `timeoutSeconds`, `sizeBytes`, `amountMinor`, `createdAtUtc` when the type does not carry the unit.
 6. **Booleans as predicates**: `isEnabled`, `hasAccess`, `canRetry`, `shouldNotify`.
 7. **ASCII, lowercase where case-insensitive systems are involved** (URLs, DNS, buckets, Docker images, Kubernetes).
-8. **No personal names, secrets, or client names** (unless the resource is client-dedicated) in shared infrastructure names.
+8. **No secrets or personal names in any name, and no client names in shared infrastructure names** (unless the resource is client-dedicated).
 
 ## Case styles by context
 

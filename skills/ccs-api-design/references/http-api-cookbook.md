@@ -131,13 +131,13 @@ Link: <https://api.example.com/docs/migrate-v2>; rel="deprecation"
 
 ## 8. Rate limiting headers
 
-The RateLimit fields are an IETF draft (draft-ietf-httpapi-ratelimit-headers), not an RFC; the quota syntax below is illustrative and differs between draft versions. `Retry-After` is the standard part.
+The RateLimit fields are an IETF draft (draft-ietf-httpapi-ratelimit-headers-12, November 2026), not an RFC; the syntax below follows draft-12 and may change. `Retry-After` is the standard part.
 
 ```http
 HTTP/1.1 429 Too Many Requests
 Retry-After: 30
 RateLimit-Policy: "default";q=100;w=60
-RateLimit: "default";r=0;t=30
+RateLimit: "default";a=0
 ```
 
 ## 9. Webhook signature verification (receiver side)

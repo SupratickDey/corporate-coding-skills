@@ -66,6 +66,7 @@ models:
         data_tests: [unique]   # `tests:` is the pre-1.8 key
       - name: customer_email
         description: "Customer email at time of order."
+        data_type: string
         meta: { classification: restricted, pii: true }
         policy_tags: ["projects/acme/locations/asia-south1/taxonomies/123/policyTags/pii-email"]
 ```
@@ -117,7 +118,7 @@ Enforce in CI: dbt model contracts (`contract.enforced: true`, which fail the bu
 
 ## Lineage
 
-- Emit lineage automatically: dbt and Dataform produce model lineage; use OpenLineage integrations for Airflow, Spark, Flink, Dataflow; enable warehouse-native lineage (BigQuery/Dataplex, Unity Catalog, Snowflake ACCESS_HISTORY, Purview).
+- Emit lineage automatically: dbt and Dataform produce model lineage; use OpenLineage integrations for Airflow, Spark, Flink, Dataflow; enable warehouse-native lineage (BigQuery/Knowledge Catalog, Unity Catalog, Snowflake ACCESS_HISTORY, Purview).
 - Use lineage for impact analysis before changing or deprecating an asset, and for root-cause analysis when data is wrong.
 - Column-level lineage for restricted data to prove where personal data flows.
 
@@ -137,7 +138,7 @@ Enforce in CI: dbt model contracts (`contract.enforced: true`, which fail the bu
 
 | Category | Options |
 | --- | --- |
-| Data catalog | Google Dataplex Universal Catalog, Databricks Unity Catalog, Microsoft Purview, AWS Glue Data Catalog / DataZone, Snowflake Horizon, DataHub, OpenMetadata, Collibra, Atlan, Alation |
+| Data catalog | Google Knowledge Catalog (formerly Dataplex Universal Catalog), Databricks Unity Catalog, Microsoft Purview, AWS Glue Data Catalog / DataZone, Snowflake Horizon, DataHub, OpenMetadata, Collibra, Atlan, Alation |
 | Lineage | OpenLineage + Marquez, dbt docs, Dataform, catalog-native lineage |
 | Service catalog | Backstage, Port, Cortex, OpsLevel |
 | Schema registry | Confluent, Apicurio, AWS Glue, Pub/Sub schemas |

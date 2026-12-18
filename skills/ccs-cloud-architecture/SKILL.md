@@ -5,7 +5,7 @@ description: AWS, GCP and Azure architecture per Well-Architected - landing zone
 
 # Cloud Architecture
 
-Design for failure, least privilege and cost from the first diagram. The three major clouds publish Well-Architected frameworks built on the same five core pillars (operational excellence, security, reliability, performance, cost); AWS adds sustainability as a sixth. This skill condenses them into rules.
+Design for failure, least privilege and cost from the first diagram. The three major clouds publish Well-Architected frameworks built on the same five core pillars (operational excellence, security, reliability, performance, cost); AWS and Google Cloud add sustainability as a sixth pillar, and Azure keeps five. This skill condenses them into rules.
 
 ## When to use
 
@@ -65,7 +65,7 @@ Implement everything as code (see `ccs-terraform`).
 | Option | Use when | Examples |
 | --- | --- | --- |
 | Serverless containers | Stateless HTTP/event services, spiky traffic, small teams | Cloud Run, Amazon ECS Express Mode on Fargate (App Runner is closed to new customers), Azure Container Apps |
-| Functions | Small event handlers, glue code | Cloud Functions, Lambda, Azure Functions |
+| Functions | Small event handlers, glue code | Cloud Run functions (formerly Cloud Functions), Lambda, Azure Functions |
 | Kubernetes | Many services, complex networking, platform team exists | GKE (Autopilot first), EKS, AKS |
 | VMs | Legacy, licensing, special hardware or OS needs | Compute Engine, EC2, Azure VMs |
 | Managed batch/data | Large data processing | Dataflow, Dataproc, BigQuery, EMR, Glue, Databricks, Synapse |
@@ -79,7 +79,7 @@ Prefer managed databases, queues, caches, identity and observability over self-h
 ## Messaging and integration
 
 - Queues (Pub/Sub, SQS, Service Bus) for decoupling and load levelling; topics for fan-out; streams (Kafka/MSK/Confluent, Kinesis, Event Hubs) for ordered high-volume event logs.
-- Dead-letter queues with alerts; idempotent consumers (see `ccs-api-design`).
+- Dead-letter queues with alerts; idempotent consumers (see `ccs-messaging-queues`).
 - Workflow engines (Workflows, Step Functions, Logic Apps, Temporal) for multi-step processes with retries and compensation.
 
 ## Multi-cloud and portability

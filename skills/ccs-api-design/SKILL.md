@@ -97,7 +97,7 @@ APIs are contracts that outlive the code behind them. Design them deliberately, 
 - Deprecation: announce, mark in the spec (`deprecated: true`), send `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers with a `Link` rel="deprecation", monitor usage, remove only after the sunset date and when usage is zero or contractually allowed.
 
 ### Security and limits
-- Authenticate every request (OAuth 2.0 bearer tokens following RFC 9700 security practices: authorization code with PKCE, no implicit or password grants; or mTLS for service-to-service). Authorize at object level and per property (BOLA and mass assignment lead the OWASP API Security Top 10 2023; see `ccs-secure-coding`).
+- Authenticate every request (OAuth 2.0 bearer tokens following RFC 9700 security practices: authorization code with PKCE, no implicit or password grants; or mTLS for service-to-service). Authorize at object level and per property (Broken Object Level Authorization is API1 and Broken Object Property Level Authorization, which covers mass assignment, is API3 in the OWASP API Security Top 10 2023; see `ccs-secure-coding`).
 - Rate limit per client with `429`, `Retry-After` and `RateLimit` headers. The IETF RateLimit header draft is not yet an RFC and its syntax has changed between drafts, so pin the draft you implement in the spec and keep `Retry-After` authoritative.
 - Request size limits, timeouts, and maximum page sizes.
 - CORS allow-list for browser clients.

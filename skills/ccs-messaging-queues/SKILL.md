@@ -55,7 +55,7 @@ Use CloudEvents or an equivalent envelope with:
 
 - Unique `id` per message (used for dedupe).
 - Payload holds what typical consumers need, by ID plus essentials; no secrets; personal data only if necessary and allowed.
-- Size limits: keep messages small (ideally a few KB, never near broker limits: Kafka default `message.max.bytes` about 1 MB, SQS 1 MiB, Pub/Sub 10 MB, Service Bus Standard 256 KB); put large payloads in object storage and send a reference.
+- Size limits: keep messages under 256 KB and ideally a few KB, well below broker limits (Kafka default `message.max.bytes` about 1 MB, SQS 1 MiB, Pub/Sub 10 MB, Service Bus Standard 256 KB); put large payloads in object storage and send a reference.
 
 ## Delivery semantics
 
@@ -115,7 +115,7 @@ ON CONFLICT (message_id) DO NOTHING;
 
 ## Kafka specifics
 
-- Target Kafka 4.x: ZooKeeper is gone (KRaft only), so clusters still on ZooKeeper must migrate to KRaft before upgrading to 4.3 or later. Brokers need Java 17 and clients Java 11 or newer.
+- Target Kafka 4.x: ZooKeeper mode was removed in 4.0 (KRaft only), so clusters still on ZooKeeper must migrate to KRaft on 3.x before upgrading to any 4.x release. Brokers need Java 17 and clients Java 11 or newer.
 - Producers: `acks=all` and `enable.idempotence=true` (both the defaults since Kafka 3.0; set them explicitly so config review shows intent), `linger.ms` (default 5 since 4.0) and compression (`zstd`/`lz4`).
 - Topics: replication factor 3, `min.insync.replicas=2`, retention set by use case; compacted topics for latest-state-per-key.
 - Consumers: disable auto-commit when processing must complete before commit; commit after processing; handle rebalances (the KIP-848 protocol, `group.protocol=consumer`, is GA in 4.0 with server-side assignment; on the classic protocol use the cooperative sticky assignor); keep processing per poll under `max.poll.interval.ms`.

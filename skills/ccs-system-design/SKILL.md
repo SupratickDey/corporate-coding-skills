@@ -86,7 +86,7 @@ Extensions for n-tier systems: an edge tier (CDN, WAF, API gateway), an integrat
 - Strong consistency where correctness demands it (balances, inventory reservations, unique usernames); eventual consistency elsewhere (feeds, analytics, notifications, search indexes).
 - Remove single points of failure: redundant instances across zones, managed databases with HA, multiple NAT/gateways, DNS with health checks.
 - Degrade gracefully: define what the product does without each dependency.
-- Alert on SLO burn rate, not raw errors: page when the error budget burns at 14.4x over 1 hour (confirmed over 5 minutes) or 6x over 6 hours; ticket at 1x over 3 days. Agree an error-budget policy (for example, freeze feature releases when the 28-day budget is spent).
+- Alert on SLO burn rate, not raw errors, using the multi-window thresholds in `ccs-monitoring-alerting` (fast burn of 14.4x over 1 hour, confirmed over 5 minutes, pages). Agree an error-budget policy (for example, freeze feature releases when the 30-day budget is spent).
 - Calculate composite availability: services in series multiply (99.9% x 99.9% = 99.8%); redundancy in parallel improves it.
 
 ## Capacity planning

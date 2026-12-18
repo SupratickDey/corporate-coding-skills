@@ -17,7 +17,7 @@ Sections moved from the main skill. Walk them the same way: decide behaviour per
 
 | Edge | Handling |
 | --- | --- |
-| Leap seconds | Rare; some platforms smear them (for example large cloud NTP services) while others step the clock; never assume minutes have exactly 60 seconds in astronomy or telemetry contexts |
+| Leap seconds | Rare (the last was 31 December 2016, and the CGPM decided in 2022 to stop them by 2035); some platforms smear them while others step the clock; never assume minutes have exactly 60 seconds in astronomy or telemetry contexts |
 | Week definitions | ISO weeks (week 1 contains the first Thursday); week 53; locale week start (Sunday vs Monday) |
 | Fiscal calendars | Fiscal years not starting in January; 4-4-5 calendars |
 | Far past and future | Year 1970 defaults, year 2038 for 32-bit `time_t`, `9999-12-31` sentinels |
@@ -52,3 +52,12 @@ Sections moved from the main skill. Walk them the same way: decide behaviour per
 - Screen readers, keyboard-only users, 200% zoom, reduced motion (see `ccs-html-css`).
 - Missing or invalid configuration at startup (fail fast), configuration changed at runtime, feature flags off, environment differences.
 
+## 14. Model-backed features
+
+- Empty output, output cut off at the token limit (`max_tokens` or `length` finish reason), refusals, and text wrapped around the requested JSON.
+- Output that parses but violates the schema or business rules: unknown enum values, invented IDs, out-of-range numbers. Validate against a schema and verify IDs exist before acting.
+- Same prompt, different answer: tests assert properties and thresholds on an evaluation set, not exact strings.
+- Provider timeouts, 429s and overload errors: bounded retries with backoff, a fallback or a clear failure, never an unbounded wait.
+- Model or prompt version changes that shift behaviour: pin versions, re-run the evaluation set on every change.
+- Input at the context limit: truncate deliberately (oldest, lowest relevance) and record that truncation happened.
+- See `ccs-genai-engineering` and `ccs-secure-coding` (prompt injection).

@@ -21,21 +21,35 @@ Security testing finds what code review misses, continuously and automatically. 
 | Secret scanning | Committed credentials | Pre-commit and every push | gitleaks, trufflehog, GitHub secret scanning |
 | SAST | Insecure code patterns | Every PR | Semgrep, CodeQL, SonarQube; language linters (Bandit, gosec, eslint-plugin-security, SpotBugs + FindSecBugs, Roslyn analyzers, Brakeman, PHPStan/Psalm taint, cargo clippy) |
 | SCA | Vulnerable or malicious dependencies, licence issues | Every PR and daily | OSV-Scanner, pip-audit, govulncheck, npm audit, OWASP Dependency-Check, cargo audit/deny, Snyk, Dependabot, Renovate |
-| IaC scanning | Misconfigured cloud and Kubernetes resources | Every PR touching infra | Checkov, Trivy config, tfsec, KICS, kube-linter, Conftest/OPA |
+| IaC and CI scanning | Misconfigured cloud and Kubernetes resources; unsafe CI workflows (injection, broad tokens, unpinned actions) | Every PR touching infra or workflows | Trivy config (successor to tfsec), Checkov, KICS, kube-linter, Conftest/OPA; zizmor for GitHub Actions |
 | Container scanning | OS and library CVEs in images | Image build and registry (continuous) | Trivy, Grype, cloud registry scanning |
 | Security unit/integration tests | Broken authz, validation, crypto misuse | Every PR | Normal test frameworks |
 | DAST | Runtime vulnerabilities in deployed apps | Staging, nightly or per release | OWASP ZAP (baseline/API scan), Burp Suite, Nuclei |
 | Fuzzing | Crashes and edge cases in parsers and protocol code | Continuous for critical parsers | Go native fuzzing, cargo-fuzz, libFuzzer/AFL++, Atheris (Python), Jazzer (Java), RESTler/Schemathesis for APIs |
+| AI and LLM testing | Prompt injection, data leakage, unsafe tool use | Every change to prompts, tools or models | Red-team suites (promptfoo, garak, PyRIT) mapped to the OWASP Top 10 for LLM Applications, plus normal tests on tool authorization |
 | Penetration testing | Chained, business-logic and design flaws | Before major launches and at least annually | Qualified internal or external testers |
 
 ## CI gates
+
+Baseline commands (pin every tool and action version; write SARIF where supported):
+
+```bash
+gitleaks dir -v --redact .                        # secrets in the working tree; `detect` is deprecated (v8.19)
+gitleaks git -v --redact                          # secrets across history
+osv-scanner scan -r .                             # SCA; exit 1 on findings, 128 when no packages found
+semgrep scan --config p/default --error --sarif-output semgrep.sarif
+trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 .
+trivy image --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "$IMAGE"
+zizmor .github/workflows
+```
 
 - Secret scan: any finding blocks the merge.
 - SAST and SCA: block on new critical/high findings in changed code; report medium/low.
 - IaC and container: block on critical/high with available fixes.
 - Baseline existing findings so new code is held to the standard immediately while the backlog is burned down.
 - Upload results in SARIF so findings appear inline in PRs.
-- Scanners and rules are pinned and updated deliberately.
+- Scanners and rules are pinned and updated deliberately; scanner containers and actions are themselves supply-chain dependencies (pin by digest or commit SHA).
+- Enable push protection for secrets in the git host so leaks are blocked before they land in history.
 
 ## Security tests every service must have
 
@@ -63,8 +77,8 @@ def test_cannot_access_other_tenant_invoice(client, tenant_a_invoice, tenant_b_t
 For each finding:
 
 1. **Validate**: is it a true positive? Is the vulnerable code path reachable (`govulncheck` and some SCA tools show reachability)? Is the component actually deployed?
-2. **Score**: start from CVSS v3.1/v4.0 base score, adjust for our context (exposure, data classification, compensating controls), and check EPSS and the CISA KEV catalogue for active exploitation.
-3. **Decide**: fix (upgrade, patch, code change), mitigate (configuration, WAF rule, disable feature), or accept with an exception.
+2. **Score**: start from the CVSS v4.0 base score (v3.1 where the feed has nothing newer), adjust for our context (exposure, data classification, compensating controls), and check EPSS and the CISA KEV catalogue for active exploitation. Default policy: an EPSS score of 0.1 or more, or a KEV listing, raises the finding one severity level.
+3. **Decide**: fix (upgrade, patch, code change), mitigate (configuration, WAF rule, disable feature), or accept with an exception. Record a not-affected decision as a VEX statement (OpenVEX or CycloneDX VEX) so customers and scanners stop re-reporting it.
 4. **Track**: a work item with severity, owner and due date.
 
 ### Remediation SLAs (default; contracts may be stricter)
@@ -84,13 +98,13 @@ For each finding:
 
 - Scope in writing: targets, environments, test accounts, excluded systems, time windows, contacts, rules of engagement.
 - Test in a production-like environment with synthetic data, unless production testing is explicitly approved.
-- Provide testers with API specs and test users per role to maximise depth.
+- Provide testers with API specs and test users per role to maximise depth. Add AI features (prompt injection, tool abuse, cross-tenant retrieval) to the scope.
 - Track every finding to closure; retest fixes; keep the report and retest evidence for audits.
 
 ## Vulnerability disclosure
 
 - Publish a `SECURITY.md` (and `/.well-known/security.txt` for public sites) with a reporting address and expected response times.
-- Acknowledge reports within 2 working days; keep reporters informed; credit them if they wish.
+- Acknowledge reports within 2 working days; keep reporters informed; credit them if they wish. Products sold in the EU must report actively exploited vulnerabilities (24-hour early warning) under the Cyber Resilience Act from 11 September 2026 (`ccs-it-standards-compliance`).
 - Never discuss unpatched vulnerabilities in public issues or channels.
 
 ## Common rationalizations
@@ -107,5 +121,5 @@ For each finding:
 - [ ] Secret, SAST, SCA, IaC and container scans run in CI with SARIF output and gates.
 - [ ] Security tests for authn, authz, validation, mass assignment, rate limits and headers exist.
 - [ ] Findings triaged with severity, owner and SLA; exceptions have expiry dates.
-- [ ] DAST runs against staging on a schedule; fuzzing for critical parsers.
+- [ ] DAST runs against staging on a schedule; fuzzing for critical parsers; LLM red-team checks if the product calls a model.
 - [ ] `SECURITY.md` present.

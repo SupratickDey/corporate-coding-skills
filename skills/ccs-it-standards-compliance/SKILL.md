@@ -20,24 +20,25 @@ This skill is guidance for engineering teams, not legal or audit advice. The com
 
 | Standard | What it is | Engineering relevance |
 | --- | --- | --- |
-| ISO/IEC 27001:2022 + 27002 | Information security management system (ISMS) with 93 Annex A controls | Secure development (A.8.25 to A.8.34), access control, logging, change management, supplier security |
-| NIST SSDF (SP 800-218) | Secure Software Development Framework: Prepare, Protect, Produce, Respond | Defines the secure SDLC practices our skills implement |
+| ISO/IEC 27001:2022 (Amd 1:2024) + 27002:2022 | Information security management system (ISMS) with 93 Annex A controls | Secure development (A.8.25 to A.8.34), access control, logging, change management, supplier security |
+| NIST SSDF (SP 800-218 v1.1; Rev 1 / v1.2 is a draft since December 2025) | Secure Software Development Framework: Prepare, Protect, Produce, Respond | Defines the secure SDLC practices our skills implement; SP 800-218A adds practices for generative AI |
 | NIST CSF 2.0 | Govern, Identify, Protect, Detect, Respond, Recover | Organisational framing; detection and response map to observability and incident work |
-| OWASP ASVS 4.0/5.0 | Application security verification requirements at levels 1 to 3 | Concrete, testable app security requirements; use L2 by default, L3 for high-risk apps |
+| OWASP ASVS 5.0 (2025) | Application security verification requirements at levels 1 to 3; IDs like `v5.0.0-6.2.1` | Concrete, testable app security requirements; use L2 by default, L3 for high-risk apps; cite the version in evidence |
 | OWASP SAMM | Software assurance maturity model | Measuring and improving the security programme |
-| OWASP Top 10 / API Top 10 / LLM Top 10 | Most common risk classes | Baseline for code review and testing |
+| OWASP Top 10:2025 / API Top 10 2023 / LLM Top 10 2025 | Most common risk classes (2025 adds supply chain failures and mishandling of exceptional conditions; SSRF folded into access control) | Baseline for code review and testing |
 | SOC 2 (Type I/II) | Trust Services Criteria: security, availability, processing integrity, confidentiality, privacy | Change management, access reviews, monitoring, incident response evidence over time |
-| PCI DSS 4.0 | Card data security | Never store sensitive authentication data; minimise scope; secure SDLC (Req. 6); logging (Req. 10) |
-| HIPAA Security Rule | US health information safeguards | Access control, audit controls, integrity, transmission security for PHI |
-| GDPR / UK GDPR / DPDP Act 2023 / CCPA | Personal data protection | Privacy by design, minimisation, rights handling, breach notification (see `ccs-secure-coding` references) |
-| SLSA v1 | Supply-chain levels for software artifacts | Build provenance, hermetic builds, signed artifacts (see `ccs-ci-cd`) |
+| PCI DSS 4.0.1 | Card data security; the 4.0 future-dated requirements (for example 6.4.3, 11.6.1) have been mandatory since 31 March 2025 | Never store sensitive authentication data; minimise scope; secure SDLC (Req. 6); logging (Req. 10) |
+| HIPAA Security Rule | US health information safeguards (the January 2025 overhaul is still a proposed rule; final now listed for July 2027) | Access control, audit controls, integrity, transmission security for PHI |
+| GDPR / UK GDPR / DPDP Act 2023 and Rules 2025 / CCPA | Personal data protection | Privacy by design, minimisation, rights handling, breach notification (see `ccs-secure-coding` references) |
+| SLSA v1.x | Supply-chain levels for software artifacts | Build provenance, hermetic builds, signed artifacts (see `ccs-ci-cd`) |
 | CIS Benchmarks and Controls v8 | Hardening baselines for OS, cloud, Kubernetes, databases | Infrastructure as code defaults (see `ccs-terraform`, `ccs-containers-kubernetes`) |
-| ISO/IEC 25010 | Software product quality model | Non-functional requirements: reliability, performance efficiency, security, maintainability, compatibility, usability, portability |
+| ISO/IEC 25010:2023 | Software product quality model (nine characteristics) | Non-functional requirements: reliability, performance efficiency, security, maintainability, compatibility, usability, portability |
 | ISO/IEC/IEEE 29119 | Software testing processes and documentation | Test strategy, test plans, completion reports (see `ccs-quality-assurance`) |
-| WCAG 2.2 AA (EN 301 549, Section 508) | Accessibility | Required for public-sector and many enterprise clients (see `ccs-html-css`, `ccs-react`) |
+| WCAG 2.2 AA (EN 301 549, Section 508, European Accessibility Act in force since 28 June 2025) | Accessibility | Required for public-sector, EU consumer-facing products and many enterprise clients (see `ccs-html-css`, `ccs-react`) |
 | ITIL 4 | IT service management | Change enablement, incident, problem and release management |
-| DORA metrics | Delivery performance | Deployment frequency, lead time, change failure rate, recovery time |
-| ISO/IEC 42001, NIST AI RMF, EU AI Act | AI management and risk | Governance, risk assessment, transparency and evaluation of AI systems (see `ccs-genai-engineering`) |
+| DORA delivery metrics | Delivery performance | Deployment frequency, lead time, change failure rate, failed-deployment recovery time; not the EU Digital Operational Resilience Act of the same name (financial sector ICT risk, applies since January 2025) |
+| NIS2 and EU Cyber Resilience Act | EU cybersecurity duties for essential entities and for products with digital elements | CRA vulnerability and incident reporting applies from 11 September 2026 (24-hour early warning, 72-hour notification), full obligations from 11 December 2027; keep an SBOM and a disclosure process (see `ccs-security-testing`) |
+| ISO/IEC 42001, NIST AI RMF, EU AI Act | AI management and risk | Governance, risk assessment, transparency and evaluation of AI systems (see `ccs-genai-engineering`). AI Act: transparency duties since 2 August 2026; high-risk duties deferred to 2 December 2027 (Annex III) and 2 August 2028 (Annex I) |
 
 ## Secure SDLC (aligned to NIST SSDF and ISO 27001 A.8.25)
 
@@ -58,7 +59,7 @@ Auditors ask "show me". Good engineering already produces most of this; make sur
 - **Change management**: every production change maps to a PR with linked work item, reviewer approval, green CI, and a pipeline deployment record. No direct production changes.
 - **Access control**: least-privilege IAM defined in code; quarterly access reviews; MFA enforced; joiner/mover/leaver process for repo and cloud access.
 - **Logging and monitoring**: security-relevant events logged (authentication, authorization failures, admin actions, data exports) with retention per policy (commonly 1 year, 90 days hot); alerts with owners.
-- **Vulnerability management**: scan results, triage decisions, remediation within SLA (default: critical 7 days, high 30 days, medium 90 days, low best effort), documented exceptions with expiry.
+- **Vulnerability management**: scan results, triage decisions, remediation within SLA (defaults in `ccs-security-testing`), documented exceptions with expiry.
 - **Secure configuration**: infrastructure as code with policy checks (CIS-aligned); drift detection.
 - **Backups and recovery**: backup configuration in code; restore tests at least annually (quarterly for critical systems) with results recorded; RPO and RTO documented.
 - **Incident response**: incident tickets, timelines, postmortems, action items closed.
@@ -76,11 +77,11 @@ Auditors ask "show me". Good engineering already produces most of this; make sur
 
 ## Accessibility (WCAG 2.2 AA) in one paragraph
 
-Perceivable (text alternatives, captions, contrast at least 4.5:1 for text), operable (full keyboard access, visible focus, no keyboard traps, target size at least 24 by 24 CSS px), understandable (labels, error identification and suggestions, consistent navigation), robust (valid semantics, ARIA only when needed). Test with axe or Lighthouse plus manual keyboard and screen reader passes.
+Perceivable (text alternatives, captions, contrast at least 4.5:1 for text), operable (full keyboard access, visible focus, no keyboard traps, target size at least 24 by 24 CSS px), understandable (labels, error identification and suggestions, consistent navigation), robust (valid semantics, ARIA only when needed). Test with axe or Lighthouse plus manual keyboard and screen reader passes, and keep the report as evidence (an accessibility conformance report, VPAT or EN 301 549 statement for procurement).
 
-## Quality model (ISO/IEC 25010) as a requirements checklist
+## Quality model (ISO/IEC 25010:2023) as a requirements checklist
 
-When writing a spec, state targets for: functional suitability, performance efficiency (latency, throughput, resource use), compatibility (interoperability, coexistence), interaction capability/usability (including accessibility), reliability (availability, fault tolerance, recoverability), security (confidentiality, integrity, non-repudiation, accountability, authenticity), maintainability (modularity, testability, analysability), flexibility/portability (installability, replaceability), and safety where relevant.
+When writing a spec, state a measurable target for each of the nine characteristics: functional suitability, performance efficiency (latency, throughput, resource use), compatibility (interoperability, coexistence), interaction capability (usability, inclusivity, accessibility; called usability in the 2011 edition), reliability (availability, fault tolerance, recoverability), security (confidentiality, integrity, non-repudiation, accountability, authenticity, resistance), maintainability (modularity, reusability, testability, analysability), flexibility (adaptability, installability, replaceability, scalability; portability in 2011) and safety where relevant.
 
 ## Common rationalizations
 

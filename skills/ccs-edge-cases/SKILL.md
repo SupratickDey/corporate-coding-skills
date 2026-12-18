@@ -12,7 +12,7 @@ Most production bugs live at the edges: the empty list, the 31st of the month, t
 - Designing a function, endpoint, job, schema or screen: list the edges before writing code.
 - Writing tests (see `ccs-test-driven-development`): each relevant edge becomes a test case.
 - Reviewing code (see `ccs-code-review`): ask which edges the change handles.
-- Post-incident: add the edge that caused the bug, and its relatives, to the tests.
+- Post-incident: add the edge that caused the bug, and its relatives, as tests.
 
 ## How to apply
 
@@ -28,9 +28,10 @@ Most production bugs live at the edges: the empty list, the 31st of the month, t
 - Very large: maximum page size, megabyte strings, deeply nested JSON (recursion limits), million-row files.
 - Duplicates: repeated IDs in a batch, the same request twice, duplicate keys in JSON objects.
 - Order: unsorted input, reverse order, stable sort requirements, ties in sort keys.
-- Missing vs null vs empty vs default: `{"name": null}`, `{}`, `{"name": ""}` usually mean different things; decide and document.
+- Missing vs null vs empty vs default: `{"name": null}`, `{}`, `{"name": ""}` usually mean different things; decide and document (in a PATCH, absent means keep and `null` means clear).
+- Pagination while data changes: offset paging skips or repeats rows when items are inserted or deleted mid-walk; use keyset cursors with a unique tie-breaker and test an insert between pages.
 - Unknown fields and enum values from newer clients (tolerate or reject deliberately).
-- Wrong types: string where number expected, number as string, boolean as `"true"`.
+- Wrong types: string for number, number as string, boolean as `"true"`.
 
 ## 2. Numbers
 
@@ -76,7 +77,7 @@ More text edges (bidi text, surrogate pairs, encodings, whitespace, names, email
 | Leap years | 29 February; age and anniversary calculations; 366-day years |
 | Date-only values | A birthday is a date, not an instant; never convert it through time zones |
 | Clocks | Wall clocks jump (NTP, manual changes); measure durations with monotonic clocks; inject clocks in tests |
-| Clock skew between machines | Do not compare timestamps from different hosts for ordering |
+| Clock skew between machines | Never order events by timestamps from different hosts |
 
 More date edges (leap seconds, week definitions, fiscal calendars, far past and future, ambiguous formats) are in `references/extended-edge-catalogue.md`. Always use ISO 8601 in APIs.
 
@@ -84,7 +85,7 @@ More date edges (leap seconds, week definitions, fiscal calendars, far past and 
 
 - Uniqueness under concurrency: enforce with database constraints, not checks in code.
 - Case sensitivity of identifiers (emails, usernames, SKUs); trailing spaces.
-- Collisions in generated IDs and hashes; use UUIDv4/v7 or sequences, not timestamps or short random strings.
+- Collisions in generated IDs and hashes; use UUIDv4, UUIDv7 (RFC 9562, time-ordered) or sequences, not timestamps or short random strings.
 - Enumerable IDs exposing data (sequential IDs in URLs; see object-level authorization in `ccs-secure-coding`).
 - Deleted and re-created entities reusing natural keys.
 
@@ -113,15 +114,15 @@ More date edges (leap seconds, week definitions, fiscal calendars, far past and 
 - Process killed mid-operation (crash between database write and event publish: use the outbox pattern).
 - Retries after partial success; at-least-once duplicates. See `ccs-concurrency-parallelism`.
 
-## 10 to 13. Resources, distributed systems, security inputs, localisation
+## 10 to 14. Resources, distributed systems, security inputs, localisation, model output
 
-Walk these four checklists in `references/extended-edge-catalogue.md`: resource exhaustion (disk, memory, descriptors, pools, quotas, large tenants); distributed systems and deployments (partitions, mixed versions during rolling deploys, replica lag, overlapping jobs); security-relevant inputs (injection payloads, cross-tenant IDs, expired sessions; see `ccs-secure-coding`, `ccs-security-testing`); localisation, accessibility and configuration (locale formats, pluralisation, text expansion, fail-fast config).
+Walk these five checklists in `references/extended-edge-catalogue.md`: resource exhaustion (disk, memory, descriptors, pools, quotas, large tenants); distributed systems and deployments (partitions, mixed versions during rolling deploys, replica lag, overlapping jobs); security-relevant inputs (injection payloads, cross-tenant IDs, expired sessions; see `ccs-secure-coding`, `ccs-security-testing`); localisation, accessibility and configuration (locale formats, pluralisation, text expansion, fail-fast config); model-backed features (empty, truncated, malformed or refused output; model version drift).
 
 ## Finding edge cases automatically
 
 - **Property-based testing**: state properties that must hold for all inputs (round trips, invariants, idempotence, commutativity, "never negative", "sum of parts equals total") and let the framework generate inputs, including edges, and shrink failures to minimal examples. Tools: Hypothesis, fast-check, jqwik, FsCheck and CsCheck, proptest, Go native fuzzing and `rapid`, ScalaCheck, StreamData, PropEr.
 - **Fuzzing**: for parsers, decoders and anything handling untrusted bytes (Go fuzzing, cargo-fuzz, libFuzzer, Atheris, Jazzer).
-- **Mutation testing**: checks whether tests detect changed boundaries (`<` vs `<=`): mutmut, Stryker, PIT.
+- **Mutation testing**: checks whether tests detect changed boundaries (`<` vs `<=`): mutmut, Stryker, PIT, cargo-mutants.
 - **Boundary value analysis and equivalence partitioning**: for each range, test min, min plus one, a typical value, max minus one, max, and both just outside.
 - **Production data shapes**: use anonymised distributions (longest names, largest tenants) to pick realistic extremes; never copy raw personal data into tests.
 

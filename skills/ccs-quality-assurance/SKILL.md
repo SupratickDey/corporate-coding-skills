@@ -20,7 +20,7 @@ Write it once per product, revisit each major release:
 
 1. **Scope and risks**: what matters most to users and the business; what could hurt most if it broke. Rank features by impact times likelihood of failure (risk-based testing).
 2. **Test levels and ownership**: unit and integration (developers), contract (service owners), E2E (team, small and stable), exploratory (QA and product), UAT (business).
-3. **Non-functional targets**: performance, availability, security (ASVS level), accessibility (WCAG 2.2 AA), compatibility matrix, data volumes. Taken from the spec (see ISO 25010 checklist in `ccs-it-standards-compliance`).
+3. **Non-functional targets**: performance, availability, security (ASVS 5.0 level), accessibility (WCAG 2.2 AA), compatibility matrix, data volumes. Taken from the spec (see the ISO/IEC 25010:2023 checklist in `ccs-it-standards-compliance`).
 4. **Environments and data**: where each test level runs and with what data.
 5. **Automation approach**: frameworks, CI stages, reporting.
 6. **Entry and exit criteria** for each stage.
@@ -33,12 +33,21 @@ Write it once per product, revisit each major release:
 - Stable selectors (`data-testid`, accessible roles and names), never CSS paths or text that changes with copy edits.
 - Each test creates its own data via APIs and cleans up; no dependence on test order.
 - Use auto-waiting and web-first assertions; never fixed sleeps.
-- Run in CI against an ephemeral or staging environment; capture traces, screenshots and video on failure.
+- Run in CI against an ephemeral or staging environment; capture traces, screenshots and video on failure (`trace: 'retain-on-failure'`). Retries at most once in CI (`retries: 1`), and report every retried pass as a flake to fix (`ccs-test-driven-development` flaky policy).
+- Shard across workers (`--shard=1/4`) before the suite exceeds 10 minutes; keep the PR-blocking E2E set under 15 minutes.
+
+```ts
+test('checkout shows the order total', async ({ page }) => {
+  await page.goto('/cart');
+  await page.getByRole('button', { name: 'Pay now' }).click();
+  await expect(page.getByTestId('total')).toHaveText('Total: 42.00');   // web-first assertion, auto-waits
+});
+```
 
 ## Contract testing
 
-- For service-to-service APIs owned by different teams, use consumer-driven contracts (Pact) or schema-based verification (OpenAPI with Schemathesis or Dredd, `buf breaking` for Protobuf).
-- Providers verify contracts in their CI before deploying; break the build on incompatibility.
+- For service-to-service APIs owned by different teams, use consumer-driven contracts (Pact) or schema-based verification (OpenAPI with Schemathesis; `oasdiff breaking` to diff OpenAPI versions; `buf breaking` for Protobuf).
+- Providers verify contracts in their CI before deploying (Pact `can-i-deploy` as a pipeline gate); break the build on incompatibility.
 
 ## Performance testing
 
@@ -54,8 +63,17 @@ See `ccs-performance` for profiling. Test types:
 
 - Tools: k6, Gatling, Locust, JMeter.
 - Workload model from production analytics: request mix, think time, payload sizes, data cardinality.
-- Pass/fail on SLO thresholds (k6 `thresholds`), not on eyeballing graphs.
-- Run before major releases and after architectural changes; keep scripts in the repo.
+- Pass/fail on SLO thresholds, not on eyeballing graphs. Use an open model (`ramping-arrival-rate`) so a slow server cannot throttle the offered load; report p95 and p99, never averages alone.
+- Run before major releases and after architectural changes; keep scripts in the repo; run a short baseline in the pipeline and compare with the last release.
+
+```js
+export const options = {
+  scenarios: { peak: { executor: 'ramping-arrival-rate', startRate: 10, timeUnit: '1s',
+    preAllocatedVUs: 50, maxVUs: 200,
+    stages: [{ target: 100, duration: '5m' }, { target: 100, duration: '20m' }, { target: 0, duration: '2m' }] } },
+  thresholds: { http_req_failed: ['rate<0.01'], http_req_duration: ['p(95)<500', 'p(99)<1200'] },
+};
+```
 
 ## Resilience and chaos testing
 
@@ -67,13 +85,19 @@ See `ccs-performance` for profiling. Test types:
 ## Accessibility testing
 
 - Target WCAG 2.2 level AA.
-- Automated: axe-core (via Playwright, Cypress, jest-axe, Storybook a11y addon), Lighthouse, Pa11y in CI. Automation catches roughly a third to half of issues.
+- Automated: axe-core (via Playwright, Cypress, jest-axe, Storybook a11y addon), Lighthouse, Pa11y in CI. Automation catches roughly a third to over half of issues, so it never replaces the manual pass.
 - Manual: keyboard-only navigation of every flow, visible focus, screen reader smoke tests (NVDA or JAWS on Windows, VoiceOver on macOS/iOS, TalkBack on Android), zoom to 200% and 400% reflow, colour contrast checks, reduced motion.
-- Accessibility bugs follow normal severity rules; blocking a user from completing a task is high severity.
+- Accessibility bugs follow normal severity rules; blocking a user from completing a task is high severity. Keep the conformance report for procurement and for EU accessibility law (European Accessibility Act, in force since 28 June 2025).
+
+## AI-enabled features
+
+- Test model-backed behaviour with a versioned evaluation set (golden inputs, expected properties, not exact strings), run on every prompt, model or retrieval change, with pass-rate thresholds in CI (`ccs-genai-engineering`).
+- Keep live-model calls out of the default PR pipeline; use recorded fixtures or a stub, and schedule live evaluation nightly.
+- Include adversarial cases (prompt injection, cross-tenant retrieval, empty or malformed model output) from `ccs-security-testing` and `ccs-edge-cases`.
 
 ## Compatibility testing
 
-- Define a support matrix from analytics: browsers (last two versions of Chrome, Edge, Firefox, Safari), mobile OS versions, screen sizes, API client versions.
+- Define a support matrix from analytics (for example the latest two stable versions of Chrome, Edge, Firefox and Safari, plus the previous major mobile OS), screen sizes and API client versions. Review it each quarter.
 - Use cloud device farms (BrowserStack, Sauce Labs, Firebase Test Lab) for breadth; test the top configurations in CI.
 
 ## Exploratory testing
@@ -121,7 +145,7 @@ A release is ready when:
 - [ ] Security scans clean or exceptions approved; pentest findings for this scope closed or accepted.
 - [ ] Accessibility checks pass for changed UI.
 - [ ] Migration and rollback rehearsed in staging.
-- [ ] Monitoring, alerts and runbook updated.
+- [ ] Monitoring, alerts and runbook updated; post-deploy smoke test and canary or synthetic checks defined (`ccs-monitoring-alerting`).
 - [ ] Release notes and customer communication prepared.
 
 ## Common rationalizations
@@ -131,4 +155,5 @@ A release is ready when:
 | "QA will catch it." | Quality is built in by developers; QA finds what slipped through and improves the system. |
 | "We will automate E2E for everything." | Large E2E suites are slow and flaky. Push tests down the pyramid. |
 | "Load testing is only for big launches." | Every architectural change can shift capacity. Keep a baseline load test in the pipeline. |
+| "Rerun the flaky E2E until it passes." | A test that needs a rerun hides a race or a data dependency. Quarantine it with a ticket and a deadline. |
 | "Staging is different from prod anyway." | Then fix the differences that matter. Testing in an unrepresentative environment proves little. |

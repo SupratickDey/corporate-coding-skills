@@ -27,13 +27,16 @@ Monitor in production: thread/goroutine/task counts, open file descriptors, conn
 | `loom` | Rust | Exhaustive interleaving tests of concurrent code |
 | Miri | Rust | Undefined behaviour, including some data races in unsafe code |
 | `asyncio` debug mode (`PYTHONASYNCIODEBUG=1`) | Python | Slow callbacks, unawaited coroutines, blocking calls in the loop |
+| `python -m asyncio ps PID` and `pstree PID` (Python 3.14) | Python | Live task table and await tree of a running process: stuck or leaked tasks without restarting |
+| `testing/synctest` (Go 1.25) | Go | Deterministic tests of timers, retries and timeouts using a fake clock; `go vet` also flags misplaced `WaitGroup.Add` |
+| `jdk.VirtualThreadPinned` JFR event | Java | Virtual threads pinned to a carrier by native frames or monitors |
 | `goleak` | Go | Leaked goroutines after tests |
 | Thread dumps (`jcmd Thread.print`, `py-spy dump`, `dotnet-dump`, goroutine profile) | All | Deadlocks, blocked threads, leaks |
 
 Testing practices:
 - Run concurrency-sensitive tests many times and in parallel (`go test -race -count=100`, `pytest -p xdist -n auto` with repetition, `@RepeatedTest`).
 - Use barriers and latches to force interleavings deterministically instead of sleeps.
-- Inject clocks and schedulers so timing is controlled (virtual time in `kotlinx-coroutines-test`, `FakeTimeProvider`, Tokio `time::pause`).
+- Inject clocks and schedulers so timing is controlled (Go `testing/synctest`, virtual time in `kotlinx-coroutines-test`, `FakeTimeProvider`, Tokio `time::pause`).
 - Test invariants under concurrency: final counts, no duplicates, no lost updates, no deadlock within a timeout.
 - Load and soak tests reveal leaks and contention that unit tests cannot (see `ccs-quality-assurance`).
 

@@ -6,6 +6,10 @@ How common control requirements map to concrete engineering practices in this sk
 
 | Control | Title | Engineering practice | Skill |
 | --- | --- | --- | --- |
+| A.5.7 | Threat intelligence | Subscribe to advisories for the stack; KEV and EPSS in triage | `ccs-security-testing` |
+| A.5.21 | Managing information security in the ICT supply chain | SBOM, dependency pinning, provenance, vendor review | `ccs-secure-coding`, `ccs-ci-cd` |
+| A.5.24 to A.5.26 | Incident management planning, assessment and response | Runbooks, severity levels, postmortems | `ccs-observability`, `ccs-systematic-debugging` |
+| A.5.30 | ICT readiness for business continuity | Backup and failover tests, RPO and RTO | `ccs-cloud-architecture` |
 | A.5.23 | Information security for use of cloud services | Cloud landing zone, IAM, guardrails in IaC | `ccs-cloud-architecture`, `ccs-terraform` |
 | A.8.2 | Privileged access rights | No standing admin; just-in-time elevation; break-glass accounts audited | `ccs-cloud-architecture` |
 | A.8.3 | Information access restriction | Object-level authorization, RBAC, row/column security | `ccs-secure-coding` |
@@ -32,7 +36,7 @@ How common control requirements map to concrete engineering practices in this sk
 | A.8.33 | Test information | Synthetic test data | `ccs-test-driven-development` |
 | A.8.34 | Protection of information systems during audit testing | Scoped, approved pentests | `ccs-security-testing` |
 
-## NIST SSDF (SP 800-218 v1.1)
+## NIST SSDF (SP 800-218 v1.1; Rev 1 is a draft)
 
 | Practice group | Key tasks | Skill |
 | --- | --- | --- |
@@ -54,7 +58,7 @@ How common control requirements map to concrete engineering practices in this sk
 | C1 | Confidentiality | Classification, encryption, retention |
 | P series | Privacy | Consent, rights requests, retention |
 
-## PCI DSS 4.0 (Requirement 6 and related)
+## PCI DSS 4.0.1 (Requirement 6 and related)
 
 | Requirement | Practice |
 | --- | --- |
@@ -64,7 +68,8 @@ How common control requirements map to concrete engineering practices in this sk
 | 6.2.3 | Code review before release to production |
 | 6.2.4 | Prevent common attacks (injection, XSS, access control flaws) |
 | 6.3.1 to 6.3.3 | Vulnerability identification, inventory of components, patching (critical within one month) |
-| 6.4.1 to 6.4.3 | Public web apps protected (WAF or regular assessment); payment page script integrity |
+| 6.4.2 | Automated technical solution (for example a WAF) in front of public-facing web apps; required since 31 March 2025, replacing the 6.4.1 option of periodic assessments |
+| 6.4.3, 11.6.1 | Payment page scripts inventoried, authorised and integrity-checked; change and tamper detection on payment pages (mandatory since 31 March 2025) |
 | 6.5 | Change management: separation of environments, no prod data in test, documented approvals |
 | 8 | Strong authentication, MFA for admin and CDE access |
 | 10 | Audit logs for access to cardholder data, retained 12 months (3 months immediately available) |
@@ -72,7 +77,9 @@ How common control requirements map to concrete engineering practices in this sk
 
 Best practice: use a payment provider's hosted fields or redirect so your systems never touch card numbers.
 
-## OWASP ASVS level selection
+## OWASP ASVS level selection (ASVS 5.0)
+
+Reference requirements by version and ID in evidence (for example `v5.0.0-6.2.1`); do not mix v4 and v5 numbering in one audit.
 
 | Level | Use for | Examples |
 | --- | --- | --- |
@@ -80,7 +87,9 @@ Best practice: use a payment provider's hosted fields or redirect so your system
 | L2 | Default for applications handling business or personal data | Most SaaS products, client portals, APIs |
 | L3 | High value, high assurance | Payments, healthcare, critical infrastructure, identity providers |
 
-## DORA metrics targets (elite and high performers, indicative)
+## DORA delivery metrics (indicative targets)
+
+The 2025 DORA report dropped the elite, high, medium and low tiers in favour of team archetypes, so treat these as starting targets and track your own trend.
 
 | Metric | Target |
 | --- | --- |

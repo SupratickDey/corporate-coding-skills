@@ -1,6 +1,6 @@
 # Personal Data Protection in Code
 
-Engineering rules for handling personal data under modern privacy laws: EU/UK GDPR, India's Digital Personal Data Protection Act 2023 (DPDP), California CCPA/CPRA, US HIPAA for health data, and client contractual obligations. Where laws differ, apply the strictest rule that covers the data. This guide is engineering practice, not legal advice; your privacy or legal team decides policy.
+Engineering rules for handling personal data under modern privacy laws: EU/UK GDPR, India's Digital Personal Data Protection Act 2023 and its Rules (DPDP; Rules notified 14 November 2025, core duties phased in over 18 months), California CCPA/CPRA, US HIPAA for health data, and client contractual obligations. Where laws differ, apply the strictest rule that covers the data. This guide is engineering practice, not legal advice; your privacy or legal team decides policy.
 
 ## What counts as personal data
 
@@ -22,7 +22,7 @@ Any information relating to an identified or identifiable person: name, email, p
 
 ## Data subject (data principal) rights
 
-Systems must support, within the legal deadlines (typically 30 days, sometimes shorter):
+Systems must support, within the legal deadlines (GDPR one month, extendable by two; CCPA 45 days, extendable by 45; confirm others with the privacy team):
 
 - **Access**: export all personal data for a person in a machine-readable format.
 - **Correction**: update inaccurate data everywhere it is replicated.
@@ -73,7 +73,8 @@ def mask_email(email: str) -> str:
 
 ## Breach readiness
 
-- Know who to notify internally within minutes. Regulators may require notification within 72 hours (GDPR) or "without delay" (DPDP).
+- Know who to notify internally within minutes. GDPR: supervisory authority within 72 hours of awareness. DPDP Rules 2025: affected individuals without delay, the Data Protection Board without delay and then a detailed report within 72 hours. HIPAA: affected individuals within 60 days. Contracts often require 24 to 72 hours.
+- DPDP Rules 2025 also expect security safeguards (encryption, masking or tokenization, access control), logs retained for one year, and verifiable parental consent for users under 18; the duties start 18 months after notification, so design for them now.
 - Keep access logs and audit trails sufficient to determine what was accessed and by whom.
 
 ## Review checklist for changes touching personal data

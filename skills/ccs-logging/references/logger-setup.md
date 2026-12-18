@@ -36,7 +36,8 @@ def configure_logging(level: str, service: str, version: str, environment: str) 
             static_fields,                                      # uppercase level, service metadata on every line
             structlog.processors.TimeStamper(fmt="iso", utc=True, key="timestamp"),
             redact,
-            structlog.processors.dict_tracebacks,
+            # show_locals=False: the default would copy every local variable (secrets included) into the log
+            structlog.processors.ExceptionRenderer(structlog.tracebacks.ExceptionDictTransformer(show_locals=False)),
             structlog.processors.EventRenamer("message"),
             structlog.processors.JSONRenderer(),
         ],
@@ -77,7 +78,7 @@ func NewLogger(service, version, env string, level slog.Level) *slog.Logger {
 			case "password", "secret", "token", "api_key", "authorization", "cookie":
 				return slog.String(a.Key, "[REDACTED]")
 			case slog.TimeKey:
-				return slog.String("timestamp", a.Value.Time().UTC().Format(time.RFC3339Nano))
+				return slog.String("timestamp", a.Value.Time().UTC().Format("2006-01-02T15:04:05.000Z"))
 			case slog.MessageKey:
 				return slog.Attr{Key: "message", Value: a.Value}
 			}

@@ -21,7 +21,8 @@ Monitoring tells us the system is healthy before users tell us it is not. Alerts
 3. **SLO-based alerting** for user-facing services: multi-window, multi-burn-rate alerts on the error budget.
 4. **Severity drives routing**: page (24x7 for Tier 1, see `ccs-system-design`), ticket (next business day), info (dashboard only).
 5. **Monitoring is code**: alert rules, dashboards and synthetic checks live in the repository and deploy through the pipeline.
-6. **Test alerts**: every new alert is fired at least once in staging (or with a test rule) to verify routing and runbook links.
+6. **Test alerts**: every new alert is fired at least once in staging (or with a test rule) to verify routing and runbook links. Unit-test Prometheus rules with `promtool test rules` in CI, and run `promtool check rules` on every rule file.
+7. **Monitor the monitoring**: scrape targets, rule evaluation and notification delivery are themselves alerted on (watchdog alert, below).
 
 ## What to monitor, by component
 
@@ -79,6 +80,7 @@ Thresholds come from SLOs and measured baselines, not guesses. Prefer ratios and
 | --- | --- | --- |
 | Error budget burn fast | Burn rate over 14.4 for 1 h and 5 min windows | page |
 | Error budget burn slow | Burn rate over 6 for 6 h and 30 min windows | page (Tier 1) or ticket |
+| Error budget burn gradual | Burn rate over 1 for 3 d and 6 h windows | ticket |
 | Latency SLO burn | Share of slow requests burning budget, same windows | page or ticket |
 | Synthetic journey failing | 2 consecutive failures from 2 or more regions | page |
 | Consumer lag growing | Oldest message age over the processing SLO for 10 min | page (Tier 1) or ticket |
@@ -95,6 +97,8 @@ Thresholds come from SLOs and measured baselines, not guesses. Prefer ratios and
 | Cost anomaly | Daily spend over 150% of the trailing average | ticket |
 | LLM spend over budget | Projected monthly spend over budget | ticket |
 | Auth failure spike | Failures over 5x baseline for 10 min | ticket to security; page if ongoing attack |
+| Telemetry missing | `absent()` or `up == 0` for a Tier 1 target for 5 min | page (a silent target hides every other alert) |
+| Alerting pipeline dead | Always-firing watchdog alert stops arriving at an external dead man's switch within 10 min | page via a separate channel |
 
 Full rules and runbook prompts are in `references/alert-catalog.md`.
 
@@ -103,6 +107,7 @@ Full rules and runbook prompts are in `references/alert-catalog.md`.
 - Route by team and severity; escalate if not acknowledged within the response target (15 minutes for Tier 1 pages).
 - Every page gets a quick review: was it actionable, was the runbook useful, should the alert change?
 - Monthly alert review: delete or downgrade alerts that fired without action; fix flapping alerts; track pages per on-call shift (target: fewer than two per shift outside incidents).
+- Group related alerts per service and severity (Alertmanager `group_by`), and use inhibition so a node, cluster or dependency outage suppresses the symptom alerts it causes.
 - Silence alerts during planned maintenance with an expiry and a reason.
 - Postmortem action items include detection improvements (see `ccs-documentation`).
 
@@ -113,6 +118,7 @@ Full rules and runbook prompts are in `references/alert-catalog.md`.
 | "Alert on CPU over 80% to be safe." | High CPU without user impact is normal under load. Alert on SLO burn; show CPU on dashboards. |
 | "More alerts means better coverage." | Alert fatigue means real pages get ignored. Few, actionable, owned alerts. |
 | "We will write the runbook after the first incident." | The first incident is when the on-call engineer needs it. Link a runbook before enabling the page. |
+| "No alert fired, so the service is fine." | A dead scraper or broken routing also fires nothing. Alert on missing data and keep a watchdog. |
 | "Synthetic checks are redundant with metrics." | Metrics cannot see a broken login page that returns 200. Check critical journeys end to end. |
 
 ## Verification checklist

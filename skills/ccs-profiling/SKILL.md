@@ -70,7 +70,7 @@ Use sampling profilers in production-like environments; instrumenting profilers 
 - Set container memory requests from measured steady-state usage and limits from measured peaks plus headroom (for example 20 to 30%). OOMKilled means the limit was exceeded; investigate before raising it.
 - Make the runtime aware of the container limit:
   - JVM: `-XX:MaxRAMPercentage=70` (not a fixed `-Xmx` unrelated to the limit); choose G1 or ZGC by latency needs.
-  - Go: `GOMEMLIMIT` set to about 90% of the container limit; tune `GOGC` only with evidence.
+  - Go: `GOMEMLIMIT` set to about 90% of the container limit; tune `GOGC` only with evidence. Go 1.25+ sets `GOMAXPROCS` from the container CPU limit automatically; on older toolchains use `go.uber.org/automaxprocs` or set it explicitly.
   - Node.js: `--max-old-space-size` below the limit (leave room for native memory and buffers).
   - .NET: container-aware by default (GC heap hard limit 75% of the container limit); override with `DOTNET_GCHeapHardLimitPercent`, whose value is hexadecimal (for example `0x46` for 70%).
   - Python: memory is mostly native; limit worker counts and per-worker memory; recycle workers (`max_requests`) only as a temporary mitigation for leaks.
@@ -81,6 +81,7 @@ Use sampling profilers in production-like environments; instrumenting profilers 
 - Enable low-overhead continuous profiling (Grafana Pyroscope, Parca, Google Cloud Profiler, Datadog Continuous Profiler, Elastic Universal Profiling, async-profiler in JFR mode) for Tier 1 and Tier 2 services.
 - Tag profiles with service, version and environment; compare versions after deploys to catch regressions.
 - Profiling endpoints (`/debug/pprof`, JMX, diagnostic ports) are never exposed publicly; restrict them to internal networks and authenticated access.
+- Go 1.21+ profile-guided optimization: commit a representative production CPU profile as `default.pgo` in the main package directory; it is applied automatically and typically gives a 2 to 14% CPU improvement per the Go documentation. Re-capture it after large changes.
 
 ## Benchmarking
 

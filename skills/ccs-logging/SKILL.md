@@ -17,8 +17,7 @@ Logs are the record of what a system did. They must be structured, consistent, s
 ## Format
 
 - **Structured JSON**, one event per line, written to stdout (or stderr). The platform collects it. Never write log files inside containers; never rotate logs in the app.
-- Human-readable console format only in local development, switched by configuration.
-- UTF-8, no ANSI colour codes in production output.
+- Human-readable console format only in local development (configuration switch). UTF-8, no ANSI colour codes in production.
 
 ### Required fields
 
@@ -61,7 +60,6 @@ Rules:
 
 ```python
 # Bad: interpolated data, personal data in the message, shouting punctuation
-# (also bad: emojis, em dashes or decorative symbols anywhere in the message)
 logger.info(f"Order {order.id} placed by {customer.email}!!!")
 logger.error("Oops, failed")
 
@@ -73,10 +71,10 @@ logger.error("payment capture failed", extra={"order_id": order.id, "provider": 
 ## What to log
 
 - Service lifecycle: start (version, environment, enabled features, non-secret config summary), ready, shutdown (reason), configuration reloads.
-- Request summaries: one access log line per request (method, route template, status, duration, size, client type, request ID). Usually produced by middleware or the load balancer; do not duplicate.
+- Request summaries: one access log line per request (method, route template, status, duration, request ID), usually from middleware or the load balancer; do not duplicate.
 - Business events that matter to operations (order placed, payment captured, export generated) with IDs, not full payloads.
 - Every handled error with its context and cause chain, once, at the boundary that handles it.
-- Calls to external dependencies that fail or are slow (with dependency name, operation, duration, status).
+- Failed or slow external calls (dependency, operation, duration, status).
 - Batch and job summaries: start, end, records read, written, skipped, failed, duration.
 - Security and audit events (see below).
 
@@ -88,9 +86,15 @@ logger.error("payment capture failed", extra={"order_id": order.id, "provider": 
 - Full request or response bodies by default. If bodies are needed for debugging, log an allow-listed subset with masking, at `DEBUG`, temporarily.
 - Large binary data, base64 blobs, entire documents, LLM prompts with user data (unless masked and approved, see `ccs-genai-engineering`).
 
+### Log injection and failure behavior
+
+- Never concatenate untrusted input into a message or a text-format line: CR/LF in a value forges log entries (CWE-117). JSON encoding escapes newlines, so log untrusted data only as field values and truncate long values (for example 1,024 characters).
+- Logging must never take the service down or block requests: write to a bounded buffer, drop with a counter metric (`log_records_dropped_total`) when full, and never retry synchronously.
+- Stack traces, exception locals and framework debug dumps can contain secrets; disable local-variable capture in production (for example structlog `ExceptionDictTransformer(show_locals=False)`).
+
 ### Redaction
 
-- Redact centrally in logging middleware or processors with a deny-list of keys (`password`, `passwd`, `secret`, `token`, `api_key`, `apikey`, `authorization`, `cookie`, `set-cookie`, `session`, `card_number`, `cvv`, `ssn`) and patterns (JWTs, bearer tokens, card numbers by Luhn check, emails).
+- Redact centrally in logging middleware or processors (before exception and stack-trace rendering) with a deny-list of keys (`password`, `passwd`, `secret`, `token`, `api_key`, `apikey`, `authorization`, `cookie`, `set-cookie`, `session`, `card_number`, `cvv`, `ssn`) and patterns (JWTs, bearer tokens, card numbers by Luhn check, emails).
 - Prefer allow-listing fields for request and response logging.
 - Wrap secrets in types that redact themselves (`SecretStr`, `secrecy::SecretString`, custom `toString()`/`String()` returning `[REDACTED]`).
 - Test redaction: a unit test logs a payload with secrets and asserts they are absent from output.
@@ -120,7 +124,7 @@ Audit logs answer "who did what, to which resource, when, from where, and was it
 - Do not log in hot loops; aggregate counts into metrics or a summary log.
 - Sample high-volume success logs (for example 1% of access logs) if cost requires; never sample `WARN` or `ERROR` or audit events.
 - Rate-limit repeated identical warnings (log the first, then a periodic summary with a count).
-- Set per-service log budgets; review the top log producers monthly.
+- Set per-service log budgets; review top producers monthly.
 
 ## Retention and access
 
@@ -134,8 +138,7 @@ Logs containing personal data follow the same retention and deletion rules as th
 
 ## Testing logs
 
-- Assert important log events in tests (captured logs): the event is emitted, at the right level, with required fields, and without sensitive data.
-- Keep log assertions on stable fields, not on full formatted strings.
+- Assert important log events in tests (captured logs): emitted, at the right level, with required fields, without sensitive data. Assert on stable fields, not full formatted strings.
 
 ## Common rationalizations
 

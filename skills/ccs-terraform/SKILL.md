@@ -11,7 +11,7 @@ Infrastructure as code is production code with a larger blast radius. Keep it mo
 
 | Concern | Standard |
 | --- | --- |
-| Version | Pinned `required_version` (for example `~> 1.9`); `.terraform-version` or `.opentofu-version` for tfenv/tofuenv |
+| Version | Root modules pin a supported minor in `required_version` (for example `~> 1.16`; Terraform 1.16 and 1.17 and OpenTofu 1.12 and 1.13 are supported in December 2026); reusable modules declare a floor (`>= 1.10`); `.terraform-version` or `.opentofu-version` for tfenv/tofuenv. Upgrade within a quarter of a minor going out of support |
 | Providers | Pinned with `~>` in `required_providers`; `.terraform.lock.hcl` committed (with hashes for all CI platforms: `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`) |
 | Format | `terraform fmt -recursive -check` |
 | Validate | `terraform validate` |
@@ -45,7 +45,7 @@ live/ (or environments/)      root modules per environment and component
 
 ## State
 
-- Remote backend with locking and encryption: GCS bucket (versioning on), S3 with native lockfile or DynamoDB locking, Azure Storage with blob lease, or Terraform Cloud/HCP. Separate state per environment and component.
+- Remote backend with locking and encryption: GCS bucket (versioning on), S3 with `use_lockfile = true` (native locking; DynamoDB locking is deprecated), Azure Storage with blob lease, or Terraform Cloud/HCP. Separate state per environment and component.
 - State buckets are private, versioned, encrypted (CMEK where required), with access restricted to the CI identity and break-glass administrators.
 - State contains secrets in plain text: treat it as sensitive data.
 - Never edit state by hand. Use `terraform state mv`/`rm`/`import` only through reviewed procedures, or better, declarative `moved`, `import` and `removed` blocks in code.
@@ -61,7 +61,7 @@ live/ (or environments/)      root modules per environment and component
 
 - Every variable has a `type`, a `description`, and `validation` blocks for constraints; defaults only when a sensible safe default exists.
 - Use object types with `optional()` attributes for structured inputs.
-- Mark secrets `sensitive = true`; prefer passing references (secret IDs) rather than secret values.
+- Mark secrets `sensitive = true`; prefer passing references (secret IDs) rather than secret values. `sensitive` only hides values in CLI output: they are still stored in state and plan files. Where the provider supports them, use ephemeral resources and write-only arguments (`*_wo`, Terraform 1.11+) so secrets never reach state; OpenTofu users additionally enable state and plan encryption.
 - Outputs have descriptions; expose IDs and attributes consumers need, nothing more; sensitive outputs marked.
 
 ```hcl
@@ -127,15 +127,17 @@ resource "google_storage_bucket" "this" {
 
 1. Developer runs `fmt`, `validate`, `tflint`, and a local `plan` against dev only.
 2. Pull request pipeline: `fmt -check`, `validate`, `tflint`, Checkov/Trivy, `terraform test`, `plan` for each affected root module with the plan posted to the PR (and Infracost diff).
-3. Reviewers read the plan, not just the code. Any unexpected `destroy` or `replace` blocks merge until explained.
-4. Merge to main triggers `apply` of the reviewed plan file (or a re-plan with an approval gate for production). Production applies require approval.
+3. Plan with `terraform plan -input=false -lock-timeout=5m -out=tfplan`; the saved plan can contain secrets, so store it as a short-lived, access-controlled CI artifact. Reviewers read the plan, not just the code. Any unexpected `destroy` or `replace` blocks merge until explained.
+4. Merge to main triggers `terraform apply tfplan` of the reviewed plan file (or a re-plan with an approval gate for production). Production applies require approval.
 5. Only the CI identity (via OIDC workload identity federation) has permission to apply; humans have read-only access to production by default, with break-glass procedures.
-6. Scheduled drift detection (`plan -detailed-exitcode`) with alerts; drift is fixed in code, not by console edits.
+6. Scheduled drift detection (`plan -detailed-exitcode -lock=false`; exit code 2 means changes, 1 means error) with alerts; drift is fixed in code, not by console edits.
 
 ## Testing
 
 - `terraform test` with `.tftest.hcl` files: `plan`-mode tests for validation logic and defaults; `apply`-mode tests in a sandbox project/account for modules, with automatic cleanup.
+- Use `mock_provider` and `command = plan` tests for fast unit tests without cloud credentials.
 - Example configurations under `examples/` that are planned in CI.
+- Use `check` blocks and `precondition`/`postcondition` for assertions about real infrastructure (certificate validity, endpoint health) that should warn or fail at plan time.
 - Terratest (Go) for multi-module integration tests where needed.
 
 ## Review checklist

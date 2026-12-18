@@ -25,7 +25,7 @@ groups:
         expr: job:http_errors:ratio_rate1h > (14.4 * 0.001) and job:http_errors:ratio_rate5m > (14.4 * 0.001)
         labels: { severity: page, team: payments }
         annotations:
-          summary: "Checkout errors are consuming the monthly error budget 14 times faster than allowed"
+          summary: "Checkout errors are consuming the error budget 14 times faster than allowed"
           description: "Current 1h error ratio: {{ $value | humanizePercentage }}. Users are failing to check out."
           runbook_url: "https://runbooks.example.com/payments/checkout#error-budget-burn"
 
@@ -35,7 +35,16 @@ groups:
         annotations:
           summary: "Checkout errors are consuming the error budget 6 times faster than allowed"
           runbook_url: "https://runbooks.example.com/payments/checkout#error-budget-burn"
+
+      - alert: CheckoutErrorBudgetBurnGradual   # burn rate 1 for 3 days: 10% of the budget
+        expr: job:http_errors:ratio_rate3d > (1 * 0.001) and job:http_errors:ratio_rate6h > (1 * 0.001)
+        labels: { severity: ticket, team: payments }
+        annotations:
+          summary: "Checkout errors are slowly consuming the error budget"
+          runbook_url: "https://runbooks.example.com/payments/checkout#error-budget-burn"
 ```
+
+Add `job:http_errors:ratio_rate3d` the same way as the other recording rules. Use the same pattern (long and short window, threshold = burn rate x error budget) for any other SLO; the short window is one twelfth of the long one.
 
 Runbook prompts: recent deploys (roll back first if correlated), dependency dashboards, error logs by `error.type`, traces of failed requests.
 
@@ -46,7 +55,10 @@ Runbook prompts: recent deploys (roll back first if correlated), dependency dash
   expr: |
     (1 - (sum(rate(http_server_request_duration_seconds_bucket{route="/checkout",le="0.4"}[1h]))
           / sum(rate(http_server_request_duration_seconds_count{route="/checkout"}[1h])))) > (14.4 * 0.05)
-  for: 5m
+    and
+    (1 - (sum(rate(http_server_request_duration_seconds_bucket{route="/checkout",le="0.4"}[5m]))
+          / sum(rate(http_server_request_duration_seconds_count{route="/checkout"}[5m])))) > (14.4 * 0.05)
+  for: 2m
   labels: { severity: page, team: payments }
   annotations:
     summary: "Checkout is too slow for many users"
@@ -54,6 +66,26 @@ Runbook prompts: recent deploys (roll back first if correlated), dependency dash
 ```
 
 This rule requires a histogram bucket at exactly the SLO threshold. OpenTelemetry's default HTTP duration buckets jump from 0.25 s to 0.5 s, so configure a 0.4 s boundary (SDK View or client bucket settings) and confirm the `le="0.4"` series exists before relying on the alert.
+
+## Meta-monitoring
+
+```yaml
+- alert: Watchdog                      # always firing; route to an external dead man's switch
+  expr: vector(1)
+  labels: { severity: none }
+  annotations:
+    summary: "Heartbeat proving rule evaluation and notification delivery work"
+
+- alert: CriticalTargetDown
+  expr: up{job="checkout",tier="1"} == 0 or absent(up{job="checkout",tier="1"})
+  for: 5m
+  labels: { severity: page, team: payments }
+  annotations:
+    summary: "Metrics for the checkout service are missing, so its alerts cannot fire"
+    runbook_url: "https://runbooks.example.com/platform#target-down"
+```
+
+The external receiver pages when the heartbeat stops arriving; this catches a dead Prometheus, Alertmanager or notification path.
 
 ## Async processing
 

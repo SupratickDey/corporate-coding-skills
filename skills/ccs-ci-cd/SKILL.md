@@ -40,7 +40,9 @@ The pipeline is the only path to production. It must be fast, deterministic, sec
 - Pin every third-party action, orb, plugin and base image to a full commit SHA or digest, not a mutable tag.
 - Use OIDC workload identity federation from the CI system to the cloud (GitHub Actions to GCP/AWS/Azure) instead of storing cloud keys as secrets.
 - Secrets come from the CI secret store or a vault, are masked in logs, scoped to the environments that need them, and never exposed to pipelines triggered from forks.
-- Default token permissions read-only; grant write per job only where required.
+- Default token permissions read-only (`permissions: contents: read` at workflow level); grant write per job only where required, and `id-token: write` only on the job that assumes a cloud role.
+- Treat workflow inputs as hostile. Never interpolate `${{ github.event.* }}` (PR titles, branch names, issue text) into `run:` scripts; pass them through `env:` and quote the shell variable. Do not check out or run fork code in `pull_request_target` or `workflow_run` jobs that hold secrets or write tokens. Set `persist-credentials: false` on `actions/checkout` unless the job pushes. Lint workflows with `actionlint` and `zizmor` in the Validate stage.
+- Keep SHA pins current with Dependabot or Renovate (they update the SHA and the version comment together); enforce SHA pinning with the repository or organization allowed-actions policy where available.
 - Protect production environments with required reviewers and branch/tag restrictions.
 - Cache dependencies keyed on lockfile hashes; never cache secrets or build outputs that should be fresh.
 - Use concurrency groups to cancel superseded runs on the same branch.
@@ -53,7 +55,7 @@ The pipeline is the only path to production. It must be fast, deterministic, sec
 
 - Generate an SBOM (Syft, CycloneDX plugins) for every artifact.
 - Sign artifacts and images (Sigstore cosign, keyless with OIDC) and verify signatures at deploy time (admission controller such as Kyverno or Binary Authorization).
-- Produce build provenance (SLSA level 2 or higher: GitHub artifact attestations, slsa-github-generator, Tekton Chains).
+- Produce build provenance (SLSA Build level 2 or higher: GitHub artifact attestations via `actions/attest-build-provenance`, slsa-github-generator, Tekton Chains) and verify it before deploy (`gh attestation verify`, `cosign verify-attestation`).
 - Use trusted, minimal base images and rebuild regularly to pick up patches.
 
 ## Deployment strategies
@@ -81,7 +83,7 @@ Automated rollback: if error rate, latency or SLO burn breaches thresholds durin
 - Normal changes (schema changes on shared data, infrastructure changes, new external integrations): require an approval in the deployment pipeline from a second engineer or change approver, with risk and rollback documented in the PR.
 - Emergency changes: allowed with post-hoc review within one working day.
 - The audit trail (who approved, what was deployed, when, from which commit) comes from the pipeline and must be retained.
-- Track DORA metrics: deployment frequency, lead time for changes, change failure rate, failed deployment recovery time.
+- Track the five DORA metrics: change lead time, deployment frequency, failed deployment recovery time, change fail rate and deployment rework rate (unplanned deployments caused by an incident).
 
 ## Examples
 
@@ -97,21 +99,23 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never cancel main or deploy runs
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@<full-commit-sha> # v4
-      - uses: actions/setup-python@<full-commit-sha> # v5
+      - uses: actions/checkout@<full-commit-sha> # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@<full-commit-sha> # v7
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: make lint
       - run: make test
-      - uses: actions/upload-artifact@<full-commit-sha> # v4
+      - uses: actions/upload-artifact@<full-commit-sha> # v7
         if: always()
         with:
           name: test-results

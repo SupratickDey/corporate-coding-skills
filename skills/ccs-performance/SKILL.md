@@ -28,7 +28,7 @@ Fast enough, measured, and cost-aware. Optimize what profiling proves is slow, n
 
 | Language | CPU / memory profilers | Benchmarks |
 | --- | --- | --- |
-| Python | `py-spy`, `cProfile` + snakeviz, `scalene`, `memray`, `tracemalloc` | `pytest-benchmark` |
+| Python | `py-spy` (or `python -m profiling.sampling` on 3.15+), `cProfile` + snakeviz, `scalene`, `memray`, `tracemalloc` | `pytest-benchmark` |
 | Go | `pprof` (`net/http/pprof`, `go test -cpuprofile -memprofile`), `trace` | `testing.B`, `benchstat` |
 | Node/TS | `--cpu-prof`, `--heap-prof`, Chrome DevTools, `0x` | `tinybench`, `vitest bench` |
 | Java/Kotlin | JFR + JDK Mission Control, async-profiler | JMH |
@@ -43,7 +43,8 @@ Look at flame graphs: wide bars are where time is spent.
 ## Common bottlenecks, in order of frequency
 
 ### 1. Data access
-- **N+1 queries**: a query per item inside a loop. Fix with joins, `IN` batches, ORM eager loading (`select_related`/`prefetch_related`, `JOIN FETCH`, `Include`), or DataLoader.
+- **N+1 queries**: a query per item inside a loop. Fix with joins, `IN` batches, ORM eager loading (`select_related`/`prefetch_related`, `JOIN FETCH`, `Include`), or DataLoader. Guard hot endpoints with a test that asserts the query count (for example Django `assertNumQueries`, a SQLAlchemy event counter).
+- **Unbounded waits**: every outbound call (HTTP, database, queue) has a timeout shorter than the caller's own deadline, and retries use capped exponential backoff with jitter. Without them one slow dependency exhausts threads and connections everywhere.
 - **Missing indexes**: check `EXPLAIN` for sequential scans on large tables; index columns used in `WHERE`, `JOIN` and `ORDER BY`. Composite index column order matters (equality first, then range).
 - **Over-fetching**: `SELECT *`, unbounded queries, loading whole objects to read one field. Select needed columns, paginate.
 - **Chatty remote calls**: many small calls instead of one batch. Batch, or parallelize independent calls with bounded concurrency.
@@ -57,7 +58,7 @@ Look at flame graphs: wide bars are where time is spent.
 ### 3. I/O and serialization
 - Synchronous blocking I/O on request threads or event loops. Use async I/O or worker pools.
 - Large JSON payloads: paginate, compress (gzip/br), use sparse fields, or binary formats (Protobuf) internally.
-- Missing connection pooling and keep-alive for HTTP and databases.
+- Missing connection pooling and keep-alive for HTTP and databases. Size pools from the database limit divided by the number of instances at maximum autoscale (total connections stay under about 80% of `max_connections`); put a pooler (PgBouncer, RDS Proxy, Cloud SQL connector) in front when instances times pool size exceeds it.
 
 ### 4. Memory
 - Loading entire files or result sets into memory: stream and process in chunks.
@@ -80,13 +81,24 @@ Look at flame graphs: wide bars are where time is spent.
 
 - Tools: k6, Locust, Gatling, JMeter, vegeta.
 - Test scenarios that mirror production traffic mix, data volume and payload sizes.
+- Use an open (arrival-rate) model, not a fixed number of virtual users: closed-loop tests slow down when the system slows down and hide tail latency (coordinated omission). Encode the budget as pass/fail thresholds so CI fails on a regression:
+
+```javascript
+// k6: 500 requests/s for 10 minutes; the run fails if the budget is missed
+export const options = {
+  scenarios: { peak: { executor: 'constant-arrival-rate', rate: 500, timeUnit: '1s',
+    duration: '10m', preAllocatedVUs: 200, maxVUs: 1000 } },
+  thresholds: { http_req_duration: ['p(95)<300'], http_req_failed: ['rate<0.01'] },
+};
+```
+
 - Types: load (expected peak), stress (find the breaking point), soak (hours, to find leaks), spike (sudden bursts).
 - Record throughput, latency percentiles (p50/p95/p99), error rate and resource saturation. Compare with the budget.
 - Run against a production-like environment, never against production without approval.
 
 ## Frontend performance
 
-- Core Web Vitals targets (75th percentile): LCP under 2.5 s, INP under 200 ms, CLS under 0.1.
+- Core Web Vitals targets (75th percentile of real-user field data, split by mobile and desktop): LCP under 2.5 s, INP under 200 ms, CLS under 0.1. Lighthouse is lab data for regression budgets; it does not replace field data (RUM or CrUX).
 - Ship less JavaScript: code-split by route, lazy-load below-the-fold components, remove unused dependencies, analyse bundles.
 - Optimize images: modern formats (AVIF/WebP), correct sizes with `srcset`, `loading="lazy"`, explicit width and height.
 - Cache static assets with long `max-age` and content hashes; use a CDN.

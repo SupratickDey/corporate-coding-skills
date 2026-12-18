@@ -8,6 +8,10 @@ py-spy record -o cpu.svg --pid 12345 --duration 60
 py-spy record -o cpu.svg -- python -m app.jobs.export
 py-spy dump --pid 12345                      # current stack of every thread (find hangs)
 
+# Python 3.15+: built-in sampling profiler (no third-party install; attach needs the same permissions as py-spy)
+python -m profiling.sampling run --flamegraph -o profile.html script.py
+python -m profiling.sampling attach --flamegraph -d 30 -o profile.html 12345
+
 # CPU and memory together, line-level
 scalene run -o profile.json app/jobs/export.py && scalene view --html profile.json   # CPU and memory by default; writes scalene-profile.html
 
@@ -41,12 +45,12 @@ go func() { _ = http.ListenAndServe("127.0.0.1:6060", nil) }()
 ```
 
 ```bash
-go tool pprof -http=:8081 http://127.0.0.1:6060/debug/pprof/profile?seconds=30   # CPU
-go tool pprof -http=:8081 http://127.0.0.1:6060/debug/pprof/heap                 # in-use memory
-go tool pprof -sample_index=alloc_space -http=:8081 http://127.0.0.1:6060/debug/pprof/heap   # allocations
-curl -s http://127.0.0.1:6060/debug/pprof/goroutine?debug=2 > goroutines.txt     # goroutine leaks
+go tool pprof -http=:8081 "http://127.0.0.1:6060/debug/pprof/profile?seconds=30"   # CPU
+go tool pprof -http=:8081 "http://127.0.0.1:6060/debug/pprof/heap"                 # in-use memory
+go tool pprof -sample_index=alloc_space -http=:8081 "http://127.0.0.1:6060/debug/pprof/heap"   # allocations
+curl -s "http://127.0.0.1:6060/debug/pprof/goroutine?debug=2" > goroutines.txt     # goroutine leaks
 go tool pprof -base heap1.pb.gz heap2.pb.gz                                       # heap diff over time
-curl -o trace.out http://127.0.0.1:6060/debug/pprof/trace?seconds=5 && go tool trace trace.out   # scheduler, GC, blocking
+curl -o trace.out "http://127.0.0.1:6060/debug/pprof/trace?seconds=5" && go tool trace trace.out   # scheduler, GC, blocking
 
 # Benchmarks with allocations, compared statistically
 go test -run=^$ -bench=BenchmarkParse -benchmem -count=10 ./... > new.txt

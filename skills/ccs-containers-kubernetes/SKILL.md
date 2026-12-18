@@ -25,12 +25,13 @@ Containers should be small, immutable, unprivileged and boring. Kubernetes workl
 8. **No `latest` tags** in production references; tag with the version and git SHA, deploy by digest.
 9. **Health** is handled by the orchestrator probes; `HEALTHCHECK` only for plain Docker deployments.
 10. **Labels**: OCI labels for source, revision, version, created.
+11. **Supply chain**: build with `docker buildx build --sbom=true --provenance=mode=max` (or attach SBOM and provenance in CI), sign the image digest with cosign, and keep the base image current by rebuilding on a schedule (see `ccs-ci-cd`). Use the current Go and Python toolchain images for your baseline (`ccs-go`, `ccs-python`); do not leave an end-of-life base in a Dockerfile.
 
 ### Example: Go
 
 ```dockerfile
-# syntax=docker/dockerfile:1.7
-FROM golang:1.24@sha256:<digest> AS build
+# syntax=docker/dockerfile:1
+FROM golang:1.26@sha256:<digest> AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
@@ -38,7 +39,7 @@ COPY . .
 RUN --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/app
 
-FROM gcr.io/distroless/static-debian12:nonroot@sha256:<digest>
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:<digest>
 COPY --from=build /out/app /app
 USER nonroot:nonroot
 EXPOSE 8080
@@ -48,7 +49,7 @@ ENTRYPOINT ["/app"]
 ### Example: Python
 
 ```dockerfile
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1
 FROM python:3.12-slim@sha256:<digest> AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
@@ -98,6 +99,7 @@ Every Deployment/StatefulSet must define:
 - **Graceful shutdown**: handle SIGTERM, set `terminationGracePeriodSeconds`, and add a short `preStop` delay if the load balancer needs time to deregister. Use the native sleep action (`lifecycle: { preStop: { sleep: { seconds: 5 } } }`, Kubernetes 1.30+) because distroless images have no `sleep` binary.
 - **Autoscaling**: HorizontalPodAutoscaler on CPU or, better, on request rate or queue depth (KEDA for event-driven).
 - **Labels**: `app.kubernetes.io/name`, `app.kubernetes.io/version`, `app.kubernetes.io/part-of`, `app.kubernetes.io/managed-by`, plus `team` and `environment`.
+- **Sidecars** (proxies, log shippers, agents) are native sidecar containers: an `initContainers` entry with `restartPolicy: Always` (stable since Kubernetes 1.33), so they start before and stop after the app container and do not block Jobs from completing.
 - **Image** referenced by digest or immutable tag; `imagePullPolicy: IfNotPresent`.
 - **Dedicated ServiceAccount** per workload with `automountServiceAccountToken: false` unless it calls the API server; workload identity for cloud access (GKE Workload Identity, EKS Pod Identity/IRSA, AKS Workload Identity).
 
@@ -112,19 +114,21 @@ Every Deployment/StatefulSet must define:
 - Default-deny `NetworkPolicy` per namespace, then allow only required ingress and egress.
 - TLS at ingress; mTLS between services via service mesh where required.
 - RBAC: least privilege; no `cluster-admin` for workloads or CI; namespace-scoped Roles preferred.
-- Enforce Pod Security Admission at `restricted` level for application namespaces.
+- Enforce Pod Security Admission at `restricted` level for application namespaces. Set `hostUsers: false` (user namespaces, GA in Kubernetes 1.36) where the cluster supports it, so root inside the container maps to an unprivileged host UID.
+- Ingress NGINX has been retired (best-effort maintenance ended March 2026; no further security fixes): do not start new deployments on it. Use Gateway API (`HTTPRoute`) or a maintained ingress controller, and plan migration for existing clusters.
 - Policy as code (Kyverno, OPA Gatekeeper) to enforce the rules above: required probes, resources, non-root, signed images, no `latest`.
 
 ## Packaging and delivery
 
 - Helm for distributable charts (lint with `helm lint`, test with `helm template` plus kubeconform); Kustomize for environment overlays of in-house apps. Do not template what does not vary.
 - GitOps (Argo CD, Flux): the desired state lives in git; the cluster syncs from it; manual `kubectl apply` to production is not allowed.
-- Validate manifests in CI: kubeconform (schema), kube-linter or Polaris (best practices), Checkov/Trivy (security).
+- Validate manifests in CI: kubeconform (schema, with `-kubernetes-version` set to the target cluster), kube-linter or Polaris (best practices), Checkov/Trivy (security).
 
 ## Operations
 
 - Logs to stdout; metrics endpoint scraped; traces exported via OTLP (see `ccs-observability`).
-- Cluster and node pool upgrades scheduled regularly; workloads tolerate node drains.
+- Run a supported Kubernetes minor: as of December 2026 these are 1.35 (active support ends 28 Dec 2026), 1.36 and 1.37; plan upgrades at least once a year. Workloads tolerate node drains.
+- In-place pod resize is stable (1.35): right-sizing CPU and memory no longer requires a restart for most workloads; still base requests on measurements (`ccs-profiling`).
 - Align clusters with the CIS Kubernetes Benchmark; managed control planes (GKE, EKS, AKS) cover part of it.
 
 ## Common rationalizations

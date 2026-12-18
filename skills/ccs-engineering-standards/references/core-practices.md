@@ -46,6 +46,12 @@ Accepted abbreviations: `id`, `url`, `http`, `db`, `ctx`, `cfg`, `err`, `req`, `
 - Never echo secrets in logs, error messages, test snapshots, CLI output or AI prompts.
 - Feature flags have an owner and a removal date.
 
+## Dependencies
+
+- Prefer the standard library. A new dependency needs a reason in the PR: what it replaces, licence, maintenance status, and size of its transitive tree.
+- Commit the lockfile, pin versions, and run the ecosystem's vulnerability scan in CI (`ccs-secure-coding`, `ccs-security-testing`).
+- Never install from an unverified name suggested by an AI tool without checking the registry page (typosquatting and hallucinated package names are real attack vectors).
+
 ## Comments and documentation
 
 - Comment *why*: intent, constraints, trade-offs, links to tickets or incidents. Do not narrate *what* the code does.

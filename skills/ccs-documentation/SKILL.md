@@ -21,6 +21,8 @@ Documentation is part of the product. Code without docs is code only its author 
 - Diagrams as code (Mermaid, PlantUML, Structurizr/C4) so they can be diffed and reviewed. Export images only for external audiences.
 - A doc change is part of the definition of done when behaviour, interfaces, config or operations change.
 - Broken links and spelling checked in CI where practical (markdownlint, lychee, Vale).
+- Mark generated docs (API reference, config tables) as generated and rebuild them in CI, failing on a diff, so they cannot drift.
+- Organise by reader need: tutorials (learn), how-to guides (do), reference (look up), explanation (understand). Do not mix them in one page.
 
 ## Writing style
 
@@ -43,6 +45,8 @@ Documentation is part of the product. Code without docs is code only its author 
 | `CONTRIBUTING.md` | How to contribute, branch, test, review | Team |
 | API spec (`openapi.yaml`, `.proto`, SDL) | Contract | Service owner |
 | `CODEOWNERS` | Review ownership | Team |
+| `SECURITY.md` | How to report a vulnerability, supported versions, response times | Security lead |
+| `AGENTS.md` | Build, test and lint commands and conventions for coding agents (`CLAUDE.md` or `GEMINI.md` may import it) | Team |
 
 ## README
 
@@ -62,8 +66,9 @@ Must answer within the first screen: what is this, who owns it, how do I run it.
 
 - Write an ADR for decisions that are expensive to reverse: choosing a database, a framework, an architectural pattern, an API style, a cloud service, a security model.
 - One decision per ADR, numbered and immutable once accepted (`docs/adr/0007-use-postgres-for-orders.md`). To change a decision, write a new ADR that supersedes the old one.
-- Format (MADR-style): Status, Context, Decision Drivers, Options Considered (with pros and cons), Decision, Consequences (positive, negative, follow-ups).
+- Format (MADR 4 style): Status, Date, Context and Problem Statement, Decision Drivers, Considered Options (with pros and cons), Decision Outcome, Consequences (positive, negative, follow-ups), Confirmation (how compliance is checked, for example a test, a lint rule or a review step).
 - Keep it to one or two pages. Link to spikes and benchmarks.
+- Review the ADR in a PR before the code that implements it; the merge is the acceptance.
 
 ## Runbooks
 
@@ -74,7 +79,8 @@ Every production service has a runbook that lets someone unfamiliar with the cod
 - Dashboards, logs queries, trace search links.
 - For each alert: what it means, likely causes, diagnosis steps, mitigation steps, and when to escalate.
 - Standard procedures: deploy, rollback, scale, rotate secrets, replay dead letters, backfill data, failover.
-- Commands are copy-pasteable and tested. Mark destructive commands clearly.
+- Commands are copy-pasteable and tested. Mark destructive commands clearly and state the expected output and the time they take.
+- Rehearse each procedure (game day or staging drill) at least twice a year and date the last review at the top.
 
 ## Postmortems (blameless)
 
@@ -108,13 +114,14 @@ Write one for every customer-impacting incident or near miss, within five workin
 | Elixir | `@moduledoc`, `@doc` with doctests | ExDoc |
 | R | roxygen2 | pkgdown |
 
-- Document: purpose, parameters, return value, errors raised or returned, side effects, thread safety, and an example for non-obvious APIs.
+- Document: purpose, parameters, return value, errors raised or returned, side effects, thread safety, and an example for non-obvious APIs. Keep examples executable (doc tests, `go test` examples, `cargo test --doc`, `pytest --doctest-modules`).
+- HTTP APIs: publish OpenAPI 3.1 or 3.2 (or protobuf/SDL), lint it in CI (Spectral, Redocly), and include error responses and auth in every operation.
 - Do not restate the signature. `/** Gets the name. */ getName()` is noise.
 - Inline comments explain why: constraints, workarounds (with links), performance or security reasons, non-obvious invariants.
 
 ## Changelog
 
-Keep a Changelog format with sections Added, Changed, Deprecated, Removed, Fixed, Security, under version headings with dates. Write entries for users of the software, not as a commit log. Generate drafts from Conventional Commits, then edit for clarity.
+Keep a Changelog format with sections Added, Changed, Deprecated, Removed, Fixed, Security, under version headings with dates. Follow keepachangelog.com 1.1.0. Write entries for users of the software, not as a commit log, and call out breaking changes and required migration steps first. Generate drafts from Conventional Commits, then edit for clarity.
 
 ## Common rationalizations
 
@@ -132,4 +139,5 @@ Keep a Changelog format with sections Added, Changed, Deprecated, Removed, Fixed
 - [ ] ADR written for significant decisions.
 - [ ] Runbook updated for new alerts, dependencies or procedures.
 - [ ] Public APIs have doc comments; spec updated.
-- [ ] Style rules followed: plain language, no em dashes, arrows or emojis.
+- [ ] Style rules followed: plain language, no em dashes, arrows or emojis (run `check_text_style.py`).
+- [ ] No secrets, internal hostnames, real customer data or personal data in examples, screenshots or runbook output.

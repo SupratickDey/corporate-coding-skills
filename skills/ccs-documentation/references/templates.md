@@ -18,7 +18,7 @@ One paragraph: what this service does, for whom, and why it exists.
 
 ## Quick start
 
-Prerequisites: Go 1.24+, Docker 27+, make.
+Prerequisites: Go 1.24+ (see `go.mod`), Docker Engine 28+, make.
 
 ```bash
 git clone <repo-url> && cd service-name
@@ -84,7 +84,7 @@ How to get help, escalation path, SLOs.
 - Deciders: names or roles
 - Work item: PROJ-123
 
-## Context
+## Context and problem statement
 
 What is the situation and the problem? What constraints apply (scale, budget, compliance, team skills, deadlines)?
 
@@ -93,7 +93,7 @@ What is the situation and the problem? What constraints apply (scale, budget, co
 - Driver 1 (for example: p95 latency under 100 ms at 2k rps)
 - Driver 2
 
-## Options considered
+## Considered options
 
 ### Option A: name
 - Pros:
@@ -103,7 +103,7 @@ What is the situation and the problem? What constraints apply (scale, budget, co
 - Pros:
 - Cons:
 
-## Decision
+## Decision outcome
 
 We will use Option X because ...
 
@@ -112,6 +112,10 @@ We will use Option X because ...
 - Positive:
 - Negative and risks:
 - Follow-up work:
+
+## Confirmation
+
+How we will check the decision is implemented and still holds (test, lint rule, fitness function, review date).
 ```
 
 ## Runbook (docs/runbook.md)

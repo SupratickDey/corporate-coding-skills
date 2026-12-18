@@ -25,6 +25,8 @@ Hard rules:
 - Never write production code without a failing test that requires it, except for spikes, which are thrown away.
 - Never weaken or delete an assertion to make a test pass. If the test is wrong, fix the test deliberately and say why.
 - Never mark a test skip/xfail to get green without a linked work item.
+- A test you never saw fail proves nothing. For tests written after the code (legacy, agent-written), break the code on purpose or run mutation testing once to prove the test can fail.
+- Snapshot and approval tests: read the snapshot diff before accepting it; never bulk-update snapshots to get green.
 
 ### Bug fixes
 
@@ -63,7 +65,7 @@ Do not test: third-party library internals, trivial getters/setters, private fun
 
 - **One behaviour per test.** Name it as a sentence of behaviour: `test_refund_rejected_when_order_older_than_30_days`, `TestParse_ReturnsErrorOnEmptyInput`, `it("rejects expired tokens")`.
 - **Arrange, Act, Assert**, visually separated. One Act per test.
-- **Deterministic.** Inject clocks, random seeds, UUID generators. No `sleep` for synchronization; poll with timeout or use explicit signals.
+- **Deterministic.** Inject clocks, random seeds, UUID generators. No `sleep` for synchronization; poll with timeout or use explicit signals. Fake time with the framework (`vi.useFakeTimers()`, `freezegun` or `time-machine`, Go `testing/synctest` from Go 1.25).
 - **Independent.** Tests run in any order and in parallel. No shared mutable state; each test creates what it needs.
 - **Readable failure messages.** Assert on values, not booleans: `assert result.status == "REJECTED"` beats `assert result.ok is False`.
 - **Table-driven/parametrized** for many input/output pairs.
@@ -100,7 +102,7 @@ A flaky test is a bug. Policy:
 
 ## Coverage
 
-- Target: 80% line coverage on new and changed code, 90%+ on domain logic. Measured in CI.
+- Target: 80% line coverage on new and changed code, 90%+ on domain logic, with branch coverage on (`pytest --cov --cov-branch`, `go test -cover`, Vitest `--coverage`). Measured in CI, gated on the diff (for example `diff-cover --fail-under=80`), not only the total.
 - Coverage is a floor, not a goal. 100% coverage with weak assertions is worthless; review the assertions.
 - Consider mutation testing (mutmut, Stryker, PIT, go-mutesting) for critical domain modules.
 
@@ -108,12 +110,12 @@ A flaky test is a bug. Policy:
 
 | Language | Runner | Notes |
 | --- | --- | --- |
-| Python | pytest, pytest-cov, hypothesis | Fixtures in `conftest.py`, `@pytest.mark.parametrize` |
-| Go | `go test -race`, testify optional | Table-driven tests, `t.Run`, `t.Parallel()`, `httptest` |
+| Python | pytest, pytest-cov, hypothesis | Fixtures in `conftest.py`, `@pytest.mark.parametrize`; `pytest-randomly` for order, `pytest-xdist -n auto` for speed |
+| Go | `go test -race -shuffle=on`, testify optional | Table-driven tests, `t.Run`, `t.Parallel()`, `httptest`, `t.Context()`, `testing/synctest` for time and goroutines |
 | TypeScript | Vitest or Jest, Playwright for E2E | Testing Library for UI, MSW for HTTP |
-| Java/Kotlin | JUnit 5, AssertJ, Mockito/MockK, Testcontainers | `@ParameterizedTest` |
-| Rust | `cargo test`, `proptest`, `insta` | Unit tests in-module, integration tests in `tests/` |
-| C# | xUnit, FluentAssertions, NSubstitute | `[Theory]` with `[InlineData]` |
+| Java/Kotlin | JUnit 5 or 6 (6 needs Java 17+), AssertJ, Mockito/MockK, Testcontainers | `@ParameterizedTest` |
+| Rust | `cargo test` or `cargo nextest`, `proptest`, `insta` | Unit tests in-module, integration tests in `tests/`; doc tests run only under `cargo test` |
+| C# | xUnit, Shouldly or AwesomeAssertions, NSubstitute | `[Theory]` with `[InlineData]`; FluentAssertions 8+ needs a paid licence for commercial use |
 | C++ | GoogleTest, Catch2 | Run under ASan/UBSan in CI |
 | SQL/BigQuery | Dataform assertions, dbt tests, unit tests on fixtures | See `ccs-bigquery-dataform` |
 | Bash | bats-core | ShellCheck first |
@@ -130,7 +132,7 @@ A flaky test is a bug. Policy:
 
 ## Verification checklist
 
-- [ ] Each new behaviour has a test that I saw fail before the implementation.
+- [ ] Each new behaviour has a test that I saw fail before the implementation (quote the failing output).
 - [ ] Boundaries, invalid input and dependency failures are covered.
 - [ ] Tests are deterministic, independent and pass with `-race`/parallel mode where available.
 - [ ] No real personal or client data in fixtures.

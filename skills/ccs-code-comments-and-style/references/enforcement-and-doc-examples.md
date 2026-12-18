@@ -19,7 +19,7 @@ repos:
 ```yaml
 # CI step (any CI system)
 - name: Text style
-  run: python3 tools/check_text_style.py $(git ls-files)
+  run: git ls-files -z | xargs -0 python3 tools/check_text_style.py
 ```
 
 Commit messages are checked with a `commit-msg` hook:

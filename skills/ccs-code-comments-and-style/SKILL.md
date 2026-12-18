@@ -25,21 +25,18 @@ These rules are absolute. They apply to every file in the repository: source cod
 | Arrow characters | U+2190 to U+21FF and arrow blocks | "to", "then", "returns", "maps to", or ASCII `->` only where a language's syntax requires it |
 | Smart quotes | U+2018, U+2019, U+201C, U+201D | Straight quotes `'` and `"` |
 | Ellipsis character | U+2026 | Three periods `...` |
-| Non-breaking and zero-width spaces | U+00A0, U+200B to U+200D, U+FEFF (except a required BOM) | Normal spaces; remove zero-width characters |
+| Non-breaking, zero-width and soft-hyphen characters | U+00A0, U+00AD, U+200B to U+200D, U+2060, U+FEFF (except a required BOM) | Normal spaces; remove invisible characters |
+| Bidirectional controls (Trojan Source) | U+202A to U+202E, U+2066 to U+2069 | Remove; never needed in source code |
 | Check marks and crosses | U+2713, U+2714, U+2717, U+2718 | "Yes"/"No", "Passed"/"Failed", `[x]` in Markdown task lists |
 | Decorative bullets and symbols | U+2022, U+2605 and similar inside code or logs | Markdown `-` lists in docs; plain text in code |
 
-Why it matters:
-- **Professionalism**: clients, auditors and future maintainers read the code and its history.
-- **Tooling**: non-ASCII punctuation breaks grep, diffs, terminals, log pipelines, CSV exports, legacy encodings and some compilers.
-- **Security**: invisible and look-alike characters hide malicious changes (homoglyph and bidirectional text attacks, such as Trojan Source).
-- **Consistency**: AI-generated text often contains em dashes and emojis; this rule keeps agent output clean.
+Why it matters: clients and auditors read the code and its history; non-ASCII punctuation breaks grep, diffs, log pipelines, CSV exports and legacy encodings; invisible and look-alike characters hide malicious changes (homoglyph and bidirectional attacks, CVE-2021-42574); and AI-generated text often carries em dashes and emojis that this rule keeps out.
 
 Legitimate non-ASCII text is allowed where it is data, not decoration: translated UI strings in locale files, people's names, currency symbols in formatted output, and test fixtures for Unicode handling. Store such text in resource files or clearly labelled fixtures, and allow-list those paths in the checker.
 
 ### Enforcement
 
-Copy `scripts/check_text_style.py` into the repository (for example `tools/check_text_style.py`) and run it as a `pre-commit` local hook (`types: [text]`), a CI step (`python3 tools/check_text_style.py $(git ls-files)`) and a `commit-msg` hook (`stages: [commit-msg]`). Ready-to-paste configs are in `references/enforcement-and-doc-examples.md`. Allow-list legitimate files with `--allow 'locales/**' --allow 'tests/fixtures/unicode/**'`. Never allow-list source directories wholesale.
+Copy `scripts/check_text_style.py` into the repository (for example `tools/check_text_style.py`) and run it as a `pre-commit` local hook (`types: [text]`), a CI step (`git ls-files -z | xargs -0 python3 tools/check_text_style.py`, which survives file names with spaces) and a `commit-msg` hook (`stages: [commit-msg]`). `--fix` repairs dashes, ellipses and invisible spaces; quotes, emojis and arrows need a manual edit. Ready-to-paste configs are in `references/enforcement-and-doc-examples.md`. Allow-list legitimate files with `--allow 'locales/**' --allow 'tests/fixtures/unicode/**'`. Never allow-list source directories wholesale.
 
 ## Part 2: Comments
 
@@ -130,7 +127,7 @@ No marker without a work item reference (except `SECURITY` and `NOTE`). No names
 
 - Plain, professional language; sentence case for buttons and headings unless the design system specifies title case.
 - No emojis, em dashes, or decorative symbols in UI strings; use icons from the design system with accessible labels when a visual cue is needed.
-- Keep UI strings in resource files for translation.
+- Keep UI strings in resource files for translation. Control labels say what the control does ("Download invoice", not "Click here") so screen readers announce them correctly.
 
 ### Commit messages and PRs
 
@@ -140,17 +137,14 @@ No marker without a work item reference (except `SECURITY` and `NOTE`). No names
 
 ## Part 4: Documentation text
 
-- Concise, authoritative, plain English; lead with the answer.
-- Hyphens, commas or separate sentences instead of em dashes; "to" instead of arrows.
-- No emojis in headings, lists, badges text or admonitions; use words such as "Note", "Warning", "Important".
-- See `ccs-documentation` for structure and templates.
+- Concise, authoritative, plain English; lead with the answer. Hyphens, commas or new sentences instead of em dashes; "to" instead of arrows.
+- No emojis in headings, lists, badges or admonitions; write "Note", "Warning" or "Important".
+- Structure and templates: `ccs-documentation`.
 
 ## Reviewing agent-generated text
 
 AI assistants commonly produce em dashes, emojis, decorative headings, enthusiastic tone ("Great question!"), and redundant comments. When reviewing agent output:
-- Run the checker on the diff.
-- Remove narrating comments and keep only the why.
-- Rewrite enthusiastic or casual phrasing into neutral, precise statements.
+- Run the checker on the diff, remove narrating comments (keep the why), and rewrite casual or enthusiastic phrasing into neutral, precise statements.
 
 ## Common rationalizations
 

@@ -28,7 +28,8 @@ Skip the written spec for a trivial, well-specified change (rename, one-line fix
 
 Questions worth asking:
 - What is the expected behaviour for empty, invalid, duplicate and very large inputs?
-- Who calls this, at what volume, with what latency budget?
+- Who calls this, at what volume, with what latency budget (state it as a number, for example p95 under 300 ms at 50 rps)?
+- Does it touch personal, financial or client data, or change who may do what (authn, authz, tenancy)?
 - Is backward compatibility required (API clients, stored data, events)?
 - What is explicitly out of scope?
 - How will we know it works in production (metric, log, dashboard)?
@@ -52,10 +53,10 @@ One sentence: the user-visible outcome.
 - Components touched, data model changes, API contract, key decisions and the alternatives rejected.
 
 ## Risks
-- Migration, performance, security, rollout risks and their mitigations.
+- Migration, performance, security and privacy (data touched, authorization changes, threat to check with `ccs-secure-coding`), rollout risks and their mitigations.
 
 ## Rollout
-- Feature flag, migration order, backfill, monitoring, rollback steps.
+- Feature flag, migration order, backfill, monitoring (metric, alert or log that proves it works), rollback steps.
 ```
 
 Get explicit agreement on the spec before implementing anything that is expensive to redo (schema changes, public APIs, multi-day work).
@@ -69,6 +70,8 @@ Rules for the plan:
 - Each step names the files it touches and the **verification** that proves it works.
 - Order steps so the riskiest unknown is resolved first (spike it if needed).
 - Separate refactoring steps from behaviour-changing steps.
+- Mark steps that are independent (no shared files, no ordering) so they can be delegated; everything else runs in sequence.
+- A spike answers one named question, is time-boxed (at most half a day), and its code is discarded; keep only the finding.
 - Schema and contract changes go first and are backward compatible (expand, migrate, contract).
 
 Example plan:
@@ -104,12 +107,13 @@ Rules while implementing:
 - Run the full test suite, linters and type checks.
 - Self-review the complete diff using `ccs-code-review`.
 - Walk the acceptance criteria one by one and record how each is verified.
+- Check the rollout items: flag default, migration order, dashboards or alerts updated, rollback tested or at least written down.
 - Write the PR description: summary, linked work item, how to test, risks, rollout and rollback, screenshots for UI.
 - List follow-ups as separate work items.
 
 ## Working with long tasks and context limits
 
-- Keep the plan in a file (`PLAN.md` in the branch or the PR description) and update it as you go, so a fresh session or another engineer can resume.
+- Keep the plan in the PR description or a `PLAN.md` on the branch (delete it before merge) and update it as you go, so a fresh session or another engineer can resume. Subagent runs keep theirs in the git-ignored scratchpad.
 - To execute a multi-task plan with subagents, follow `ccs-subagent-driven-development`: one checkout, one git-ignored scratchpad with a progress ledger, one implementer at a time, and a fresh review per task.
 - When handing off, write a short handoff note: goal, done, in progress, next step, open questions, commands to run.
 - Never rely on memory of an earlier session for facts; re-read the code.

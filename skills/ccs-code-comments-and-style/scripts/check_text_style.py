@@ -2,8 +2,8 @@
 """Fail when files contain characters banned from a professional codebase.
 
 Banned: em dash, en dash, emojis and pictographs, arrow characters, smart quotes,
-the ellipsis character, check marks and crosses, non-breaking and zero-width spaces,
-and bidirectional control characters.
+the ellipsis character, check marks and crosses, decorative bullets, non-breaking,
+soft-hyphen and zero-width characters, and bidirectional control characters.
 
 Usage:
     check_text_style.py [--allow GLOB ...] [--fix] FILE [FILE ...]
@@ -12,7 +12,7 @@ Usage:
 Options:
     --allow GLOB   Skip files matching the glob (repeatable), for locale files or Unicode fixtures.
     --fix          Replace characters that have a safe ASCII equivalent in place (em and en
-                   dashes, ellipsis, non-breaking and zero-width spaces). Smart quotes, emojis
+                   dashes, ellipsis, non-breaking, soft-hyphen and zero-width characters). Smart quotes, emojis
                    and arrows are reported but must be fixed by hand.
 
 Exit codes: 0 clean, 1 violations found, 2 usage error.
@@ -33,6 +33,9 @@ RANGES: list[tuple[int, int, str]] = [
     (0x201C, 0x201D, "smart double quote"),
     (0x2026, 0x2026, "ellipsis character"),
     (0x00A0, 0x00A0, "non-breaking space"),
+    (0x00AD, 0x00AD, "soft hyphen"),
+    (0x2022, 0x2022, "decorative bullet"),
+    (0x2060, 0x2060, "word joiner"),
     (0x200B, 0x200D, "zero-width character"),
     (0xFEFF, 0xFEFF, "byte order mark inside text"),
     (0x202A, 0x202E, "bidirectional control character"),
@@ -57,6 +60,8 @@ ASCII_FIXES = {
     "\u200b": "",
     "\u200c": "",
     "\u200d": "",
+    "\u00ad": "",
+    "\u2060": "",
 }
 EM_DASH_RE = re.compile("[ \t]*\u2014[ \t]*")
 

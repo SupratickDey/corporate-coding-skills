@@ -29,6 +29,8 @@ Refactoring is changing the structure of code without changing its behaviour. Do
 3. **Small steps.** Each step is one named refactoring, keeps the build green and the tests passing, and is committed.
 4. **Use the tools.** Prefer IDE or language-server automated refactorings (rename, extract, move, inline, change signature) over manual edits.
 5. **Stop if surprised.** If a test fails unexpectedly, revert to the last green commit rather than debugging a pile of changes.
+6. **Public contracts are frozen.** Signatures, wire formats, error types, config keys and database schemas visible outside the module change only through parallel change (below), never inside a refactoring commit.
+7. **Mechanical bulk changes** (formatter upgrade, mass rename, codemod) go in their own commit, listed in `.git-blame-ignore-revs` (`ccs-git-workflow`).
 
 ## Code smells and the refactoring that fixes them
 
@@ -43,7 +45,7 @@ Refactoring is changing the structure of code without changing its behaviour. Do
 | Switch on type repeated | Same `switch`/`if` chain on a type tag in several places | Replace Conditional with Polymorphism or a dispatch table |
 | Shotgun surgery | One change requires edits in many files | Move Function, Combine into Module |
 | Divergent change | One module changes for many unrelated reasons | Split by responsibility |
-| Dead code | Unused functions, flags permanently on/off | Remove (after confirming with usage search and telemetry) |
+| Dead code | Unused functions, flags permanently on/off | Remove (after usage search, telemetry, and a check for reflection, plugin loading, serialization and public API consumers) |
 | Deep nesting | Arrow-shaped code | Guard Clauses, Extract Function |
 | Mutable shared state | Globals, singletons with state | Encapsulate Variable, inject dependencies |
 | Comments explaining what | Comment needed to understand a block | Extract Function with an intention-revealing name |
@@ -83,14 +85,19 @@ For interfaces and schemas: add the new form alongside the old (expand), migrate
 
 - Upgrade one major dependency per PR.
 - Read the changelog and migration guide fully before starting.
-- Run official codemods where available (e.g., `npx @next/codemod`, OpenRewrite for Java, `pyupgrade`, `go fix`, .NET Upgrade Assistant).
+- Run official codemods where available (for example `npx @next/codemod`, OpenRewrite for Java, `ruff check --select UP --fix` for Python, `go fix` for Go 1.26+ modernizers, `cargo fix --edition`, .NET Upgrade Assistant). Review the codemod diff like hand-written code.
 - Fix deprecation warnings on the old version first, then upgrade.
 - Run the full test suite plus a smoke test in a production-like environment.
 - Keep the lockfile change in the same PR.
 
 ## Measuring improvement
 
-Track before and after where it matters: cyclomatic complexity, function length, test coverage, build time, number of files touched by typical changes. Do not refactor to improve a metric that nobody is hurt by.
+Track before and after where it matters: cyclomatic complexity (`ruff --select C901`, `gocyclo`, ESLint `complexity`, `lizard`), function length, test coverage, build time, number of files touched by typical changes. Do not refactor to improve a metric that nobody is hurt by.
+
+## Refactoring with AI agents
+
+- Give the agent one named refactoring per step and the exact test command. Reject any step whose diff changes a test assertion or a public signature.
+- Run the tests yourself after each step; do not accept "behaviour preserved" without output.
 
 ## Common rationalizations
 
@@ -106,5 +113,5 @@ Track before and after where it matters: cyclomatic complexity, function length,
 - [ ] Tests were green before the first step and after every step.
 - [ ] Refactoring commits contain no behaviour change; behaviour changes are separate.
 - [ ] Characterization tests cover the code before structural changes.
-- [ ] Diff reviewed for accidental semantic changes (ordering, error types, null handling, defaults).
+- [ ] Diff reviewed for accidental semantic changes (ordering, error types, null handling, defaults, public signatures).
 - [ ] Performance-sensitive paths benchmarked before and after.

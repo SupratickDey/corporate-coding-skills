@@ -12,7 +12,7 @@ Guessing is the most expensive way to debug. This skill replaces "try things unt
 - A test fails, a build breaks, or behaviour differs from expectation.
 - A production error, alert or customer report.
 - Intermittent (flaky) failures.
-- Performance regressions.
+- Performance regressions (measure first with `ccs-profiling`; races and deadlocks also see `ccs-concurrency-parallelism`).
 
 ## The iron rule
 
@@ -22,7 +22,7 @@ Guessing is the most expensive way to debug. This skill replaces "try things unt
 
 1. Assess impact: who is affected, how badly, since when.
 2. Mitigate first if users are harmed: roll back the last deploy, disable the feature flag, scale up, fail over. Mitigation beats diagnosis during an outage.
-3. Communicate status in the incident channel at a regular cadence.
+3. Communicate status in the incident channel at a regular cadence (for example every 30 minutes for Sev 1) with one named incident lead.
 4. Preserve evidence: logs, traces, metrics snapshots, core dumps, the failing input. Do not restart away the evidence if you can avoid it.
 
 ## Phase 2: Reproduce
@@ -38,7 +38,7 @@ Read before you change anything:
 
 - **The full error.** Read the entire stack trace from the bottom-most frame of our code. Read the message literally.
 - **Recent changes.** `git log --since="3 days ago"`, deploy history, dependency bumps, config and infrastructure changes, data changes.
-- **Logs and traces** around the failure, correlated by request or trace ID.
+- **Logs and traces** around the failure, correlated by request or trace ID. Redact secrets and personal data before pasting logs into a ticket, chat or AI prompt.
 - **Differences** between working and failing cases: input, environment, version, data, timing, user, region.
 - **Assumptions you can check**: is the config what you think? Is the code deployed what you think? Is the data shaped as you think?
 
@@ -50,12 +50,13 @@ Read before you change anything:
 4. If the hypothesis is disproved, discard it fully and form a new one from the evidence. Do not stack speculative fixes.
 
 Techniques:
-- **Binary search in history**: `git bisect start`, `git bisect bad`, `git bisect good <sha>`, then `git bisect run <test command>`.
+- **Binary search in history**: `git bisect start`, `git bisect bad`, `git bisect good <sha>`, then `git bisect run <test command>` (exit 0 is good, 1 to 127 except 125 is bad, 125 skips an untestable commit). Finish with `git bisect reset`.
 - **Binary search in input**: halve the failing input until you have the minimal reproducer.
 - **Binary search in code**: add assertions or logs at the midpoint of the data flow to find where good data turns bad.
 - **Debugger over print**: breakpoints, watch expressions, conditional breakpoints (pdb/debugpy, Delve, Chrome DevTools, IntelliJ, lldb/gdb).
 - **Rubber duck**: explain the code line by line, out loud or in writing. Contradictions surface.
 - **Compare with a known good**: run the same input against the last good version.
+- **Treat explanations as hypotheses**: a plausible cause from an LLM, a colleague or a log line is a hypothesis until one experiment confirms it (`ccs-critical-analysis`).
 
 ## Phase 5: Fix
 
@@ -85,8 +86,8 @@ Techniques:
 
 ## Flaky test procedure
 
-1. Run the test many times in isolation and in the full suite: `pytest -p no:randomly --count 50`, `go test -count=100 -race -run TestX`, `vitest --repeat 50`.
-2. Randomize order to expose shared state (`pytest -p randomly`, `go test -shuffle=on`).
+1. Run the test many times in isolation and in the full suite: `pytest -p no:randomly --count 50 path::test` (needs `pytest-repeat`), `go test -count=100 -race -run TestX`, `vitest --repeats 50`.
+2. Randomize order to expose shared state and reproduce a failing order: `pytest --randomly-seed=1234` (needs `pytest-randomly`; reuse the seed printed by the failed run), `go test -shuffle=on` (prints the seed), `vitest --sequence.shuffle.tests`.
 3. Check for real time, sleeps, network calls, unseeded randomness, unawaited promises, and goroutines outliving the test.
 4. Fix the cause. Never "fix" with a longer sleep or a retry decorator.
 

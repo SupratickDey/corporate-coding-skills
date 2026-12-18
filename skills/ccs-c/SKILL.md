@@ -5,7 +5,7 @@ description: C11/C17/C23 standard - CMake, warnings, clang-tidy, memory ownershi
 
 # C Standard
 
-C gives full control and no safety net. Every rule here exists to prevent memory corruption, undefined behaviour and security vulnerabilities. SEI CERT C is the baseline; MISRA C (2023 edition, or 2025 where the project mandates it) applies to safety-critical embedded projects.
+C gives full control and no safety net. Every rule here exists to prevent memory corruption, undefined behaviour and security vulnerabilities. SEI CERT C is the baseline; MISRA C:2025 (MISRA C:2023 for projects already certified against it) applies to safety-critical embedded projects.
 
 ## Toolchain baseline
 
@@ -24,7 +24,7 @@ C gives full control and no safety net. Every rule here exists to prevent memory
 
 ## Naming and layout
 
-- Functions and variables `snake_case`; do not name types with a bare `_t` suffix (POSIX reserves it), so use a project prefix (`acme_invoice`) for typedefs and struct tags; macros and constants `UPPER_SNAKE_CASE`.
+- Functions and variables `snake_case`; no type names ending in `_t` (POSIX reserves the suffix, prefixed or not), so name typedefs and struct tags with the project prefix (`acme_invoice`); macros and constants `UPPER_SNAKE_CASE`.
 - Prefix all public symbols with the library name (`acme_buffer_append`) to avoid collisions; `static` for everything file-local.
 - One header per module with include guards (`#ifndef ACME_BUFFER_H`) or `#pragma once` if all toolchains support it.
 - Headers declare the minimal public interface; implementation details stay in `.c` files (opaque structs: `typedef struct acme_buffer acme_buffer;`).

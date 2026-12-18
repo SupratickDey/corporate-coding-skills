@@ -73,9 +73,9 @@ Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Gu
 - Brakeman clean in CI; `bundler-audit` for gem advisories.
 - ERB auto-escapes; avoid `html_safe`/`raw` on user content; use `sanitize` with an allow-list.
 - CSRF protection on (`protect_from_forgery`); secure session cookies; Content Security Policy configured.
-- Avoid `send`/`public_send`/`constantize` with user input; avoid `Marshal.load` and `YAML.unsafe_load` on untrusted data (Psych 4+ `load` is safe by default and raises `Psych::DisallowedClass`, but pass an explicit `permitted_classes` to `YAML.safe_load`).
+- Avoid `send`/`public_send`/`constantize` with user input; never `Marshal.load` or `YAML.unsafe_load` on untrusted data. Use `YAML.safe_load` with an explicit `permitted_classes` list (`YAML.load` is safe only with Psych 4+; check `Gemfile.lock`).
 - Shell out with argument arrays (`system("convert", input, output)`) or Open3; never interpolated strings.
-- Rate limiting with Rack::Attack or Rails 8+ `rate_limit to: 10, within: 3.minutes, only: :create` (documented for 8.1; defaults to per IP, answers 429).
+- Rate limiting with Rack::Attack or Action Controller `rate_limit to: 10, within: 3.minutes, only: :create` (Rails 7.2+; limits per IP by default and answers 429).
 
 ## Testing
 
@@ -98,7 +98,7 @@ Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Gu
 - [ ] No N+1 (Bullet/strict_loading); batch processing for large sets.
 - [ ] Validations backed by DB constraints; migrations safe for zero downtime.
 - [ ] Business logic in services, not callbacks with side effects.
-- [ ] No unsafe `html_safe`, `constantize`, `YAML.unsafe_load` or interpolated SQL/shell.
+- [ ] No unsafe `html_safe`, `constantize`, `YAML.unsafe_load` (or `YAML.load` with Psych < 4) or interpolated SQL/shell.
 
 ## Common rationalizations
 

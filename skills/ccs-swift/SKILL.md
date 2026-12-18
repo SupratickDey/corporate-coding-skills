@@ -14,7 +14,7 @@ Safe, expressive Swift following the Swift API Design Guidelines. Clarity at the
 | Version | Latest stable Swift (6.4 released 2026-09-15) and Xcode; Swift 6 language mode with complete strict concurrency checking for new code; App Store uploads need Xcode 26+ with the OS 26 SDKs |
 | Packages | Swift Package Manager (modularize features into local packages); `Package.resolved` committed |
 | Format | swift-format or SwiftFormat with a committed config |
-| Lint | SwiftLint with `force_unwrapping` (opt-in, not enabled by default: list it under `opt_in_rules`), `force_try` and `implicitly_unwrapped_optional` as errors |
+| Lint | SwiftLint with `force_unwrapping` and `implicitly_unwrapped_optional` (both opt-in: list them under `opt_in_rules` and set `severity: error`) and `force_try` (on by default, error) |
 | Tests | Swift Testing (`@Test`, `#expect`) for new tests; XCTest for UI tests and legacy; snapshot tests where valuable |
 | SBOM | SwiftPM can generate SPDX or CycloneDX SBOMs (Swift 6.4); attach one to release builds |
 | CI | `xcodebuild test` or `swift test`, with treat-warnings-as-errors |

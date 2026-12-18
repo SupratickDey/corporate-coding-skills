@@ -1,6 +1,6 @@
 ---
 name: ccs-secure-coding
-description: Corporate secure coding standard covering OWASP Top 10 and API Top 10, input validation, injection, authentication, authorization, session and token handling, cryptography, secrets, file uploads, SSRF, dependency and supply-chain security, privacy-law personal data handling (GDPR, DPDP, CCPA, HIPAA), and AI/LLM-specific risks. Use whenever code touches user input, auth, credentials, personal or client data, external calls, file handling, dependencies or infrastructure permissions.
+description: Secure coding - OWASP Top 10, input validation, injection, authn and authz, secrets, crypto, PII, dependencies. Use for any security-relevant code.
 ---
 
 # Secure Coding

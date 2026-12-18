@@ -1,6 +1,6 @@
 ---
 name: ccs-java
-description: Java coding standard (21 LTS+) - Gradle or Maven builds with version catalogs, formatting with google-java-format or Spotless, Checkstyle, Error Prone, SpotBugs, naming, records, sealed types and pattern matching, Optional and null handling, exceptions, immutability, collections and streams, concurrency with virtual threads and structured concurrency, Spring Boot service conventions, JPA pitfalls, logging with SLF4J, testing with JUnit 5, AssertJ, Mockito and Testcontainers, and security. Use when writing, reviewing, refactoring or setting up Java code, Spring Boot services, libraries or Java CI.
+description: Java 21+ standard - Gradle or Maven, formatting, Error Prone, records, exceptions, concurrency, testing. Use when writing or reviewing Java.
 ---
 
 # Java Standard

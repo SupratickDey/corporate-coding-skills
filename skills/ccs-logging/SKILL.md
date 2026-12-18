@@ -1,6 +1,6 @@
 ---
 name: ccs-logging
-description: Application logging standard - structured JSON logs, required fields, log levels with decision rules, message wording, what to log and what never to log (secrets, tokens, personal data), redaction, correlation with trace and request IDs, audit and security event logging, logging in libraries vs applications, sampling and volume control, retention and access, and per-language logger setup (Python, Go, Node.js, Java, .NET, Rust). Use when adding or reviewing log statements, configuring loggers, designing audit trails, investigating noisy or missing logs, or handling log data protection.
+description: Logging standard - structured JSON, levels, message wording, correlation IDs, redaction, audit logs. Use when adding log statements or configuring loggers.
 ---
 
 # Logging

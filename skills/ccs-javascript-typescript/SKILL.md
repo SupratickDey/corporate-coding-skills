@@ -1,6 +1,6 @@
 ---
 name: ccs-javascript-typescript
-description: JavaScript and TypeScript coding standard for Node.js and browsers - strict tsconfig, ESM, package managers and lockfiles, ESLint and Prettier or Biome, naming, types vs interfaces, narrowing and discriminated unions, runtime validation with Zod, error handling, async/await and promises, Node.js services (Express, Fastify, NestJS), logging, testing with Vitest or Jest, security pitfalls and performance. Use when writing, reviewing, refactoring or setting up JavaScript or TypeScript code, Node.js services, libraries, scripts or JS/TS CI.
+description: JavaScript and TypeScript standard - strict tsconfig, ESM, lint and format, types, async, Node.js, testing. Use when writing or reviewing JS or TS.
 ---
 
 # JavaScript and TypeScript Standard

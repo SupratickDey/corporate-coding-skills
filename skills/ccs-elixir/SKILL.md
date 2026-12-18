@@ -1,6 +1,6 @@
 ---
 name: ccs-elixir
-description: Elixir coding standard - Mix projects, mix format and Credo, Dialyzer typespecs, naming, pattern matching and pipelines, tagged tuples and with for error handling, let it crash and OTP supervision trees, GenServer, Task and Registry usage, Phoenix and LiveView conventions, Ecto changesets, queries and migrations, Oban background jobs, security with Sobelow, testing with ExUnit and Mox, telemetry and performance. Use when writing, reviewing, refactoring or setting up Elixir code, Phoenix applications, OTP services or Elixir CI.
+description: Elixir standard - Mix, format, Credo, Dialyzer, pattern matching, OTP supervision, Ecto, ExUnit. Use when writing or reviewing Elixir.
 ---
 
 # Elixir Standard

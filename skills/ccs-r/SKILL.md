@@ -1,6 +1,6 @@
 ---
 name: ccs-r
-description: R coding standard for analytics, statistics and data science - project setup with renv and RStudio projects, tidyverse style guide, styler and lintr, naming, functions and defensive programming, tidyverse vs data.table, reproducibility (seeds, package pinning, Quarto/R Markdown), package development with usethis, devtools, roxygen2 and testthat, Shiny app structure and security, database access with DBI, performance and moving analysis to production. Use when writing, reviewing, refactoring or setting up R scripts, analyses, R packages, Shiny apps or R CI.
+description: R standard - renv, tidyverse style, lintr, functions, reproducible analysis, testthat. Use when writing or reviewing R.
 ---
 
 # R Standard

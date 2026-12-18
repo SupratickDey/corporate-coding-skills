@@ -1,6 +1,6 @@
 ---
 name: ccs-python
-description: Python coding standard (3.11+) - uv or Poetry project setup, pyproject.toml, Ruff formatting and linting, strict mypy or pyright typing, src layout, naming, exceptions, dataclasses and Pydantic, async and concurrency, logging, pytest testing, packaging, security pitfalls, and FastAPI, Django and data/ML specifics. Use when writing, reviewing, refactoring or setting up Python code, scripts, services, notebooks-to-production work, or Python CI.
+description: Python 3.11+ standard - uv or Poetry, Ruff, strict typing, src layout, exceptions, async, pytest. Use when writing or reviewing Python.
 ---
 
 # Python Standard

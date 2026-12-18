@@ -1,6 +1,6 @@
 ---
 name: ccs-data-engineering
-description: Data engineering standard for batch and streaming pipelines - layered architecture (raw, staging, core, marts), idempotent and incremental loads, schema contracts and evolution, data quality checks, late and duplicate data handling, orchestration (Airflow, Cloud Composer, Dagster, Prefect), backfills, lineage, cost control and governance. Use when building or changing ETL/ELT pipelines, dbt or Dataform projects, Spark or Beam jobs, Kafka or Pub/Sub consumers, or warehouse and lakehouse models.
+description: Data pipeline standard - layers, idempotent incremental loads, schema contracts, data quality, orchestration, backfills. Use for ETL, ELT or streaming pipelines.
 ---
 
 # Data Engineering

@@ -1,6 +1,6 @@
 ---
 name: ccs-subagent-driven-development
-description: Executing multi-step coding work through subagents in one shared checkout with a git-ignored scratchpad, instead of a clone or worktree per agent. Covers the scratchpad and ledger, file-based briefs, reports and review packages, sequential implementers, safe parallel read-only and disjoint-file work, per-task review and capped fix loops, final whole-branch review, model selection, resuming after compaction, and cleanup. Use when an orchestrator agent delegates implementation, review, research or debugging to subagents in Claude Code, Codex or Gemini CLI, when a plan has several tasks, or when a session must survive context compaction.
+description: Running plans through subagents in one checkout - scratchpad, ledger, briefs and reports as files, review loop, parallel rules, resuming. Use when delegating multi-step work.
 ---
 
 # Subagent-Driven Development

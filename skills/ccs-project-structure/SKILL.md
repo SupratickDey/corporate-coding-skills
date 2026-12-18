@@ -1,6 +1,6 @@
 ---
 name: ccs-project-structure
-description: Directory and repository structure standard - standard repo files, layered and hexagonal (ports and adapters) organisation, package-by-feature, monorepo vs polyrepo, and reference layouts for Python, Go, TypeScript/Node, React/Next.js, Java/Kotlin (Spring), C#/.NET, Rust, data/dbt projects, Terraform, Helm and mobile apps. Use when creating a new repository or service, reorganising a codebase, adding a module, or reviewing where code should live.
+description: Repository and directory layout - standard files, layered and hexagonal structure, package by feature, monorepos, per-stack layouts. Use when creating or reorganising a repo.
 ---
 
 # Project and Directory Structure

@@ -1,6 +1,6 @@
 ---
 name: ccs-context-memory-management
-description: Context window and memory management for AI coding agents and LLM applications - context budgeting, what to load and what to leave out, instruction and memory file hierarchies for Claude Code (CLAUDE.md, CLAUDE.local.md, .claude/rules, imports, auto memory), Codex (AGENTS.md, AGENTS.override.md, project_doc_max_bytes) and Gemini CLI (GEMINI.md, /memory, context.fileName), session lifecycle, compaction and clearing, plan and handoff files, decision logs, subagent context isolation, memory hygiene and privacy; plus conversation, working and long-term memory design for LLM products (buffers, summarisation, retrieval, memory stores, token budgets, retention and deletion). Use when setting up agent instruction or memory files, when long sessions degrade or hit limits, when handing work between sessions or agents, or when designing memory for a chatbot, assistant or agent product.
+description: Context and memory management for agents and LLM apps - context budgets, instruction files, handoffs, compaction, conversation memory. Use when context or memory matters.
 ---
 
 # Context and Memory Management

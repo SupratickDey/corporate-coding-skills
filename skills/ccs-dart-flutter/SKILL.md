@@ -1,6 +1,6 @@
 ---
 name: ccs-dart-flutter
-description: Dart and Flutter coding standard - Dart 3 with sound null safety, analysis_options with strict lints (flutter_lints or very_good_analysis), dart format, naming, records, patterns and sealed classes, immutability, error handling, async with Future and Stream, isolates, Flutter widget design, state management (Riverpod, Bloc, Provider), layered architecture, navigation with go_router, platform security (secure storage, obfuscation), accessibility, performance and testing (unit, widget, golden, integration). Use when writing, reviewing, refactoring or setting up Dart or Flutter code, mobile, web or desktop apps, Dart packages or Flutter CI.
+description: Dart and Flutter standard - null safety, strict lints, widgets, state management, testing. Use when writing or reviewing Dart or Flutter apps.
 ---
 
 # Dart and Flutter Standard

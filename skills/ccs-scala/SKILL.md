@@ -1,6 +1,6 @@
 ---
 name: ccs-scala
-description: Scala coding standard (Scala 3 and 2.13) - sbt or Mill builds, scalafmt and scalafix, compiler flags, naming, immutability, case classes, enums and ADTs, Option, Either and typed errors, given/using and type classes, effect systems (Cats Effect, ZIO) and Futures, Akka/Pekko, Apache Spark best practices, testing with MUnit, ScalaTest and ScalaCheck, and performance. Use when writing, reviewing, refactoring or setting up Scala code, Spark jobs, functional backends or Scala CI.
+description: Scala 3 and 2.13 standard - sbt, scalafmt, scalafix, immutability, ADTs, effects, testing. Use when writing or reviewing Scala.
 ---
 
 # Scala Standard

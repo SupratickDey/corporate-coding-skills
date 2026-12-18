@@ -1,6 +1,6 @@
 ---
 name: ccs-c
-description: C coding standard (C11/C17/C23) - build with CMake or Meson, compiler warning flags, clang-format and clang-tidy, naming, header hygiene, memory management and ownership rules, bounds-checked string and buffer handling, integer safety, error handling patterns, undefined behaviour avoidance, SEI CERT C and MISRA C guidance for embedded, concurrency, sanitizers, fuzzing, static analysis and testing with Unity, CMocka or Criterion. Use when writing, reviewing or setting up C code, embedded firmware, system utilities, libraries or C CI.
+description: C11/C17/C23 standard - CMake, warnings, clang-tidy, memory ownership, bounds safety, sanitizers. Use when writing or reviewing C code.
 ---
 
 # C Standard

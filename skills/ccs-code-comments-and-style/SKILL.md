@@ -1,6 +1,6 @@
 ---
 name: ccs-code-comments-and-style
-description: Professional code commenting and text style standard - when and how to comment, doc comments per language, TODO and FIXME format, no commented-out code, file headers, and the absolute ban on em dashes, en dashes, emojis, arrow characters and smart quotes anywhere in a codebase (source, comments, strings, logs, errors, commits, PRs, docs, config, UI text), with message wording rules and a ready-to-use checker for pre-commit and CI. Use whenever writing or reviewing comments, docstrings, log or error messages, commit messages, PR descriptions, documentation, user-facing text, or when setting up text style enforcement.
+description: Comment and text style standard - when to comment, docstrings, TODO format, no em dashes, emojis or arrows, message wording. Use when writing comments, docs or messages.
 ---
 
 # Code Comments and Professional Text Style

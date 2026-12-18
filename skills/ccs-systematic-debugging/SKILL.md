@@ -1,6 +1,6 @@
 ---
 name: ccs-systematic-debugging
-description: Systematic root-cause debugging process - reproduce, gather evidence, form and test one hypothesis at a time, fix the cause not the symptom, and prevent recurrence. Use for any bug, failing or flaky test, crash, wrong output, performance regression, production incident or "it works on my machine" problem.
+description: Root-cause debugging - reproduce, gather evidence, one hypothesis at a time, fix the cause, prevent recurrence. Use for bugs, failing or flaky tests and incidents.
 ---
 
 # Systematic Debugging

@@ -1,6 +1,6 @@
 ---
 name: ccs-quality-assurance
-description: Quality assurance and non-functional testing standard - test strategy and plans (ISO/IEC/IEEE 29119 aligned), risk-based testing, end-to-end and contract testing, performance, load, soak and chaos testing, accessibility testing, cross-browser and mobile testing, test data management, environments, entry and exit criteria, defect management and release readiness. Use when defining a test strategy for a project or release, adding E2E, contract, load, accessibility or resilience tests, managing test data, or deciding whether a release is ready.
+description: QA standard - test strategy, risk-based testing, E2E and contract, performance, accessibility, release readiness. Use when planning testing beyond unit tests.
 ---
 
 # Quality Assurance and Non-Functional Testing

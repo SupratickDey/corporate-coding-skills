@@ -1,6 +1,6 @@
 ---
 name: ccs-review-feedback
-description: Handling code review feedback as the author, human or agent - reading all comments first, clarifying unclear items before changing anything, verifying each finding against the code, accepting, rejecting with evidence or investigating, YAGNI checks, implementing fixes in priority order with tests, replying in the right thread, re-requesting review, and avoiding performative agreement. Use when a PR receives review comments from people or AI reviewers, when an agent is asked to address review feedback, or when a reviewer's suggestion looks wrong or unclear.
+description: Handling review comments as the author - verify each finding, clarify first, push back with evidence, thread replies. Use when addressing PR feedback, including AI reviewers.
 ---
 
 # Review Feedback

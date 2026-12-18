@@ -1,6 +1,6 @@
 ---
 name: ccs-snowflake
-description: Snowflake standard - account, database and schema layout per environment and layer, role-based access control hierarchy, virtual warehouse sizing, auto-suspend and resource monitors, micro-partitions, clustering keys and search optimization, query best practices and the query profile, loading with COPY, Snowpipe and Snowpipe Streaming, streams and tasks, dynamic tables, Time Travel and zero-copy cloning, semi-structured VARIANT data, Snowpark, security (network policies, masking and row access policies, tags, Tri-Secret Secure), cost governance, and infrastructure as code with Terraform or schemachange. Use when writing or reviewing Snowflake SQL, designing Snowflake objects, building pipelines in Snowflake, or optimizing Snowflake cost and performance.
+description: Snowflake standard - environment layout, RBAC, warehouse sizing and auto-suspend, cost, data loading, performance. Use for Snowflake work.
 ---
 
 # Snowflake Standard

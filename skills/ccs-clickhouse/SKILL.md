@@ -1,6 +1,6 @@
 ---
 name: ccs-clickhouse
-description: ClickHouse standard for real-time analytics - MergeTree engine family selection (ReplacingMergeTree, AggregatingMergeTree, SummingMergeTree, CollapsingMergeTree), ORDER BY and primary key design, partitioning, data types and LowCardinality, codecs and compression, materialized views and projections, insert batching and async inserts, deduplication, joins and dictionaries, query optimization, TTL and tiered storage, replication and sharding with ClickHouse Keeper, ClickHouse Cloud, security, monitoring with system tables, and schema migrations. Use when designing ClickHouse tables, writing or reviewing ClickHouse SQL, building ingestion into ClickHouse, or troubleshooting ClickHouse performance.
+description: ClickHouse standard - MergeTree engines, ORDER BY and partition keys, materialized views, ingestion, query tuning. Use for ClickHouse schemas or queries.
 ---
 
 # ClickHouse Standard

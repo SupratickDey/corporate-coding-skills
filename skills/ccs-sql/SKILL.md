@@ -1,6 +1,6 @@
 ---
 name: ccs-sql
-description: SQL coding standard across PostgreSQL, MySQL, SQL Server, Oracle and analytical warehouses - formatting with SQLFluff, naming, readable query structure with CTEs, explicit joins and column lists, NULL semantics, window functions, set-based thinking, parameterization and injection prevention, transactions, indexing-aware query writing, EXPLAIN plans, stored procedures policy, and testing SQL. Use when writing, reviewing or optimizing SQL queries, views, stored procedures or analytical SQL in any database.
+description: SQL standard - SQLFluff formatting, naming, CTEs, explicit joins, NULL handling, parameterisation, query plans. Use when writing or reviewing SQL.
 ---
 
 # SQL Standard

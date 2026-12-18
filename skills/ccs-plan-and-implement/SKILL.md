@@ -1,6 +1,6 @@
 ---
 name: ccs-plan-and-implement
-description: Plan and deliver a feature or multi-step code change with discipline - clarify requirements, write a short spec and a step plan with verification per step, then implement in small vertical slices that keep the build green. Use for new features, multi-file changes, migrations, or any task with unclear scope or more than one hour of work.
+description: Plan and deliver multi-step changes - clarify, short spec, step plan with verification, small increments. Use for features or changes spanning several steps.
 ---
 
 # Plan and Implement

@@ -1,6 +1,6 @@
 ---
 name: ccs-swift
-description: Swift coding standard for iOS, macOS and server-side Swift - Swift 6 strict concurrency, Swift Package Manager, SwiftFormat or swift-format and SwiftLint, API Design Guidelines naming, value types, optionals, error handling with typed throws, protocols and generics, async/await, actors and Sendable, SwiftUI architecture and state management, Keychain and data protection, networking, testing with Swift Testing and XCTest, accessibility and performance. Use when writing, reviewing, refactoring or setting up Swift code, iOS or macOS apps, Swift packages, Vapor services or Swift CI.
+description: Swift 6 standard - SwiftPM, strict concurrency, SwiftLint, API design, error handling, SwiftUI, testing. Use when writing or reviewing Swift.
 ---
 
 # Swift Standard

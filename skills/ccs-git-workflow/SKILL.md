@@ -1,6 +1,6 @@
 ---
 name: ccs-git-workflow
-description: Git and pull request workflow standard - trunk-based branching, branch naming, Conventional Commits, atomic commits, PR templates and sizing, rebasing and merging rules, semantic versioning, changelogs, tags and release hygiene, and recovery from common git mistakes. Use when creating branches, writing commit messages, opening or merging PRs, cutting releases, or untangling git history.
+description: Git and PR workflow - trunk-based branches, Conventional Commits, PR sizing, rebasing, releases, tags. Use for branches, commits, PRs or releases.
 ---
 
 # Git Workflow

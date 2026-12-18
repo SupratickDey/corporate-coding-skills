@@ -1,6 +1,6 @@
 ---
 name: ccs-performance
-description: Performance engineering standard - measure first, define budgets, profile CPU, memory and I/O, fix algorithmic and data access problems (N+1, missing indexes, chatty calls), caching rules, concurrency and batching, load testing, frontend Core Web Vitals, and cloud cost optimization. Use when code is slow, uses too much memory, costs too much to run, before scaling decisions, or when setting performance budgets.
+description: Performance standard - measure first, budgets, N+1 and indexes, caching, batching, load tests, cloud cost. Use when code is slow or expensive.
 ---
 
 # Performance Engineering

@@ -3,7 +3,9 @@
 
 Checks:
   * each skill directory contains SKILL.md with YAML frontmatter
-  * frontmatter has `name` (kebab-case, <= 64 chars, equals directory name) and `description` (<= 1024 chars)
+  * frontmatter has `name` (kebab-case, <= 64 chars, equals directory name) and `description` (<= 250 chars)
+  * token budgets: the skill listing (all descriptions), each SKILL.md body and the always-on baseline stay
+    under fixed character caps, because the listing and the baseline are loaded on every turn
   * SKILL.md stays under 500 lines (progressive disclosure: move detail to references/)
   * every `references/...` path mentioned in SKILL.md exists
   * every `ccs-*` skill referenced in any markdown file exists
@@ -44,7 +46,14 @@ BANNED_CHARS = re.compile(
 )
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".zip", ".pdf", ".woff", ".woff2"}
 MAX_LINES = 500
-MAX_DESCRIPTION = 1024
+# Token budgets (characters; roughly 4 characters per token). Claude Code keeps the skill listing
+# within about 1% of the context window and drops descriptions of rarely used skills when it
+# overflows, so every description must be short and the listing as a whole must stay small.
+MAX_DESCRIPTION = 250
+MAX_LISTING_CHARS = 14_000          # sum of all skill descriptions
+MAX_BODY_CHARS = 12_000             # SKILL.md after the frontmatter, loaded whole when invoked
+MAX_BASELINE_CHARS = 5_000          # context/STANDARDS.md, shipped as AGENTS.md and loaded every turn
+MAX_AGENT_DESCRIPTION = 300
 
 
 def parse_frontmatter(text: str) -> dict | None:
@@ -58,6 +67,7 @@ def parse_frontmatter(text: str) -> dict | None:
 
 def main() -> int:
     errors: list[str] = []
+    listing_chars = 0
     skill_names = sorted(p.name for p in SKILLS_DIR.iterdir() if p.is_dir())
 
     for name in skill_names:
@@ -82,12 +92,28 @@ def main() -> int:
             errors.append(f"{name}: description is {len(desc)} chars (max {MAX_DESCRIPTION})")
         elif "<" in desc or ">" in desc:
             errors.append(f"{name}: description must not contain angle brackets")
+        if isinstance(desc, str):
+            listing_chars += len(desc)
+        body = text.split("\n---", 1)[1] if "\n---" in text else text
+        if len(body) > MAX_BODY_CHARS:
+            errors.append(f"{name}: SKILL.md body is {len(body)} chars (max {MAX_BODY_CHARS}); move detail to references/")
         line_count = text.count("\n") + 1
         if line_count > MAX_LINES:
             errors.append(f"{name}: SKILL.md has {line_count} lines (max {MAX_LINES})")
         for ref in set(REFERENCE_PATH_RE.findall(text)):
             if not (SKILLS_DIR / name / ref).is_file():
                 errors.append(f"{name}: referenced file {ref} does not exist")
+
+    if listing_chars > MAX_LISTING_CHARS:
+        errors.append(f"skill listing is {listing_chars} chars of descriptions (max {MAX_LISTING_CHARS})")
+    baseline = ROOT / "context" / "STANDARDS.md"
+    if baseline.is_file() and len(baseline.read_text(encoding="utf-8")) > MAX_BASELINE_CHARS:
+        errors.append(f"context/STANDARDS.md is {len(baseline.read_text(encoding='utf-8'))} chars (max {MAX_BASELINE_CHARS})")
+    for agent in sorted((ROOT / "agents").glob("ccs-*.md")):
+        meta = parse_frontmatter(agent.read_text(encoding="utf-8"))
+        adesc = meta.get("description", "") if isinstance(meta, dict) else ""
+        if not adesc or len(adesc) > MAX_AGENT_DESCRIPTION:
+            errors.append(f"agents/{agent.name}: description must be 1 to {MAX_AGENT_DESCRIPTION} chars (is {len(adesc)})")
 
     known = set(skill_names) | {p.stem for p in (ROOT / "agents").glob("ccs-*.md")}
     for md in ROOT.rglob("*.md"):

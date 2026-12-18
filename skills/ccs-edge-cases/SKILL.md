@@ -1,6 +1,6 @@
 ---
 name: ccs-edge-cases
-description: Systematic edge-case standard - a catalogue of boundary and failure scenarios with the tests that cover them, for inputs and collections, numbers (overflow, floating point, NaN, rounding, division), money and currency, text and Unicode (normalisation, case, grapheme length, encodings, invisible characters), dates and time (time zones, DST, leap years, month ends, clocks), identifiers, null and missing values, files and paths, networks and external dependencies, concurrency and ordering, resource exhaustion, distributed systems, security inputs, localisation and configuration, plus how to use property-based and fuzz testing to find edge cases automatically. Use when designing, implementing, testing or reviewing any function, API, job or UI, when writing test plans, or after a production bug caused by an unexpected input or condition.
+description: Edge-case catalogue - empty and huge inputs, numbers, Unicode, time zones, files, networks, plus property, fuzz and mutation testing. Use when hardening code or tests.
 ---
 
 # Edge Cases

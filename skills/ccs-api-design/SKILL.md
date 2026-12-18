@@ -1,6 +1,6 @@
 ---
 name: ccs-api-design
-description: API design standard for REST/HTTP, gRPC, GraphQL, webhooks and event-driven interfaces - resource naming, methods and status codes, RFC 9457 error format, pagination, filtering, idempotency keys, versioning and deprecation, OpenAPI-first contracts, rate limiting, and event schema evolution. Use when designing, changing or reviewing any service interface, endpoint, protobuf, GraphQL schema, webhook or message contract.
+description: REST, gRPC, GraphQL and webhook API design - naming, status codes, RFC 9457 errors, pagination, versioning, idempotency. Use when designing or changing an API.
 ---
 
 # API Design

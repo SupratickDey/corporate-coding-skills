@@ -1,6 +1,6 @@
 ---
 name: ccs-metadata-management
-description: Metadata management standard for data and software assets - data catalogs (Dataplex, Unity Catalog, Purview, DataHub, OpenMetadata, Collibra), business glossary, technical and operational metadata, lineage (OpenLineage), data contracts, classification and policy tags, ownership and stewardship, schema registries, service catalogs (Backstage catalog-info.yaml), API and event catalogs, and metadata-as-code. Use when registering datasets, services or APIs, defining ownership and classification, setting up lineage or a catalog, writing data contracts, or making assets discoverable and governable.
+description: Metadata standard - data catalogs, glossary, lineage, data contracts, ownership, service catalog. Use when documenting or governing data and service assets.
 ---
 
 # Metadata Management

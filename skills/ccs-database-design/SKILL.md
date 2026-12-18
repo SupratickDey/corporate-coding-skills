@@ -1,6 +1,6 @@
 ---
 name: ccs-database-design
-description: Relational and NoSQL database design standard - data modelling, normalization and denormalization, keys and identifiers, constraints, indexing strategy, transactions and isolation levels, zero-downtime schema migrations (expand and contract), connection pooling, ORM usage rules, multi-tenancy, soft deletes, auditing, backups, and choosing between PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, DynamoDB, Firestore, Redis and Cassandra. Use when designing tables or collections, writing migrations, adding indexes, choosing a datastore, or diagnosing database correctness and locking problems.
+description: Application database design - normalisation, keys, constraints, indexes, transactions, migrations, datastore choice. Use for OLTP schemas or migrations.
 ---
 
 # Database Design and Migrations

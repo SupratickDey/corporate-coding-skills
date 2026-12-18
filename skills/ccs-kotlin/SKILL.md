@@ -1,6 +1,6 @@
 ---
 name: ccs-kotlin
-description: Kotlin coding standard for JVM backends and Android - Gradle Kotlin DSL, ktlint or ktfmt and detekt, naming, null safety, data and value classes, sealed hierarchies, immutability, extension functions, scope functions, error handling with exceptions and Result, coroutines and structured concurrency with Flow, Spring Boot and Ktor conventions, Android with Jetpack Compose architecture, and testing with JUnit 5, Kotest and MockK. Use when writing, reviewing, refactoring or setting up Kotlin code, Android apps, Kotlin backends or Kotlin Multiplatform modules.
+description: Kotlin standard for JVM and Android - Gradle KTS, ktlint, detekt, null safety, coroutines, testing. Use when writing or reviewing Kotlin.
 ---
 
 # Kotlin Standard

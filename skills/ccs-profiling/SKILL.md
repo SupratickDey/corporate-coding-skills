@@ -1,6 +1,6 @@
 ---
 name: ccs-profiling
-description: CPU and memory profiling and memory-efficient coding standard - profiling methodology, CPU flame graphs, wall-clock vs CPU time, allocation and heap profiling, memory leak hunting, heap snapshots and diffing, goroutine, thread and async task leaks, garbage collector tuning, container memory limits and OOM kills, continuous profiling in production (Pyroscope, Parca, Cloud Profiler, Datadog), benchmarking with statistics, and memory-efficient data structures, streaming and allocation patterns, with tools per language (Python, Go, Node.js, Java/Kotlin, .NET, Rust, C/C++). Use when code is slow or CPU-bound, memory grows or pods are OOMKilled, before optimizing anything, when sizing containers, or when reviewing code for memory efficiency.
+description: CPU and memory profiling - flame graphs, heap and allocation profiles, leak hunting, memory-efficient code per language. Use for CPU, memory or leak issues.
 ---
 
 # CPU and Memory Profiling

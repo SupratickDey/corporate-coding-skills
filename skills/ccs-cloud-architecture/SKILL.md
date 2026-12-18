@@ -1,6 +1,6 @@
 ---
 name: ccs-cloud-architecture
-description: Cloud architecture standard based on the AWS, Google Cloud and Azure Well-Architected frameworks - landing zones and account/project structure, identity and least privilege, networking and private connectivity, reliability (multi-zone, backups, DR with RPO and RTO), security baselines, cost management and tagging, serverless vs containers vs VMs, managed services first, and environment separation. Use when designing or reviewing cloud infrastructure or service architecture on GCP, AWS or Azure, planning DR, or making build-vs-buy decisions for cloud components.
+description: AWS, GCP and Azure architecture per Well-Architected - landing zones, IAM, networking, DR, cost. Use when designing or reviewing cloud infrastructure.
 ---
 
 # Cloud Architecture

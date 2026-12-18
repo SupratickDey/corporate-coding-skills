@@ -1,6 +1,6 @@
 ---
 name: ccs-test-driven-development
-description: Corporate testing standard - test-driven development (red, green, refactor), the test pyramid, what and how to test, fixtures, mocking rules, flaky test policy and coverage targets. Use when writing new code, fixing a bug, adding or reviewing tests, or setting up a test suite in any language.
+description: Testing standard - TDD red-green-refactor, test pyramid, fixtures, mocking rules, flaky tests, coverage. Use when writing or fixing tests.
 ---
 
 # Test-Driven Development and Testing Standards

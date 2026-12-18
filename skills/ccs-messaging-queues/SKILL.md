@@ -1,6 +1,6 @@
 ---
 name: ccs-messaging-queues
-description: Messaging and event streaming standard for Kafka, RabbitMQ, Google Pub/Sub, AWS SQS/SNS/EventBridge/Kinesis, Azure Service Bus/Event Hubs, NATS and Redis Streams - choosing a broker, delivery semantics, idempotent consumers, ordering and partitioning keys, retries with backoff, dead-letter queues, poison messages, backpressure, transactional outbox and inbox, schema registry and evolution, message envelope, consumer groups and lag, security and monitoring. Use when producing or consuming messages, designing topics or queues, choosing a broker, or debugging duplicates, ordering or lag problems.
+description: Messaging standard for Kafka, RabbitMQ, Pub/Sub, SQS and others - delivery semantics, idempotency, ordering, DLQs, schemas. Use for queues or event streams.
 ---
 
 # Messaging and Queues

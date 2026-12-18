@@ -1,6 +1,6 @@
 ---
 name: ccs-rust
-description: Rust coding standard - Cargo workspaces, rust-toolchain pinning, rustfmt and clippy (pedantic where sensible), naming per RFC 430, ownership and borrowing idioms, error handling with thiserror and anyhow, Result and Option combinators, traits and generics, unsafe code policy, async with Tokio, concurrency, API design per Rust API Guidelines, logging with tracing, testing (unit, integration, doc tests, proptest, insta), cargo audit and cargo deny, and performance. Use when writing, reviewing, refactoring or setting up Rust crates, services, CLIs or Rust CI.
+description: Rust standard - Cargo workspaces, rustfmt, clippy, ownership, error handling, unsafe, async, testing. Use when writing or reviewing Rust.
 ---
 
 # Rust Standard

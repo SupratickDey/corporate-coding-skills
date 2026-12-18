@@ -1,6 +1,6 @@
 ---
 name: ccs-csharp
-description: C# and .NET coding standard (.NET 8/9/10 LTS) - SDK-style projects, Directory.Build.props and central package management, nullable reference types, analyzers and .editorconfig, naming, records and pattern matching, exceptions, async/await rules, dependency injection, options pattern, ASP.NET Core minimal APIs and controllers, EF Core pitfalls, logging with ILogger, testing with xUnit, FluentAssertions and Testcontainers, performance and security. Use when writing, reviewing, refactoring or setting up C# code, ASP.NET Core services, .NET libraries, workers or .NET CI.
+description: C# and .NET standard - SDK projects, nullable types, analyzers, async, DI, EF Core, testing. Use when writing or reviewing C# or .NET code.
 ---
 
 # C# and .NET Standard

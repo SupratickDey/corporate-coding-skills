@@ -1,6 +1,6 @@
 ---
 name: ccs-ruby
-description: Ruby and Rails coding standard - Ruby 3.3+, Bundler, RuboCop with rubocop-rails and rubocop-rspec, naming, idioms, frozen string literals, error handling, Sorbet or RBS typing, Rails conventions (skinny controllers, service objects, strong parameters, ActiveRecord pitfalls and N+1, migrations), background jobs with Sidekiq or GoodJob, security with Brakeman, testing with RSpec or Minitest and FactoryBot, and performance. Use when writing, reviewing, refactoring or setting up Ruby code, Rails applications, gems or Ruby CI.
+description: Ruby and Rails standard - Bundler, RuboCop, idioms, error handling, typing, ActiveRecord, RSpec. Use when writing or reviewing Ruby.
 ---
 
 # Ruby and Rails Standard

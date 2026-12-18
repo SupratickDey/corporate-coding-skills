@@ -1,6 +1,6 @@
 ---
 name: ccs-concurrency-parallelism
-description: Concurrency and parallelism standard - choosing threads, async, processes, actors or channels; data races vs race conditions; atomicity, check-then-act and TOCTOU; locks, lock ordering and deadlock, livelock and starvation; memory visibility and safe publication; thread and connection pool sizing; bounded queues and backpressure; cancellation, timeouts and structured concurrency; idempotency and retries; distributed concurrency (optimistic locking, leases, fencing tokens); goroutine, thread, task, timer and CPU leaks (busy loops, retry storms, runaway timers); resource leaks; and detection and testing with race detectors, sanitizers, stress and deterministic tests. Use when writing or reviewing concurrent, parallel, async or multi-instance code, shared state, caches, schedulers, workers, locks, or when diagnosing hangs, deadlocks, intermittent failures, CPU spikes or growing thread and goroutine counts.
+description: Concurrency standard - threads vs async vs processes, races, deadlocks, cancellation, backpressure, leaks, distributed locks. Use for concurrent or parallel code.
 ---
 
 # Concurrency and Parallelism

@@ -1,6 +1,6 @@
 ---
 name: ccs-go
-description: Go coding standard (1.23+) - modules and project layout, gofmt and golangci-lint, naming, interfaces, error wrapping with errors.Is/As, context propagation, goroutines, channels and structured concurrency with errgroup, log/slog, HTTP servers and clients with timeouts, database access, generics, testing with table-driven tests and -race, fuzzing, performance and security. Use when writing, reviewing, refactoring or setting up Go code, services, CLIs or Go CI.
+description: Go standard - modules, gofmt, golangci-lint, errors, context, goroutines, testing, race detector. Use when writing or reviewing Go.
 ---
 
 # Go Standard

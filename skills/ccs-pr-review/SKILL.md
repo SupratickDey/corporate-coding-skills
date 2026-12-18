@@ -1,6 +1,6 @@
 ---
 name: ccs-pr-review
-description: End-to-end pull request and merge request review workflow - fetching a PR into the current checkout without a clone or worktree, pinning the reviewed commit, reviewing against the merge base, running risky changes, posting one batched review with inline comments and suggestions via the GitHub CLI and REST API, choosing the verdict, incremental re-review after pushes or force-pushes, merge readiness, and special PR types (dependency bumps, migrations, infrastructure, generated code, reverts, hotfixes, AI-authored). Use when reviewing a PR or MR, when an agent is asked to review a PR, when re-reviewing after updates, or when deciding whether a PR can merge.
+description: PR and MR review workflow - fetch into the current checkout, merge-base diff, inline comments via API, verdict, re-review, merge readiness. Use when reviewing a pull request.
 ---
 
 # PR Review

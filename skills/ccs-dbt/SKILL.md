@@ -1,6 +1,6 @@
 ---
 name: ccs-dbt
-description: dbt (dbt Core, dbt Fusion and dbt Cloud) standard - project structure (staging, intermediate, marts), naming, sources and freshness, model materializations (view, table, incremental, ephemeral, snapshot), incremental strategies per warehouse, model contracts and versions, tests (generic, singular, unit tests) and packages (dbt-utils, dbt-expectations, elementary), documentation and exposures, Jinja and macros, selectors and slim CI with state:modified and defer, environments and targets, semantic layer and metrics, and performance per adapter (BigQuery, Snowflake, Databricks, Redshift, Postgres, ClickHouse). Use when creating or reviewing dbt models, tests, macros, YAML properties, dbt project configuration or dbt CI/CD.
+description: dbt standard - staging, intermediate and marts layers, sources, materializations, incremental models, tests, contracts. Use for dbt projects.
 ---
 
 # dbt Standard

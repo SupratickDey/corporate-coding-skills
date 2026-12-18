@@ -1,6 +1,6 @@
 ---
 name: ccs-bash
-description: Bash and POSIX shell scripting standard - when to use shell vs a real language, shebang and strict mode (set -euo pipefail), ShellCheck and shfmt, quoting rules, variables and naming, functions, argument parsing, error handling and traps, temporary files, safe file operations, logging, portability between GNU and BSD/macOS, security (injection, eval, secrets), idempotency, and testing with bats-core. Use when writing, reviewing or fixing shell scripts, Makefile recipes, CI steps, Dockerfile RUN commands, or one-off automation in bash, sh or zsh.
+description: Bash and POSIX shell standard - strict mode, quoting, ShellCheck, shfmt, traps, safe temp files. Use when writing or reviewing shell scripts.
 ---
 
 # Bash and Shell Standard

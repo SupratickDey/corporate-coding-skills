@@ -1,6 +1,6 @@
 ---
 name: ccs-documentation
-description: Documentation standard - README structure, Architecture Decision Records, runbooks, blameless postmortems, API reference, code comments and docstrings per language, changelogs, diagrams as code and docs-as-code workflow, with a consistent plain writing style. Use when writing or updating a README, ADR, runbook, postmortem, design doc, API docs, docstrings, or any engineering documentation.
+description: Documentation standard - READMEs, ADRs, runbooks, postmortems, API docs, changelogs. Use when writing or updating documentation.
 ---
 
 # Documentation

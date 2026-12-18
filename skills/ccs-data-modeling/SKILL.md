@@ -1,6 +1,6 @@
 ---
 name: ccs-data-modeling
-description: Analytical data modelling standard for warehouses and lakehouses - choosing between dimensional (Kimball star schema), Data Vault 2.0, One Big Table and activity schema; declaring the grain; fact table types (transaction, periodic snapshot, accumulating snapshot, factless); dimension design (conformed, role-playing, junk, degenerate, outrigger, bridge, date and time dimensions); surrogate keys; slowly changing dimensions types 0 to 7; additive, semi-additive and non-additive measures; the bus matrix; late-arriving data; and physical design for BigQuery, Snowflake, ClickHouse, Databricks and Redshift. Use when designing or reviewing warehouse schemas, marts, fact and dimension tables, dbt or Dataform mart models, or translating an application (OLTP) schema into an analytical model.
+description: Analytical modelling - star schemas, facts, dimensions, SCDs, Data Vault, grain, conformed dimensions. Use when designing warehouse or lakehouse models.
 ---
 
 # Analytical Data Modelling

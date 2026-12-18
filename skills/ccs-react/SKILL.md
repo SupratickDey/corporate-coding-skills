@@ -1,6 +1,6 @@
 ---
 name: ccs-react
-description: React and Next.js front-end standard - component design, hooks rules, state management choices (local, context, TanStack Query, Zustand, Redux Toolkit), server and client components, data fetching, forms with validation, styling, accessibility (WCAG 2.2 AA), performance and Core Web Vitals, security (XSS, auth tokens), testing with Testing Library and Playwright, and project structure. Use when writing, reviewing or refactoring React components, hooks, Next.js apps, React Native screens, or front-end architecture.
+description: React and Next.js standard - components, hooks, state and data fetching, server components, accessibility, testing. Use when building React UIs.
 ---
 
 # React and Next.js Standard

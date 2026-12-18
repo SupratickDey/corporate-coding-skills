@@ -94,6 +94,7 @@ def collect() -> dict:
             "description": meta.get("description", ""),
             "words": len(all_text.split()),
             "skill_md_lines": skill_md.count("\n") + 1,
+            "body_tokens_est": len(skill_md.split("\n---", 1)[-1]) // 4,
             "reference_files": len(refs),
             "code_examples": len(FENCE.findall(all_text)) // 2,
             "checklist_items": len(CHECKBOX.findall(all_text)),
@@ -111,6 +112,11 @@ def collect() -> dict:
         "reference_files": sum(s["reference_files"] for s in skills),
         "skills_with_checklist_pct": round(100 * sum(s["has_checklist"] for s in skills) / len(skills)),
         "agents_supported": 3,
+        # Estimated at 4 characters per token. The listing and the baseline load on every turn.
+        "listing_tokens_est": sum(len(s["description"]) for s in skills) // 4,
+        "baseline_tokens_est": len((ROOT / "context" / "STANDARDS.md").read_text(encoding="utf-8")) // 4,
+        "avg_body_tokens_est": sum(s["body_tokens_est"] for s in skills) // len(skills),
+        "max_body_tokens_est": max(s["body_tokens_est"] for s in skills),
     }
     by_category = [
         {"category": c, "skills": sum(1 for s in skills if s["category"] == c),
@@ -136,6 +142,11 @@ def update_readme(stats: dict) -> None:
         "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n"
         f"| {t['skills']} | {t['language_and_stack_skills']} | {t['engineering_standard_skills']} | {t['words']:,} | "
         f"{t['code_examples']} | {t['checklist_items']} | {t['rationalizations']} |\n"
+        "\n"
+        "| Context cost (estimated tokens) | Every turn: skill listing | Every turn: AGENTS.md baseline | Per invoked skill: average | Per invoked skill: largest |\n"
+        "| --- | ---: | ---: | ---: | ---: |\n"
+        f"| Measured by `scripts/build_stats.py` | {t['listing_tokens_est']:,} | {t['baseline_tokens_est']:,} | "
+        f"{t['avg_body_tokens_est']:,} | {t['max_body_tokens_est']:,} |\n"
         "<!-- stats:end -->"
     )
     text = readme.read_text(encoding="utf-8")
@@ -173,6 +184,10 @@ def render_html(stats: dict) -> str:
         (str(t["checklist_items"]), "review checklist items"),
         (str(t["rationalizations"]), "excuses with rebuttals"),
         (str(t["agents_supported"]), "agents supported (Claude Code, Codex, Gemini CLI)"),
+        (f'{t["listing_tokens_est"]:,}', "tokens per turn: skill listing (est.)"),
+        (f'{t["baseline_tokens_est"]:,}', "tokens per turn: AGENTS.md baseline (est.)"),
+        (f'{t["avg_body_tokens_est"]:,}', "tokens per invoked skill, average (est.)"),
+        (f'{t["max_body_tokens_est"]:,}', "tokens per invoked skill, largest (est.)"),
     ]
     tiles_html = "".join(f'<div class="tile"><div class="num">{n}</div><div class="cap">{html.escape(c)}</div></div>' for n, c in tiles)
     cat_chart = hbar_svg([(c["category"], c["skills"]) for c in stats["by_category"]])

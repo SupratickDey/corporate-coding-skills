@@ -1,6 +1,6 @@
 ---
 name: ccs-powershell
-description: PowerShell 7+ scripting standard for Windows, Linux and macOS automation - approved Verb-Noun naming, advanced functions with CmdletBinding and parameter validation, strict mode and error handling (ErrorActionPreference, try/catch, terminating errors), pipeline-friendly output objects, modules and manifests, PSScriptAnalyzer and formatting, secrets with SecretManagement, ShouldProcess for -WhatIf and -Confirm, logging, remoting and security (execution policy, code signing, JEA), and testing with Pester. Use when writing, reviewing or fixing PowerShell scripts, modules, Azure or Microsoft 365 automation, Windows administration or PowerShell CI steps.
+description: PowerShell 7+ standard - Verb-Noun advanced functions, strict mode, error handling, PSScriptAnalyzer, Pester. Use when writing or reviewing PowerShell.
 ---
 
 # PowerShell Standard

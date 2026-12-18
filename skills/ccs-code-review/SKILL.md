@@ -1,6 +1,6 @@
 ---
 name: ccs-code-review
-description: Corporate code review standard for reviewers and authors - review order, severity labels, correctness, security, design, test and readability checklists, comment etiquette and approval rules. Use when reviewing a pull request or diff, self-reviewing before opening a PR, or responding to review feedback.
+description: Code review standard - review order, severity labels, checklists, comment etiquette, AI-written code. Use when reviewing code or preparing a change for review.
 ---
 
 # Code Review

@@ -1,6 +1,6 @@
 ---
 name: ccs-genai-engineering
-description: Engineering standard for LLM and generative AI features - model abstraction, prompt management and versioning, structured outputs, RAG pipelines (chunking, embeddings, hybrid retrieval, reranking, citations), agents and tool calling with guardrails, evaluation datasets and regression evals, prompt injection defence, PII handling, cost and latency control, and LLM observability. Use when building or changing anything that calls an LLM, embedding model, vector database, or agent framework (LangChain, LangGraph, LlamaIndex, OpenAI Agents SDK, Claude Agent SDK, ADK).
+description: LLM feature engineering - prompts, structured output, RAG, agents, guardrails, evals, cost and latency. Use when building LLM, RAG or agent features.
 ---
 
 # Generative AI Engineering

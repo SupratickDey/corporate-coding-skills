@@ -1,6 +1,6 @@
 ---
 name: ccs-containers-kubernetes
-description: Containers and Kubernetes standard - secure multi-stage Dockerfiles, minimal and pinned base images, non-root users, image scanning, Kubernetes Deployment best practices (resources, probes, security context, PodDisruptionBudgets, autoscaling), config and secrets, network policies, RBAC, Helm and Kustomize, GitOps, and CIS benchmark alignment. Use when writing or reviewing Dockerfiles, docker-compose, Kubernetes manifests, Helm charts, or deploying to GKE, EKS, AKS or other clusters.
+description: Docker and Kubernetes standard - multi-stage non-root images, resources, probes, security context, Helm. Use for Dockerfiles, manifests or charts.
 ---
 
 # Containers and Kubernetes

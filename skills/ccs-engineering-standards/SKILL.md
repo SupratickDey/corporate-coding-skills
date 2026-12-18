@@ -1,6 +1,6 @@
 ---
 name: ccs-engineering-standards
-description: Baseline corporate engineering standards for any coding task in any language. Use at the start of every code change, bug fix, refactor or review to apply the rules on scope, verification, definition of done, error handling, naming, configuration, secrets and writing style, and to route to the right ccs-* language or workflow skill.
+description: Baseline engineering rules and skill routing for any coding task - scope, verification, security, definition of done. Use at the start of any code change.
 ---
 
 # Corporate Engineering Standards

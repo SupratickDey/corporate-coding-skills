@@ -1,6 +1,6 @@
 ---
 name: ccs-ai-assisted-development
-description: Standard for using LLMs and AI coding agents (Claude Code, Codex, Gemini CLI, Copilot, Cursor) in software development - responsible LLM usage policy (approved tools, data classification, secrets and personal data, IP and licensing, attribution, human ownership), security of agent workflows (prompt injection, tool permissions, MCP servers, sandboxing, destructive commands), context and memory efficiency (instruction files, progressive disclosure, compaction, handoffs), subagent orchestration patterns (explore, plan, implement, review; parallel fan-out; independent verification), and token and cost discipline. Use when working with or configuring AI coding agents, writing AGENTS.md or CLAUDE.md files, delegating to subagents, reviewing AI-generated code, or setting team policy for LLM use.
+description: Responsible use of LLMs and coding agents - approved tools, data classes, prompting, verification, subagents, untrusted input. Use when working with Claude Code, Codex, Gemini CLI or Copilot.
 ---
 
 # AI-Assisted Development

@@ -1,6 +1,6 @@
 ---
 name: ccs-system-design
-description: System design principles and service criticality tiers - Tier 1 (mission critical), Tier 2 (business critical) and Tier 3 (standard) definitions with required SLOs, redundancy, DR, on-call, testing and change controls per tier; classic 3-tier and n-tier architecture; scalability (horizontal scaling, stateless services, sharding, caching, CDNs), availability and consistency trade-offs (CAP, PACELC), capacity planning, back-of-the-envelope estimation, rate limiting, and the design review template. Use when designing a new system or major feature, classifying a service's tier, reviewing an architecture, planning capacity, or preparing a system design document.
+description: System design and service tiers 1 to 3 - SLOs, redundancy, capacity, 3-tier architecture, resilience, design reviews. Use when designing or reviewing a system.
 ---
 
 # System Design and Service Tiers

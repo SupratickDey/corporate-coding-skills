@@ -1,6 +1,6 @@
 ---
 name: ccs-refactoring
-description: Safe refactoring and legacy code standard - when to refactor, characterization tests, small behaviour-preserving steps, the catalogue of core refactorings, code smells, seams for untested code, strangler fig and branch-by-abstraction migrations, and dependency upgrades. Use when restructuring code, cleaning up technical debt, working in untested legacy code, splitting large classes or modules, or migrating frameworks and libraries.
+description: Safe refactoring - characterization tests, small behaviour-preserving steps, smells, seams, legacy code. Use when restructuring code without changing behaviour.
 ---
 
 # Refactoring and Legacy Code

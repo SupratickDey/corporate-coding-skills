@@ -1,6 +1,6 @@
 ---
 name: ccs-observability
-description: Observability standard - structured JSON logging with levels and correlation IDs, OpenTelemetry tracing and metrics, RED and USE methods, metric naming and cardinality rules, SLIs, SLOs and error budgets, actionable alerting, dashboards, health checks and runbooks. Use when adding logs, metrics, traces, alerts or dashboards, instrumenting a new service or endpoint, or preparing a service for production.
+description: Observability standard - OpenTelemetry tracing and metrics, RED and USE, cardinality, SLOs, correlation. Use when instrumenting services.
 ---
 
 # Observability

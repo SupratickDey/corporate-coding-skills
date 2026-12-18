@@ -1,6 +1,6 @@
 ---
 name: ccs-security-testing
-description: Security testing and DevSecOps standard - SAST, SCA, secret scanning, IaC and container scanning, DAST, fuzzing, security unit tests, penetration testing, vulnerability triage with CVSS and SLAs, exception handling, and security tooling per language wired into CI. Use when setting up security scanning, triaging scanner findings or CVEs, writing security tests, preparing for a penetration test, or handling a vulnerability report.
+description: Security testing - SAST, SCA, secrets, IaC and container scans, DAST, fuzzing, CVE triage, pentests. Use when adding scanners or triaging findings.
 ---
 
 # Security Testing and DevSecOps

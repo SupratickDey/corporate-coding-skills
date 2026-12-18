@@ -1,6 +1,6 @@
 ---
 name: ccs-naming-conventions
-description: Single source of truth for naming across the stack - identifiers per language, files and directories, repositories, branches and tags, database objects, API paths and fields, events and topics, environment variables, configuration keys, metrics and log fields, cloud resources, Kubernetes objects and labels, container images, feature flags, and data warehouse layers. Use whenever you name anything new, review names in a PR, or set conventions for a project.
+description: Naming conventions for code, files, repos, branches, databases, APIs, events, cloud resources and metrics. Use when naming anything.
 ---
 
 # Naming Conventions

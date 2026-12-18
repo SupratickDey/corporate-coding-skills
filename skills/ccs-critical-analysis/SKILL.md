@@ -1,6 +1,6 @@
 ---
 name: ccs-critical-analysis
-description: Detailed critical analysis and independent judgement for engineering work - framing problems, separating verified facts from assumptions, generating and challenging alternatives, pre-mortems, and decision records. Use when analysing a requirement, design, bug, incident or trade-off; when evaluating any LLM suggestion (your own earlier output, a subagent, an AI code reviewer, Copilot or ChatGPT output pasted by a user); when someone pushes back or asserts an unverified claim; and when deciding whether to ask the user or consult another model before acting. Covers anti-sycophancy rules, how to disagree with evidence, when and how to ask clarifying questions, and how to brief and reconcile a second-opinion LLM.
+description: Critical analysis - claim ledgers, alternatives, pre-mortems, verifying LLM suggestions, resisting pushback, when to ask. Use for decisions, trade-offs or doubtful suggestions.
 ---
 
 # Critical Analysis

@@ -1,6 +1,6 @@
 ---
 name: ccs-it-standards-compliance
-description: Maps engineering work to recognised IT and security standards - ISO/IEC 27001 and 27002, NIST SSDF (SP 800-218), NIST CSF 2.0, OWASP ASVS and SAMM, SOC 2, PCI DSS 4.0, HIPAA, GDPR and DPDP, SLSA, CIS Benchmarks, ISO/IEC 25010 quality model, WCAG 2.2, ITIL 4 change management and DORA metrics - and lists the evidence engineers must produce. Use when building for regulated clients, preparing for an audit or security questionnaire, defining a secure SDLC, or deciding which controls apply to a project.
+description: Maps engineering to ISO 27001, NIST SSDF and CSF, OWASP ASVS, SOC 2, PCI DSS, HIPAA, GDPR. Use for audits, compliance evidence or secure SDLC.
 ---
 
 # IT Standards and Compliance for Engineers

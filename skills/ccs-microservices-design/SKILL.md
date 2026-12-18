@@ -1,6 +1,6 @@
 ---
 name: ccs-microservices-design
-description: Microservices architecture standard - when to use (and not use) microservices, domain-driven decomposition with bounded contexts, modular monolith first, service boundaries and data ownership, synchronous vs asynchronous communication, API gateway and BFF, service discovery and mesh, resilience patterns (timeouts, retries, circuit breakers, bulkheads), distributed transactions with sagas and outbox, consistency, versioning, observability, security (zero trust, mTLS), deployment independence, and the service template checklist. Use when designing, splitting, merging or reviewing services, or choosing integration patterns between them.
+description: Microservices standard - when to split, bounded contexts, data ownership, sagas, resilience patterns, contracts. Use for service boundaries or distributed design.
 ---
 
 # Microservices Design

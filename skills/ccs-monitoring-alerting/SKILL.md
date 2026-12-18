@@ -1,6 +1,6 @@
 ---
 name: ccs-monitoring-alerting
-description: Monitoring and alerting standard - what to monitor for each component type (HTTP and gRPC services, workers and consumers, batch jobs, databases, caches, queues, Kubernetes, VMs, frontends, data pipelines, LLM features, certificates and external dependencies), golden signals, SLO burn-rate alerts, a ready alert catalog with thresholds and severities, synthetic and real-user monitoring, dashboards, on-call routing, alert hygiene and runbooks. Use when setting up monitoring for a new service, adding or tuning alerts, building dashboards, preparing for on-call, or reviewing alert noise after incidents.
+description: Monitoring standard - what to monitor per component, symptom-based alerts, SLO burn rates, dashboards, on-call runbooks. Use when adding alerts or dashboards.
 ---
 
 # Monitoring and Alerting

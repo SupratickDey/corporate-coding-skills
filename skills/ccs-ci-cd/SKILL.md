@@ -1,6 +1,6 @@
 ---
 name: ccs-ci-cd
-description: CI/CD standard - pipeline stages and quality gates, build once and promote, caching, secrets and OIDC in pipelines, supply-chain hardening (pinned actions, SBOM, signing, SLSA provenance), deployment strategies (rolling, blue-green, canary), database migrations in pipelines, rollback, environment promotion and change management, with examples for GitHub Actions, GitLab CI, Jenkins and Azure Pipelines. Use when creating or modifying build, test, release or deployment pipelines, or diagnosing slow or flaky CI.
+description: CI/CD standard - pipeline gates, build once and promote, OIDC secrets, pinned actions, SBOM, deployment strategies. Use when building or changing pipelines or deployments.
 ---
 
 # CI/CD

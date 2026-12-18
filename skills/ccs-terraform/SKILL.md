@@ -1,6 +1,6 @@
 ---
 name: ccs-terraform
-description: Terraform and OpenTofu infrastructure-as-code standard - repository and module structure, environments, remote state with locking and encryption, provider and module version pinning, naming and tagging, variables with types and validation, outputs, for_each over count, data sources, secrets handling, least-privilege IAM, plan review and CI/CD (fmt, validate, tflint, Checkov/Trivy, plan on PR, apply on merge), drift detection, import and moved blocks, state operations safety, policy as code, and testing with terraform test and Terratest. Use when writing, reviewing or refactoring Terraform/OpenTofu code, modules, pipelines, or performing state operations for GCP, AWS, Azure or other providers.
+description: Terraform and OpenTofu standard - modules, remote state, version pinning, plans in CI, policy, drift. Use when writing or reviewing infrastructure as code.
 ---
 
 # Terraform and OpenTofu Standard

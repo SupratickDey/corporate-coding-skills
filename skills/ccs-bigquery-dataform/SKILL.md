@@ -1,6 +1,6 @@
 ---
 name: ccs-bigquery-dataform
-description: Google BigQuery and Dataform standard - dataset and project layout, partitioning and clustering, cost control (bytes scanned, dry runs, reservations, editions), query best practices, MERGE and incremental patterns, scripting and stored procedures, BigQuery ML and remote functions, security (IAM, authorized views, row-level and column-level security with policy tags, CMEK, VPC-SC), Dataform repository structure, SQLX configs, incremental tables, assertions, unit tests, workflow configurations, environments and release management. Use when writing or reviewing BigQuery SQL, designing BigQuery tables or datasets, building or reviewing Dataform pipelines, or optimizing BigQuery cost and performance.
+description: BigQuery and Dataform standard - partitioning, clustering, cost control, SQLX models, assertions, incremental tables. Use for BigQuery SQL, datasets or Dataform pipelines.
 ---
 
 # BigQuery and Dataform Standard

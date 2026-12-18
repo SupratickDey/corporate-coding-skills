@@ -1,6 +1,6 @@
 ---
 name: ccs-php
-description: PHP coding standard (8.3+) - Composer, PSR-1, PSR-4 autoloading and PER Coding Style (PSR-12 successor), PHP-CS-Fixer or PHP_CodeSniffer, PHPStan or Psalm at high levels, strict types, typed properties, enums and readonly classes, exceptions, dependency injection, Laravel and Symfony conventions, database access with PDO, Eloquent and Doctrine pitfalls, security (SQL injection, XSS, CSRF, file uploads, sessions), testing with PHPUnit or Pest, and performance with OPcache. Use when writing, reviewing, refactoring or setting up PHP code, Laravel or Symfony applications, WordPress plugins or PHP CI.
+description: PHP 8.3+ standard - Composer, PSR-4, PER style, PHPStan, strict types, Laravel and Symfony practice. Use when writing or reviewing PHP.
 ---
 
 # PHP Standard

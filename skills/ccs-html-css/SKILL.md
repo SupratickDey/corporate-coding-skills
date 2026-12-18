@@ -1,6 +1,6 @@
 ---
 name: ccs-html-css
-description: HTML and CSS standard - semantic HTML5 structure, accessibility to WCAG 2.2 AA, forms, responsive layout with Flexbox and Grid, mobile-first design, design tokens and CSS custom properties, naming (BEM or utility-first with Tailwind), CSS modules, specificity control, modern CSS features, performance, SEO and meta tags, and browser support. Use when writing or reviewing HTML templates, CSS, Sass, Tailwind, email templates or static pages, or fixing accessibility and layout problems.
+description: HTML and CSS standard - semantic markup, WCAG 2.2 AA, forms, responsive layout, design tokens. Use when writing markup or styles.
 ---
 
 # HTML and CSS Standard

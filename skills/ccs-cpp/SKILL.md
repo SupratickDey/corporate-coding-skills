@@ -1,6 +1,6 @@
 ---
 name: ccs-cpp
-description: Modern C++ coding standard (C++20/23) per C++ Core Guidelines - CMake and package managers (vcpkg, Conan), compiler warnings and hardening, clang-format and clang-tidy, naming, RAII and smart pointers, ownership and lifetimes, value semantics and move, const correctness, error handling with exceptions or std::expected, templates and concepts, ranges, concurrency with std::jthread and atomics, undefined behaviour avoidance, sanitizers, testing with GoogleTest or Catch2, and performance. Use when writing, reviewing, refactoring or setting up C++ code, libraries, game or engine code, high-performance services or C++ CI.
+description: Modern C++20/23 standard per Core Guidelines - CMake, RAII, ownership, warnings, sanitizers, clang-tidy. Use when writing or reviewing C++.
 ---
 
 # C++ Standard

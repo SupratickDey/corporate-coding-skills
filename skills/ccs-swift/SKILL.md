@@ -11,11 +11,12 @@ Safe, expressive Swift following the Swift API Design Guidelines. Clarity at the
 
 | Concern | Standard |
 | --- | --- |
-| Version | Latest stable Swift and Xcode; Swift 6 language mode with complete strict concurrency checking for new code |
+| Version | Latest stable Swift (6.4 released 2026-09-15) and Xcode; Swift 6 language mode with complete strict concurrency checking for new code; App Store uploads need Xcode 26+ with the OS 26 SDKs |
 | Packages | Swift Package Manager (modularize features into local packages); `Package.resolved` committed |
 | Format | swift-format or SwiftFormat with a committed config |
-| Lint | SwiftLint (including `force_unwrapping`, `force_try`, `implicitly_unwrapped_optional` as errors) |
+| Lint | SwiftLint with `force_unwrapping` (opt-in, not enabled by default: list it under `opt_in_rules`), `force_try` and `implicitly_unwrapped_optional` as errors |
 | Tests | Swift Testing (`@Test`, `#expect`) for new tests; XCTest for UI tests and legacy; snapshot tests where valuable |
+| SBOM | SwiftPM can generate SPDX or CycloneDX SBOMs (Swift 6.4); attach one to release builds |
 | CI | `xcodebuild test` or `swift test`, with treat-warnings-as-errors |
 
 ## Naming (API Design Guidelines)
@@ -49,6 +50,7 @@ Safe, expressive Swift following the Swift API Design Guidelines. Clarity at the
 - Structured concurrency: `async let` and `TaskGroup`; avoid unstructured `Task {}` except at UI entry points; store and cancel long-running tasks.
 - `@MainActor` for UI state and view models; actors to protect mutable shared state.
 - Types crossing concurrency domains are `Sendable`; fix strict concurrency warnings instead of using `@unchecked Sendable` (allowed only with a documented reason and internal synchronization).
+- Swift 6.2+: for app and script targets enable default `MainActor` isolation; mark work that must leave the actor `@concurrent`; do not add `nonisolated` to dodge diagnostics.
 - Respect cancellation (`try Task.checkCancellation()`), set timeouts on network requests.
 
 ```swift

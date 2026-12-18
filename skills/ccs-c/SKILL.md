@@ -5,7 +5,7 @@ description: C11/C17/C23 standard - CMake, warnings, clang-tidy, memory ownershi
 
 # C Standard
 
-C gives full control and no safety net. Every rule here exists to prevent memory corruption, undefined behaviour and security vulnerabilities. SEI CERT C is the baseline; MISRA C:2023 applies to safety-critical embedded projects.
+C gives full control and no safety net. Every rule here exists to prevent memory corruption, undefined behaviour and security vulnerabilities. SEI CERT C is the baseline; MISRA C (2023 edition, or 2025 where the project mandates it) applies to safety-critical embedded projects.
 
 ## Toolchain baseline
 
@@ -15,7 +15,7 @@ C gives full control and no safety net. Every rule here exists to prevent memory
 | Build | CMake (3.25+) or Meson; out-of-source builds; `compile_commands.json` exported |
 | Compilers | GCC and Clang both in CI where possible |
 | Warnings | `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wnull-dereference -Wdouble-promotion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Werror` |
-| Hardening | `-D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection -fPIE -pie -Wl,-z,relro,-z,now`; `-fcf-protection` on x86 |
+| Hardening | `-D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection -fPIE -pie -Wl,-z,relro,-z,now`; `-fcf-protection` on x86; `-ftrivial-auto-var-init=zero` and `-fstrict-flex-arrays=3` (GCC 13+, Clang 16+) |
 | Format | clang-format with a checked-in `.clang-format` |
 | Static analysis | clang-tidy (cert-*, bugprone-*, clang-analyzer-*), cppcheck, CodeQL or Coverity for critical code |
 | Dynamic analysis | AddressSanitizer, UndefinedBehaviorSanitizer, MemorySanitizer (Clang), ThreadSanitizer, Valgrind |
@@ -24,7 +24,7 @@ C gives full control and no safety net. Every rule here exists to prevent memory
 
 ## Naming and layout
 
-- Functions and variables `snake_case`; types `snake_case_t` is reserved by POSIX, so use `snake_case` struct tags with typedefs like `invoice` or a project prefix; macros and constants `UPPER_SNAKE_CASE`.
+- Functions and variables `snake_case`; do not name types with a bare `_t` suffix (POSIX reserves it), so use a project prefix (`acme_invoice`) for typedefs and struct tags; macros and constants `UPPER_SNAKE_CASE`.
 - Prefix all public symbols with the library name (`acme_buffer_append`) to avoid collisions; `static` for everything file-local.
 - One header per module with include guards (`#ifndef ACME_BUFFER_H`) or `#pragma once` if all toolchains support it.
 - Headers declare the minimal public interface; implementation details stay in `.c` files (opaque structs: `typedef struct acme_buffer acme_buffer;`).
@@ -81,7 +81,7 @@ cleanup:
 ## Integer safety
 
 - Use fixed-width types (`uint32_t`, `int64_t`) for data formats; `size_t` for sizes and indexes.
-- Check for overflow before arithmetic on untrusted values (`if (a > SIZE_MAX - b)`), or use `__builtin_add_overflow`/C23 `ckd_add`.
+- Check for overflow before arithmetic on untrusted values (`if (a > SIZE_MAX - b)`), or use `__builtin_add_overflow`/C23 `ckd_add` from `<stdckdint.h>` (absent in GCC 13; check the toolchain).
 - Beware of signed/unsigned comparisons and implicit conversions (enable `-Wconversion`).
 - Never shift by negative amounts or by the type width or more.
 - Signed overflow is undefined behaviour; do not rely on wraparound.

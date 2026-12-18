@@ -12,7 +12,7 @@ Safe, explicit, idiomatic Rust. The Rust API Guidelines, the Rust Book and Clipp
 | Concern | Standard |
 | --- | --- |
 | Toolchain | Stable, pinned in `rust-toolchain.toml` with `rustfmt` and `clippy` components; MSRV declared via `rust-version` in `Cargo.toml` for libraries |
-| Edition | Latest (2024) for new crates |
+| Edition | 2024 (needs Rust 1.85+) for new crates; set `resolver = "3"` in a virtual workspace root, which has no `[package]` to infer it from |
 | Format | `cargo fmt --check` |
 | Lint | `cargo clippy --all-targets --all-features -- -D warnings`; enable `clippy::pedantic` selectively for libraries; workspace `[lints]` table |
 | Tests | `cargo test` (or `cargo nextest`), doc tests, `proptest`, `insta` snapshots |
@@ -127,7 +127,7 @@ pub async fn request_refund(repo: &impl OrderRepo, clock: &impl Clock, tenant: &
 
 - `cargo audit` and `cargo deny` gates; minimize dependencies and features (`default-features = false`).
 - Validate all external input (serde with `deny_unknown_fields` where strict); bound sizes when deserializing.
-- Use vetted crypto crates (`ring`, `rustls`, RustCrypto) and `rand::rng()` (a CSPRNG) or `getrandom::fill` for secrets; constant-time comparisons with `subtle`.
+- Use vetted crypto crates (`ring`, `rustls`, RustCrypto). For secrets and keys use `getrandom::fill` or `rand::rngs::SysRng`, not `rand::rng()`: `ThreadRng` is designed to be cryptographic but the rand docs give no fitness guarantee and it is not reseeded after a fork or VM restore; constant-time comparisons with `subtle`.
 - Avoid integer overflow surprises: use `checked_*`/`saturating_*` for untrusted arithmetic; enable `overflow-checks` in release for safety-critical code.
 
 ## Review checklist

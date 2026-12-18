@@ -1,6 +1,6 @@
 ---
 name: ccs-php
-description: PHP 8.3+ standard - Composer, PSR-4, PER style, PHPStan, strict types, Laravel and Symfony practice. Use when writing or reviewing PHP.
+description: PHP 8.4+ standard - Composer, PSR-4, PER style, PHPStan, strict types, Laravel and Symfony practice. Use when writing or reviewing PHP.
 ---
 
 # PHP Standard
@@ -11,13 +11,13 @@ Modern, strictly typed PHP. PHP-FIG standards (PSR-1, PSR-4, PER Coding Style) a
 
 | Concern | Standard |
 | --- | --- |
-| Version | PHP 8.3+ (supported versions only); `"php": "^8.3"` in `composer.json` |
+| Version | PHP 8.4+ for new projects (8.5 is current); 8.3 only for existing code and only until its security support ends 2027-12-31; 8.2 ends 2026-12-31; `"php": "^8.4"` in `composer.json` |
 | Dependencies | Composer with `composer.lock` committed; `composer install --no-dev --classmap-authoritative` for production |
 | Autoload | PSR-4 (`"App\\": "src/"`) |
-| Style | PER Coding Style 2.0 via PHP-CS-Fixer or PHP_CodeSniffer |
-| Static analysis | PHPStan level 8+ (or max) or Psalm level 1 to 2, with framework extensions (Larastan, phpstan-symfony); baseline legacy issues |
+| Style | PER Coding Style (3.1 is current) via PHP-CS-Fixer or PHP_CodeSniffer |
+| Static analysis | PHPStan level 8+ (`max` is level 10 and moves up on upgrade) or Psalm level 1 to 2, with framework extensions (Larastan, phpstan-symfony); baseline legacy issues |
 | Refactoring | Rector for automated upgrades |
-| Tests | PHPUnit 11+ or Pest; Infection for mutation testing on critical code |
+| Tests | PHPUnit 12+ (13 needs PHP 8.4; 11 is out of bugfix support) or Pest; Infection for mutation testing on critical code |
 | Security | `composer audit`, Psalm taint analysis or Semgrep |
 
 ## Code style essentials

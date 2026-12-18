@@ -80,7 +80,7 @@ async fn main() -> anyhow::Result<()> {
 
     let app = axum::Router::new()
         .route("/v1/orders/{order_id}/refunds", axum::routing::post(create_refund))
-        .layer(tower_http::timeout::TimeoutLayer::new(std::time::Duration::from_secs(15)))
+        .layer(tower_http::timeout::TimeoutLayer::with_status_code(axum::http::StatusCode::REQUEST_TIMEOUT, std::time::Duration::from_secs(15)))
         .layer(tower_http::trace::TraceLayer::new_for_http())
         .with_state(AppState::new(pool));
 

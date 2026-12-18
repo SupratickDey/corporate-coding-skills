@@ -11,7 +11,7 @@ Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Gu
 
 | Concern | Standard |
 | --- | --- |
-| Version | Ruby 3.3+ (YJIT enabled in production); `.ruby-version` committed |
+| Version | Ruby 3.4+ (4.0 is current; 3.3 is legacy maintenance, EOL 2027-03-31, 3.2 is EOL); YJIT enabled in production; `.ruby-version` committed |
 | Dependencies | Bundler with `Gemfile.lock` committed; pessimistic constraints (`~>`) |
 | Style and lint | RuboCop with `rubocop-rails`, `rubocop-rspec`, `rubocop-performance`; `standard` is an acceptable preset |
 | Types | Sorbet (`typed: strict` for new files) or RBS + Steep, where the team adopts typing |
@@ -39,6 +39,7 @@ Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Gu
 
 ## Rails conventions
 
+- Run a Rails series still inside the maintenance policy (bug fixes 1 year, security fixes 2 years after the first release of the series); upgrade before it lapses.
 - **Skinny controllers**: authenticate, authorize, permit params, call a service or model method, render.
 - **Strong parameters** always (`params.require(:invoice).permit(:due_date, :notes)`); never `permit!`.
 - **Authorization** with Pundit or Action Policy for object-level checks; scope queries by current user or tenant (`current_account.invoices.find(params[:id])`).
@@ -72,9 +73,9 @@ Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Gu
 - Brakeman clean in CI; `bundler-audit` for gem advisories.
 - ERB auto-escapes; avoid `html_safe`/`raw` on user content; use `sanitize` with an allow-list.
 - CSRF protection on (`protect_from_forgery`); secure session cookies; Content Security Policy configured.
-- Avoid `send`/`public_send`/`constantize` with user input; avoid `Marshal.load` and `YAML.load` on untrusted data (use `YAML.safe_load`).
+- Avoid `send`/`public_send`/`constantize` with user input; avoid `Marshal.load` and `YAML.unsafe_load` on untrusted data (Psych 4+ `load` is safe by default and raises `Psych::DisallowedClass`, but pass an explicit `permitted_classes` to `YAML.safe_load`).
 - Shell out with argument arrays (`system("convert", input, output)`) or Open3; never interpolated strings.
-- Rate limiting with Rack::Attack or Rails 7.2+ `rate_limit`.
+- Rate limiting with Rack::Attack or Rails 8+ `rate_limit to: 10, within: 3.minutes, only: :create` (documented for 8.1; defaults to per IP, answers 429).
 
 ## Testing
 
@@ -97,7 +98,7 @@ Expressive, conventional Ruby. The community Ruby Style Guide and Rails Style Gu
 - [ ] No N+1 (Bullet/strict_loading); batch processing for large sets.
 - [ ] Validations backed by DB constraints; migrations safe for zero downtime.
 - [ ] Business logic in services, not callbacks with side effects.
-- [ ] No unsafe `html_safe`, `constantize`, `YAML.load` or interpolated SQL/shell.
+- [ ] No unsafe `html_safe`, `constantize`, `YAML.unsafe_load` or interpolated SQL/shell.
 
 ## Common rationalizations
 

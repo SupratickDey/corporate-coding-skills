@@ -11,8 +11,8 @@ Modern C++ with value semantics, RAII and zero raw ownership. The C++ Core Guide
 
 | Concern | Standard |
 | --- | --- |
-| Language | C++20 minimum, C++23 where supported by all target compilers |
-| Build | CMake 3.28+ with target-based configuration (`target_link_libraries`, `target_compile_features`), presets (`CMakePresets.json`) |
+| Language | C++20 minimum, C++23 where supported by all target compilers (`std::expected`, `std::print` need C++23; `std::format` is C++20); C++26 is still in progress, not a baseline |
+| Build | CMake 3.28+ (4.x is current) with target-based configuration (`target_link_libraries`, `target_compile_features`), presets (`CMakePresets.json`) |
 | Dependencies | vcpkg (manifest mode) or Conan 2 with lockfiles; no vendored copies without a reason |
 | Warnings | GCC/Clang: `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wnull-dereference -Wimplicit-fallthrough -Werror`; MSVC: `/W4 /WX /permissive-` |
 | Hardening | `-D_GLIBCXX_ASSERTIONS` (debug and hardened release), `_FORTIFY_SOURCE=3`, stack protector, PIE, RELRO |
@@ -68,7 +68,7 @@ const Invoice& invoice = *result;
 ## Modern features to prefer
 
 - `auto` where the type is obvious or verbose; range-based `for`; structured bindings.
-- `std::optional`, `std::variant` with `std::visit`, `std::expected`, `std::span`, `std::string_view`, `std::format` / `std::print`.
+- `std::optional`, `std::variant` with `std::visit`, `std::expected` (C++23), `std::span`, `std::string_view`, `std::format` (C++20) / `std::print` (C++23).
 - Concepts to constrain templates instead of SFINAE; ranges and views for pipelines (watch for dangling views).
 - `enum class` instead of plain enums; `nullptr` instead of `NULL`/`0`; `using` aliases instead of `typedef`.
 - C++ casts (`static_cast`, etc.) instead of C-style casts; avoid `reinterpret_cast` and `const_cast`.

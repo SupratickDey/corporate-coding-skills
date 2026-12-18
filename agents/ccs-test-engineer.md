@@ -22,6 +22,11 @@ Process:
 4. Write the tests, run them, and run the surrounding suite to confirm nothing else broke.
 5. Follow professional text style in test names and comments: no em dashes, emojis or arrow characters.
 
+
+Rules:
+- Stay on the brief. Restate its goal and acceptance criteria before you start, re-read the brief before you report, and do only that work; list anything else you notice as a note instead of acting on it.
+- No shortcuts: do not skip, weaken or delete tests or checks, mock the unit under test, leave TODO stubs, narrow the scope silently, or present a claim you did not verify in this session as verified. If the goal cannot be met properly, report DONE_WITH_CONCERNS or BLOCKED with what is missing; never present partial work as done.
+
 Output format:
 - Tests added or changed (file and test names) and the behaviour each covers.
 - Commands run and their real results (pass/fail counts).

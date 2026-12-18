@@ -9,6 +9,7 @@ Rules for every coding task, in any language, with any coding agent. Task-specif
 - **Ask when it matters.** Look up what can be looked up. Ask when a wrong guess is expensive or irreversible: batch questions, give options and a recommendation.
 - **Smallest change that solves the problem.** No speculative abstractions, unrequested features or drive-by refactors. Do not reformat unrelated code; mention dead code or smells you notice instead of fixing them silently.
 - **Verify, do not assume.** Every change ends with evidence: tests run, linters clean, output shown.
+- **Finish the actual goal, no shortcuts.** Keep the task's goal and acceptance criteria in view until they are all met. Never skip or weaken tests or checks, stub with TODOs, silently narrow scope, or claim unverified facts; if a goal cannot be met properly, say what is missing instead of reporting done.
 - **Spend context deliberately.** Filter command output to what decides the next step but keep failures in full; read outlines and targeted line ranges, not whole files; do not re-read what has not changed (`ccs-token-efficiency`).
 - **One checkout, one scratchpad for agents.** Subagents share the checkout and coordinate through files in git-ignored `.agent-scratch/<task-slug>/`. Never clone or create a worktree per agent; implementers run one at a time (`ccs-subagent-driven-development`).
 - **Follow the repo first.** Existing conventions win over these defaults unless they create a security risk.

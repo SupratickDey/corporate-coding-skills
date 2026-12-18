@@ -304,7 +304,7 @@ The skills distil public standards and the practices of widely used open skill l
 
 - **Skill design**: Anthropic Agent Skills, obra/superpowers, Andrej Karpathy-inspired coding guidelines, addyosmani/agent-skills, mattpocock/skills, trailofbits/skills.
 - **Language style**: PEP 8, Effective Go, Google style guides, Uber Go style guide, Rust API Guidelines, C++ Core Guidelines, SEI CERT C, Effective Java, Kotlin and Swift API design guidelines, PHP-FIG, Ruby and Rails style guides, Effective Dart, tidyverse style guide.
-- **Security and compliance**: OWASP Top 10, API Security Top 10, Top 10 for LLM Applications, ASVS, SAMM, NIST SP 800-218 (SSDF), NIST CSF 2.0, ISO/IEC 27001 and 27002, SOC 2, PCI DSS 4.0, SLSA, CIS Benchmarks, GDPR, DPDP Act 2023, CCPA, HIPAA.
+- **Security and compliance**: OWASP Top 10, API Security Top 10, Top 10 for LLM Applications, ASVS, SAMM, NIST SP 800-218 (SSDF), NIST CSF 2.0, ISO/IEC 27001 and 27002, SOC 2, PCI DSS 4.0.1, SLSA, CIS Benchmarks, GDPR, DPDP Act 2023, CCPA, HIPAA.
 - **Engineering practice**: Conventional Commits, Semantic Versioning, Keep a Changelog, RFC 9457, Google AIP, CloudEvents, OpenTelemetry, Google SRE, the AWS, Google Cloud and Azure Well-Architected frameworks, Twelve-Factor App, ISO/IEC 25010, ISO/IEC/IEEE 29119, WCAG 2.2, ITIL 4, DORA.
 
 ## Releases

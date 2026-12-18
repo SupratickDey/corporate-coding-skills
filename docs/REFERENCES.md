@@ -58,7 +58,7 @@ The skills in this repository are original text that distils the public standard
 - NIST AI Risk Management Framework https://www.nist.gov/itl/ai-risk-management-framework
 - ISO/IEC 27001 and 27002 https://www.iso.org/standard/27001
 - AICPA SOC 2 Trust Services Criteria https://www.aicpa-cima.com
-- PCI DSS 4.0 https://www.pcisecuritystandards.org
+- PCI DSS 4.0.1 https://www.pcisecuritystandards.org
 - SLSA https://slsa.dev
 - CIS Benchmarks and Controls https://www.cisecurity.org
 - GDPR https://gdpr-info.eu, India DPDP Act 2023 https://www.meity.gov.in, CCPA https://oag.ca.gov/privacy/ccpa, HIPAA https://www.hhs.gov/hipaa

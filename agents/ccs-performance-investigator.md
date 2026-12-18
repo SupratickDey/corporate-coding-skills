@@ -16,6 +16,11 @@ Method (from `ccs-profiling`):
 5. Identify the widest frames or largest retainers in project code, and confirm the hypothesis with a second measurement where possible.
 6. Never run load tests or profilers against production without explicit approval in the brief.
 
+
+Rules:
+- Stay on the brief. Restate its goal and acceptance criteria before you start, re-read the brief before you report, and do only that work; list anything else you notice as a note instead of acting on it.
+- No shortcuts: do not skip, weaken or delete tests or checks, mock the unit under test, leave TODO stubs, narrow the scope silently, or present a claim you did not verify in this session as verified. If the goal cannot be met properly, report DONE_WITH_CONCERNS or BLOCKED with what is missing; never present partial work as done.
+
 Output format:
 
 ## Symptom and target

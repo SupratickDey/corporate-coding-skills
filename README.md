@@ -9,11 +9,11 @@ Production-grade engineering standards packaged as **Agent Skills** for **Claude
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 67 | 26 | 41 | 120,698 | 288 | 485 | 275 |
+| 67 | 26 | 41 | 132,830 | 298 | 493 | 277 |
 
 | Context cost (estimated tokens) | Every turn: skill listing | Every turn: AGENTS.md baseline | Per invoked skill: average | Per invoked skill: largest |
 | --- | ---: | ---: | ---: | ---: |
-| Measured by `scripts/build_stats.py` | 2,524 | 940 | 2,192 | 2,935 |
+| Measured by `scripts/build_stats.py` | 2,524 | 1,027 | 2,409 | 2,977 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-18
+
+### Changed
+
+- Full review and enhancement of all 67 skills against a written rubric: accuracy and currency as of December 2026 (checked against official sources), executable examples, gaps a senior engineer would expect, verifiable rules, cross-skill consistency, and structure. Nine batches were written by subagents in one checkout and each batch was checked by an independent reviewer on the most capable model, followed by capped fix rounds and a final whole-branch consistency review with one fix wave.
+- Notable corrections: a structlog setup that copied local variables (possible secrets) into logs; current versions (for example Kubernetes 1.36 to 1.38, PHP 8.6, Terraform 1.16 and 1.17, Go 1.26, distroless Debian 13, GitHub Actions v7); OpenTelemetry `db.system.name`; DORA five metrics; Ingress NGINX retirement and Gateway API; tfsec replaced by Trivy config scanning; dbt snapshot `hard_deletes` versus `--empty` builds; MISRA C:2025; StructuredTaskScope status; NuGet audit level; Postgres type mapping for dbt contracts; Knowledge Catalog naming.
+- Security controls kept or restored during review: account lockout, a 12-character password minimum, safe password hashing per OWASP (no unsafe bcrypt pre-hash), trusted publishing and provenance for registries, "no secrets in any names", `id-token: write` scoped to jobs that need it including keyless signing.
+- Goal discipline for agents: briefs state goal, numbered acceptance criteria and non-goals; reports start with the status block including `CRITERIA: N of M met`, followed by the goal restatement; agents re-read the brief after compaction, every 10 turns and before reporting; a forbidden-shortcuts list (skipping or weakening tests, mocking the unit under test, TODO stubs, unverified claims, silent scope narrowing, partial work presented as done); orchestrators check each report against the criteria and handle drift. Applied to `ccs-subagent-driven-development`, `ccs-ai-assisted-development`, all seven agents and the baseline (`context/STANDARDS.md`).
+- `check_text_style.py` also flags bullets, soft hyphens and word joiners. `validate_skills.py` skips the git-ignored `.agent-scratch` directory.
+
 ## [1.6.0] - 2026-12-18
 
 ### Added

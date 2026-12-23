@@ -10,6 +10,7 @@ Checks:
   * every `references/...` path mentioned in SKILL.md exists
   * every `ccs-*` skill referenced in any markdown file exists
   * no em dashes, en dashes, arrows, emojis, smart quotes or invisible characters in any text file
+    (four proof operators are allowed inside Rattle and AnTT code only)
   * JSON manifests parse and agree on versions
 
 Exit code 0 when everything passes, 1 otherwise.
@@ -44,6 +45,11 @@ BANNED_CHARS = re.compile(
     "\u2600-\u27bf"           # misc symbols and dingbats
     "]"
 )
+# Rattle contracts and AnTT proofs have no ASCII spelling for these operators, so they are allowed as code
+# only: in .antt and .rt files and inside ```antt or ```rattle fences. Prose stays under the full ban.
+PROOF_OPERATORS = str.maketrans("", "", "\u2190\u2192\u2194\u21a6")
+PROOF_SUFFIXES = {".antt", ".rt"}
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".zip", ".pdf", ".woff", ".woff2"}
 MAX_LINES = 500
 # Token budgets (characters; roughly 4 characters per token). Claude Code keeps the skill listing
@@ -54,6 +60,21 @@ MAX_LISTING_CHARS = 14_000          # sum of all skill descriptions
 MAX_BODY_CHARS = 12_000             # SKILL.md after the frontmatter, loaded whole when invoked
 MAX_BASELINE_CHARS = 5_000          # context/STANDARDS.md, shipped as AGENTS.md and loaded every turn
 MAX_AGENT_DESCRIPTION = 300
+
+
+def proof_code_lines(lines: list[str]) -> set[int]:
+    """Indexes of lines inside closed Markdown fences whose info string is exactly antt or rattle."""
+    inside, start, marker, is_proof = set(), None, "", False
+    for index, line in enumerate(lines):
+        fence = FENCE_RE.match(line)
+        if start is None:
+            if fence and not (fence[1][0] == "`" and "`" in fence[2]):
+                start, marker, is_proof = index, fence[1], fence[2].strip() in ("antt", "rattle")
+        elif fence and fence[1][0] == marker[0] and len(fence[1]) >= len(marker) and not fence[2].strip():
+            if is_proof:
+                inside.update(range(start + 1, index))
+            start = None
+    return inside
 
 
 def parse_frontmatter(text: str) -> dict | None:
@@ -135,7 +156,11 @@ def main() -> int:
             continue
         rel = path.relative_to(ROOT)
         text = text[1:] if text.startswith("\ufeff") else text  # a BOM at the very start is allowed
-        for lineno, line in enumerate(text.splitlines(), start=1):
+        lines = text.splitlines()
+        proof_lines = proof_code_lines(lines) if path.suffix == ".md" else set()
+        for lineno, line in enumerate(lines, start=1):
+            if lineno - 1 in proof_lines or path.suffix in PROOF_SUFFIXES:
+                line = line.translate(PROOF_OPERATORS)
             match = BANNED_CHARS.search(line)
             if match:
                 errors.append(f"{rel}:{lineno}: banned character U+{ord(match.group()):04X}")

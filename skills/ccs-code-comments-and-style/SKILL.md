@@ -22,7 +22,7 @@ These rules are absolute. They apply to every file in the repository: source cod
 | Em dash | U+2014 | A hyphen with spaces ( - ), a comma, a colon, parentheses, or a new sentence |
 | En dash | U+2013 | A hyphen (`2024-2026`, `pages 4-9`) or the word "to" |
 | Emojis and pictographs | U+1F300 to U+1FAFF, U+2600 to U+27BF and related | Plain words ("Warning:", "Done", "Note:") |
-| Arrow characters | U+2190 to U+21FF and arrow blocks | "to", "then", "returns", "maps to", or ASCII `->` only where a language's syntax requires it |
+| Arrow characters | U+2190 to U+21FF and arrow blocks | "to", "then", "returns", "maps to", or ASCII `->` only where a language's syntax requires it. The script allows four arrow operators in Rattle and AnTT code, which has no ASCII form |
 | Smart quotes | U+2018, U+2019, U+201C, U+201D | Straight quotes `'` and `"` |
 | Ellipsis character | U+2026 | Three periods `...` |
 | Non-breaking, zero-width and soft-hyphen characters | U+00A0, U+00AD, U+200B to U+200D, U+2060, U+FEFF (except a required BOM) | Normal spaces; remove invisible characters |
@@ -159,7 +159,7 @@ AI assistants commonly produce em dashes, emojis, decorative headings, enthusias
 ## Verification checklist
 
 - [ ] `check_text_style.py` passes on all changed files and the commit message.
-- [ ] No em dashes, en dashes, emojis, arrows, smart quotes or invisible characters anywhere in the diff.
+- [ ] No em dashes, en dashes, emojis, arrows, smart quotes or invisible characters anywhere in the diff, except arrow operators in Rattle and AnTT code.
 - [ ] Comments explain why; no narration, history, jokes or commented-out code.
 - [ ] Public APIs have complete doc comments.
 - [ ] TODO, FIXME and WORKAROUND markers reference work items.

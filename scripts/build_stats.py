@@ -54,7 +54,7 @@ CATEGORIES: dict[str, list[str]] = {
     "Languages and frameworks": [
         "ccs-python", "ccs-javascript-typescript", "ccs-react", "ccs-html-css", "ccs-java", "ccs-kotlin",
         "ccs-csharp", "ccs-go", "ccs-rust", "ccs-c", "ccs-cpp", "ccs-php", "ccs-ruby", "ccs-swift",
-        "ccs-dart-flutter", "ccs-scala", "ccs-elixir", "ccs-r",
+        "ccs-dart-flutter", "ccs-scala", "ccs-elixir", "ccs-r", "ccs-rattle", "ccs-antt",
     ],
     "Scripting and infrastructure as code": ["ccs-bash", "ccs-powershell", "ccs-terraform"],
 }

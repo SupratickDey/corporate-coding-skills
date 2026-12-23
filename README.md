@@ -1,19 +1,19 @@
 # Corporate Coding Skills
 
-Production-grade engineering standards packaged as **Agent Skills** for **Claude Code**, **OpenAI Codex** and **Gemini CLI**. One library covers the full software lifecycle (planning, testing, debugging, review, security, compliance, architecture, delivery and operations) and 26 languages and data platforms. It turns a coding agent into an engineer that follows your organisation's rules by default.
+Production-grade engineering standards packaged as **Agent Skills** for **Claude Code**, **OpenAI Codex** and **Gemini CLI**. One library covers the full software lifecycle (planning, testing, debugging, review, security, compliance, architecture, delivery and operations) and 28 languages and data platforms. It turns a coding agent into an engineer that follows your organisation's rules by default.
 
-![Skills](https://img.shields.io/badge/skills-67-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
+![Skills](https://img.shields.io/badge/skills-69-257de0) ![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Gemini%20CLI-257de0) ![Format](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-257de0) ![License](https://img.shields.io/badge/license-MIT-257de0)
 
 ![Library overview: stat tiles, skills by category and most detailed skills](docs/assets/overview.png)
 
 <!-- stats:start -->
 | Skills | Language and stack skills | Engineering standard skills | Words of guidance | Code examples | Checklist items | Excuses with rebuttals |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 67 | 26 | 41 | 132,830 | 298 | 493 | 277 |
+| 69 | 28 | 41 | 139,010 | 314 | 507 | 287 |
 
 | Context cost (estimated tokens) | Every turn: skill listing | Every turn: AGENTS.md baseline | Per invoked skill: average | Per invoked skill: largest |
 | --- | ---: | ---: | ---: | ---: |
-| Measured by `scripts/build_stats.py` | 2,524 | 1,027 | 2,409 | 2,977 |
+| Measured by `scripts/build_stats.py` | 2,623 | 1,045 | 2,408 | 2,977 |
 <!-- stats:end -->
 
 The numbers above and the images are generated from the skill files by `scripts/build_stats.py`, so they always match the content.
@@ -45,9 +45,9 @@ This library fixes that by giving every agent the same playbook, written the way
 
 ## Key insights
 
-- **Covers the whole lifecycle, not just syntax.** 41 of the 67 skills are cross-language standards: planning, critical analysis, subagent-driven development, token efficiency, TDD, debugging, code review, PR review and review feedback, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
+- **Covers the whole lifecycle, not just syntax.** 41 of the 69 skills are cross-language standards: planning, critical analysis, subagent-driven development, token efficiency, TDD, debugging, code review, PR review and review feedback, refactoring, documentation, git, API design, normalised application schemas, analytical data modelling, system design with Tier 1 to Tier 3 service criticality, microservices, messaging, metadata, observability, performance, CI/CD, containers, cloud, GenAI and data engineering.
 - **Security and compliance are first-class.** Secure coding (OWASP Top 10, API Top 10, LLM risks, GDPR/DPDP/CCPA/HIPAA data handling), security testing and DevSecOps, and an IT standards skill. That skill maps the work to ISO/IEC 27001, NIST SSDF, NIST CSF, OWASP ASVS, SOC 2, PCI DSS, SLSA, CIS, ISO/IEC 25010, ISO/IEC 29119, WCAG 2.2, ITIL 4 and DORA metrics, and lists the evidence engineers must leave for audits.
-- **Every popular language and data platform.** Python, JavaScript/TypeScript, Java, Kotlin, C#, Go, Rust, C, C++, PHP, Ruby, Swift, Dart/Flutter, Scala, Elixir, R, React, HTML/CSS, SQL, BigQuery and Dataform, Snowflake, ClickHouse, dbt, Bash, PowerShell and Terraform/OpenTofu.
+- **Every popular language and data platform.** Python, JavaScript/TypeScript, Java, Kotlin, C#, Go, Rust, C, C++, PHP, Ruby, Swift, Dart/Flutter, Scala, Elixir, R, Rattle with AnTT proofs, React, HTML/CSS, SQL, BigQuery and Dataform, Snowflake, ClickHouse, dbt, Bash, PowerShell and Terraform/OpenTofu.
 - **A professional codebase by default.** No em dashes, en dashes or emojis anywhere (code, comments, logs, UI text, docs, commits), enforced by a checker that ships with the library and runs in this repository's own CI.
 - **Ready-made subagents.** The Claude Code plugin includes an implementer, a cheap read-only explorer, a code reviewer, a security reviewer, a test engineer, a performance investigator and an adversarial critical reviewer, each with a model and turn limit, so writing and reviewing are done by separate agents.
 - **Every skill ends with a verification checklist.** 100% of skills define a done checklist, so agents verify their work instead of claiming success.
@@ -215,6 +215,8 @@ Then run `/skills list` to confirm.
 | `ccs-scala` | ADTs, typed errors, Cats Effect or ZIO, Spark best practices |
 | `ccs-elixir` | Tagged tuples, OTP supervision, Phoenix contexts, Ecto, Oban |
 | `ccs-r` | renv, tidyverse style, reproducible reports, packages, Shiny security |
+| `ccs-rattle` | Verified Rust-like code: adoption gate, contracts, proof integrity, axioms, CI gate script (research preview) |
+| `ccs-antt` | Specifications and proofs behind Rattle contracts: checked specs, tactics, trust rules |
 
 ### Scripting and infrastructure as code
 
@@ -273,7 +275,7 @@ To rename the prefix, replace `ccs-` across `skills/`, `context/` and `README.md
   marketplace.json        Claude Code marketplace (this repo is installable directly)
 gemini-extension.json     Gemini CLI extension manifest (skills/ plus context file)
 context/STANDARDS.md      Always-on baseline, shipped as AGENTS.md and Gemini context
-skills/ccs-*/             67 skills: SKILL.md plus optional references/
+skills/ccs-*/             69 skills: SKILL.md plus optional references/
 templates/                CLAUDE.md and GEMINI.md templates for projects
 install.sh, install.ps1   Installers for macOS, Linux and Windows
 scripts/

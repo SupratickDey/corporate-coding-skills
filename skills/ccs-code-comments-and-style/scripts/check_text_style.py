@@ -5,6 +5,12 @@ Banned: em dash, en dash, emojis and pictographs, arrow characters, smart quotes
 the ellipsis character, check marks and crosses, decorative bullets, non-breaking,
 soft-hyphen and zero-width characters, and bidirectional control characters.
 
+Exception: Rattle contracts and AnTT proofs have no ASCII spelling for four arrow operators
+(U+2190, U+2192, U+2194, U+21A6). They pass anywhere in .antt and .rt files (comments too) and inside
+closed Markdown fences tagged antt or rattle that are indented by at most three spaces.
+Fences are tracked line by line, without list or HTML comment structure, so an antt fence that is
+left open there exempts these four characters up to the next closing fence.
+
 Usage:
     check_text_style.py [--allow GLOB ...] [--fix] FILE [FILE ...]
     check_text_style.py .git/COMMIT_EDITMSG        # as a commit-msg hook
@@ -72,6 +78,26 @@ BINARY_SUFFIXES = {
 }
 
 
+PROOF_OPERATORS = {"\u2190", "\u2192", "\u2194", "\u21a6"}
+PROOF_SUFFIXES = {".antt", ".rt"}
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def proof_code_lines(lines: list[str]) -> set[int]:
+    """Indexes of lines inside closed Markdown fences whose info string is exactly antt or rattle."""
+    inside, start, marker, is_proof = set(), None, "", False
+    for index, line in enumerate(lines):
+        fence = FENCE_RE.match(line)
+        if start is None:
+            if fence and not (fence[1][0] == "`" and "`" in fence[2]):
+                start, marker, is_proof = index, fence[1], fence[2].strip() in ("antt", "rattle")
+        elif fence and fence[1][0] == marker[0] and len(fence[1]) >= len(marker) and not fence[2].strip():
+            if is_proof:
+                inside.update(range(start + 1, index))
+            start = None
+    return inside
+
+
 def classify(ch: str) -> str | None:
     code = ord(ch)
     for low, high, label in RANGES:
@@ -86,8 +112,13 @@ def check_file(path: Path, fix: bool) -> list[str]:
     except UnicodeDecodeError:
         return []  # binary or non-UTF-8 file; out of scope
     problems = []
-    for lineno, line in enumerate(text.splitlines(), start=1):
+    lines = text.splitlines()
+    proof_lines = proof_code_lines(lines) if path.suffix.lower() == ".md" else set()
+    for lineno, line in enumerate(lines, start=1):
+        is_proof_code = lineno - 1 in proof_lines or path.suffix.lower() in PROOF_SUFFIXES
         for col, ch in enumerate(line, start=1):
+            if is_proof_code and ch in PROOF_OPERATORS:
+                continue
             if lineno == 1 and col == 1 and ch == "\ufeff":
                 continue  # a byte order mark at the very start of a file is allowed
             label = classify(ch)

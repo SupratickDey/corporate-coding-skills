@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-23
+
+### Added
+
+- `ccs-rattle`: standard for Rattle, the verified Rust-like language published on 2026-12-17. Adoption gate (research preview, not for production), contracts, a table of contracts that say less than they read, proof integrity rules, code rules that differ from Rust, what a verdict does and does not say, testing, and references for examples, builds, CI, caches and foreign code.
+- `skills/ccs-rattle/scripts/check_proof_gates.py`: fails a build when BUILD files skip proofs or admit axioms without a recorded exception, or when a `.bazelrc` accepts prechecked proofs.
+- `ccs-antt`: standard for the specifications and proofs behind Rattle contracts, with a worked proof accepted by `antt check` and by the second kernel.
+
+### Changed
+
+- `check_text_style.py` and `validate_skills.py` allow four arrow operators (U+2190, U+2192, U+2194, U+21A6) in `.antt` and `.rt` files and in Markdown fences tagged `antt` or `rattle`, because those languages have no ASCII form. Prose and all other code stay under the full ban.
+
 ## [1.7.0] - 2026-12-18
 
 ### Changed

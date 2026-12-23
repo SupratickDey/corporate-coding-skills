@@ -34,7 +34,7 @@ Rules for every coding task, in any language, with any coding agent. Task-specif
 ## 4. Writing style
 
 - Concise, plain, professional; explain why, not what the code says.
-- No em dashes, en dashes, emojis, arrow characters, smart quotes or invisible characters anywhere: code, comments, strings, logs, UI text, docs, commits, PRs. Enforce with `check_text_style.py` from `ccs-code-comments-and-style`.
+- No em dashes, en dashes, emojis, arrow characters, smart quotes or invisible characters anywhere: code, comments, strings, logs, UI text, docs, commits, PRs. Only Rattle and AnTT code may use arrow operators, which are its syntax. Enforce with `check_text_style.py` from `ccs-code-comments-and-style`.
 - No commented-out code; `TODO(PROJ-123): reason` only.
 - Logs are structured JSON with constant lowercase messages; never log secrets or personal data (`ccs-logging`).
 - Conventional Commits with the work item: `feat(billing): add proration for mid-cycle upgrades (PROJ-142)`.

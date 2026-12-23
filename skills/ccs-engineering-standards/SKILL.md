@@ -143,7 +143,7 @@ Before you report a task complete:
 | CI/CD pipelines and deployments | `ccs-ci-cd` |
 | Dockerfiles, Kubernetes, Helm | `ccs-containers-kubernetes` |
 | GCP, AWS, Azure architecture, DR, landing zones | `ccs-cloud-architecture` |
-| General-purpose languages | `ccs-python`, `ccs-javascript-typescript`, `ccs-java`, `ccs-kotlin`, `ccs-csharp`, `ccs-go`, `ccs-rust`, `ccs-c`, `ccs-cpp`, `ccs-php`, `ccs-ruby`, `ccs-swift`, `ccs-dart-flutter`, `ccs-scala`, `ccs-elixir`, `ccs-r` |
+| General-purpose languages | `ccs-python`, `ccs-javascript-typescript`, `ccs-java`, `ccs-kotlin`, `ccs-csharp`, `ccs-go`, `ccs-rust`, `ccs-c`, `ccs-cpp`, `ccs-php`, `ccs-ruby`, `ccs-swift`, `ccs-dart-flutter`, `ccs-scala`, `ccs-elixir`, `ccs-r`, `ccs-rattle` (proofs: `ccs-antt`) |
 | Web front end | `ccs-react`, `ccs-html-css` |
 | Data platforms and query languages | `ccs-sql`, `ccs-bigquery-dataform`, `ccs-snowflake`, `ccs-clickhouse`, `ccs-dbt` |
 | Scripting and infrastructure as code | `ccs-bash`, `ccs-powershell`, `ccs-terraform` |

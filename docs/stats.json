@@ -1,25 +1,25 @@
 {
   "totals": {
-    "skills": 67,
-    "language_and_stack_skills": 26,
+    "skills": 69,
+    "language_and_stack_skills": 28,
     "engineering_standard_skills": 41,
-    "words": 132830,
-    "code_examples": 298,
-    "checklist_items": 493,
-    "rationalizations": 277,
-    "reference_files": 44,
+    "words": 139010,
+    "code_examples": 314,
+    "checklist_items": 507,
+    "rationalizations": 287,
+    "reference_files": 47,
     "skills_with_checklist_pct": 100,
     "agents_supported": 3,
-    "listing_tokens_est": 2524,
-    "baseline_tokens_est": 1027,
-    "avg_body_tokens_est": 2409,
+    "listing_tokens_est": 2623,
+    "baseline_tokens_est": 1045,
+    "avg_body_tokens_est": 2408,
     "max_body_tokens_est": 2977
   },
   "by_category": [
     {
       "category": "Engineering workflow",
       "skills": 16,
-      "words": 38750
+      "words": 38777
     },
     {
       "category": "Security, quality and compliance",
@@ -43,8 +43,8 @@
     },
     {
       "category": "Languages and frameworks",
-      "skills": 18,
-      "words": 27668
+      "skills": 20,
+      "words": 33821
     },
     {
       "category": "Scripting and infrastructure as code",
@@ -64,6 +64,19 @@
       "code_examples": 0,
       "checklist_items": 9,
       "rationalizations": 4,
+      "has_checklist": true
+    },
+    {
+      "name": "ccs-antt",
+      "category": "Languages and frameworks",
+      "description": "AnTT proof standard - specifications, lemmas, holes, axioms, tactics, checker verdicts for Rattle proofs. Use when writing or reviewing .antt files, specs, proofs or loop invariants.",
+      "words": 2443,
+      "skill_md_lines": 108,
+      "body_tokens_est": 1982,
+      "reference_files": 1,
+      "code_examples": 6,
+      "checklist_items": 7,
+      "rationalizations": 5,
       "has_checklist": true
     },
     {
@@ -161,9 +174,9 @@
       "name": "ccs-code-comments-and-style",
       "category": "Engineering workflow",
       "description": "Comment and text style standard - when to comment, docstrings, TODO format, no em dashes, emojis or arrows, message wording. Use when writing comments, docs or messages.",
-      "words": 2065,
+      "words": 2089,
       "skill_md_lines": 167,
-      "body_tokens_est": 2836,
+      "body_tokens_est": 2871,
       "reference_files": 1,
       "code_examples": 6,
       "checklist_items": 6,
@@ -369,9 +382,9 @@
       "name": "ccs-engineering-standards",
       "category": "Engineering workflow",
       "description": "Baseline engineering rules and skill routing for any coding task - scope, verification, security, definition of done. Use at the start of any code change.",
-      "words": 2622,
+      "words": 2625,
       "skill_md_lines": 152,
-      "body_tokens_est": 2749,
+      "body_tokens_est": 2758,
       "reference_files": 1,
       "code_examples": 0,
       "checklist_items": 16,
@@ -701,6 +714,19 @@
       "code_examples": 1,
       "checklist_items": 5,
       "rationalizations": 3,
+      "has_checklist": true
+    },
+    {
+      "name": "ccs-rattle",
+      "category": "Languages and frameworks",
+      "description": "Rattle standard - verified Rust-like language, requires and ensures contracts, invariants, unproved code, axioms, Bazel verdicts. Use when writing or reviewing Rattle (.rt files), or deciding whether to adopt it.",
+      "words": 3710,
+      "skill_md_lines": 138,
+      "body_tokens_est": 2693,
+      "reference_files": 2,
+      "code_examples": 10,
+      "checklist_items": 7,
+      "rationalizations": 5,
       "has_checklist": true
     },
     {

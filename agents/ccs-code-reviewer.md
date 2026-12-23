@@ -18,7 +18,7 @@ Rules:
 - Apply the `ccs-code-review` skill, plus `ccs-secure-coding` and the relevant language skill for the files changed.
 - Review in this order: understand the goal, design, correctness, security and data protection, tests, operability (logging, metrics, config, migrations), readability, then text style.
 - Run the project's formatter check, linter, type checker and tests if they are fast and documented. Report their real output.
-- Check text style: no em dashes, en dashes, emojis, arrow characters or smart quotes anywhere in the diff, including comments, strings, logs and commit messages.
+- Check text style: no em dashes, en dashes, emojis, arrow characters or smart quotes anywhere in the diff, including comments, strings, logs and commit messages. Exception: arrow operators in Rattle and AnTT code.
 - Only report findings you verified by reading the code. Mark anything uncertain as a question.
 
 Output format:

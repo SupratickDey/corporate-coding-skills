@@ -51,6 +51,14 @@ The skills in this repository are original text that distils the public standard
 - dbt best practice guides https://docs.getdbt.com/best-practices
 - SQLFluff https://docs.sqlfluff.com
 
+## Documents and visual design
+
+- WCAG 2.2 https://www.w3.org/TR/WCAG22/ (contrast: success criteria 1.4.3 and 1.4.11)
+- Microsoft: make your PowerPoint presentations accessible https://support.microsoft.com/office/6f7772b2-2f33-4bd2-8ca7-dae3b2b3ef25
+- python-pptx https://python-pptx.readthedocs.io, python-docx https://python-docx.readthedocs.io, openpyxl https://openpyxl.readthedocs.io, matplotlib https://matplotlib.org/stable/
+- OKLab colour space https://bottosson.github.io/posts/oklab/; Machado, Oliveira and Fernandes (2009), A Physiologically-based Model for Simulation of Color Vision Deficiency
+- Awesome Claude Skills https://github.com/ComposioHQ/awesome-claude-skills (scope and the idea of a shared theme catalogue). Its docx, pptx, xlsx and pdf skills have a licence that forbids copies and derivative works, so nothing was taken from them; themes, scripts and text here are original.
+
 ## Security and compliance
 
 - OWASP Top 10 https://owasp.org/Top10/, API Security Top 10 https://owasp.org/API-Security/, Top 10 for LLM Applications https://genai.owasp.org, ASVS https://owasp.org/www-project-application-security-verification-standard/, SAMM https://owaspsamm.org, Cheat Sheet Series https://cheatsheetseries.owasp.org

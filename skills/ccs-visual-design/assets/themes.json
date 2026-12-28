@@ -1,0 +1,134 @@
+{
+  "boardroom": {
+    "use": "Board papers, strategy, finance",
+    "heading_font": "Georgia",
+    "body_font": "Calibri",
+    "bg": "#FFFFFF",
+    "surface": "#F2F5F9",
+    "text": "#14202E",
+    "muted": "#55606E",
+    "line": "#D5DCE5",
+    "primary": "#12263F",
+    "on_primary": "#FFFFFF",
+    "on_primary_muted": "#B4C3D6",
+    "accent": "#1F5FBF",
+    "accent_text": "#1F5FBF",
+    "chart": [
+      "#1F5FBF",
+      "#E16F2F",
+      "#509E92",
+      "#A32A5D",
+      "#3F1D61"
+    ]
+  },
+  "editorial": {
+    "use": "Thought leadership, proposals, narrative reports",
+    "heading_font": "Georgia",
+    "body_font": "Calibri",
+    "bg": "#FBF8F3",
+    "surface": "#F1EBE1",
+    "text": "#231F1B",
+    "muted": "#635A50",
+    "line": "#DDD4C6",
+    "primary": "#3B1E2B",
+    "on_primary": "#FBF8F3",
+    "on_primary_muted": "#D3BDC3",
+    "accent": "#B23A2E",
+    "accent_text": "#B23A2E",
+    "chart": [
+      "#B23A2E",
+      "#2D5A88",
+      "#C18204",
+      "#4B9383",
+      "#41204C"
+    ]
+  },
+  "evergreen": {
+    "use": "Sustainability, operations, healthcare",
+    "heading_font": "Calibri",
+    "body_font": "Calibri",
+    "bg": "#FFFFFF",
+    "surface": "#F0F5F1",
+    "text": "#16241D",
+    "muted": "#526058",
+    "line": "#D3DED7",
+    "primary": "#12372A",
+    "on_primary": "#FFFFFF",
+    "on_primary_muted": "#B3CDBF",
+    "accent": "#1B7A57",
+    "accent_text": "#1B7A57",
+    "chart": [
+      "#1B7A57",
+      "#BC882E",
+      "#375798",
+      "#B92F19",
+      "#253100"
+    ]
+  },
+  "graphite": {
+    "use": "Engineering, product and architecture reviews",
+    "heading_font": "Arial",
+    "body_font": "Arial",
+    "bg": "#FFFFFF",
+    "surface": "#F3F3F2",
+    "text": "#1B1C1E",
+    "muted": "#5B5D61",
+    "line": "#D9D9D7",
+    "primary": "#1F2226",
+    "on_primary": "#FFFFFF",
+    "on_primary_muted": "#BDBFC3",
+    "accent": "#D2460E",
+    "accent_text": "#BC3C08",
+    "chart": [
+      "#D2460E",
+      "#3A9BDA",
+      "#2A3848",
+      "#81428A",
+      "#488559"
+    ]
+  },
+  "clinic": {
+    "use": "Research, training, public sector",
+    "heading_font": "Cambria",
+    "body_font": "Calibri",
+    "bg": "#FFFFFF",
+    "surface": "#EEF6F6",
+    "text": "#14282B",
+    "muted": "#4F6063",
+    "line": "#CFDEDF",
+    "primary": "#0B3C42",
+    "on_primary": "#FFFFFF",
+    "on_primary_muted": "#AFCDD0",
+    "accent": "#0E7C86",
+    "accent_text": "#0B6F78",
+    "chart": [
+      "#0E7C86",
+      "#C83673",
+      "#BC7823",
+      "#304391",
+      "#499AD2"
+    ]
+  },
+  "midnight": {
+    "use": "Keynotes and demos on a dark stage, screen only",
+    "heading_font": "Arial",
+    "body_font": "Arial",
+    "bg": "#10151C",
+    "surface": "#1B232E",
+    "text": "#F1F4F8",
+    "muted": "#A9B4C2",
+    "line": "#303B49",
+    "primary": "#070A0E",
+    "on_primary": "#F1F4F8",
+    "on_primary_muted": "#A9B4C2",
+    "accent": "#FFB224",
+    "accent_text": "#FFB224",
+    "chart": [
+      "#FFB224",
+      "#3CABE9",
+      "#F36192",
+      "#57E9BF",
+      "#835CAB"
+    ]
+  }
+}

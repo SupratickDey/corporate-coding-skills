@@ -122,6 +122,8 @@ Before you report a task complete:
 | HTTP, gRPC, GraphQL, webhook API design | `ccs-api-design` |
 | Normalised application schema design, indexes, migrations, datastore choice | `ccs-database-design` |
 | Analytical models: star schemas, facts, dimensions, SCDs, Data Vault | `ccs-data-modeling` |
+| Slide decks, Word and PDF documents, Excel workbooks | `ccs-presentations`, `ccs-office-documents`, `ccs-spreadsheets` |
+| Charts and dashboards; themes, colour, layout, posters | `ccs-data-visualization`, `ccs-visual-design` |
 | Catalogs, lineage, data contracts, service catalog | `ccs-metadata-management` |
 | Instrumentation, tracing, SLO design | `ccs-observability` |
 | Log statements, logger setup, audit logs, redaction | `ccs-logging` |

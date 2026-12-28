@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] - 2026-12-28
+
+### Added
+
+- `ccs-visual-design`: colour, typography, layout, signs of machine-made design, posters and custom brand themes. Six original themes with measured contrast and colour-blind separation (`check_theme.py`), and `render_preview.sh`, which turns a deck, document or workbook into page images and a contact sheet.
+- `ccs-presentations`: story and slide rules, `deck_kit.py` (editable, themed PowerPoint decks with native charts and tables and real placeholders) and `check_deck.py` (overflow, overlap, small text, titles, alt text).
+- `ccs-office-documents`: Word and PDF documents, `doc_kit.py` (styles, cover, contents with page numbers, tables, figures) and `check_document.py`.
+- `ccs-spreadsheets`: workbook structure, formulas and formats, `sheet_kit.py` (named inputs, live formulas, native charts, print setup) and `check_workbook.py` (recalculates a copy and reports errors).
+- `ccs-data-visualization`: choosing and drawing honest charts, dashboards and `chart_style.py` for matplotlib.
+- New catalog category "Documents and visual communication" and a gallery of rendered sample output.
+
 ## [1.8.0] - 2026-12-23
 
 ### Added

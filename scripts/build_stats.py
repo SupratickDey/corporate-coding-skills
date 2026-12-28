@@ -51,6 +51,9 @@ CATEGORIES: dict[str, list[str]] = {
         "ccs-data-engineering", "ccs-data-modeling", "ccs-genai-engineering", "ccs-sql", "ccs-bigquery-dataform",
         "ccs-snowflake", "ccs-clickhouse", "ccs-dbt",
     ],
+    "Documents and visual communication": [
+        "ccs-visual-design", "ccs-presentations", "ccs-office-documents", "ccs-spreadsheets", "ccs-data-visualization",
+    ],
     "Languages and frameworks": [
         "ccs-python", "ccs-javascript-typescript", "ccs-react", "ccs-html-css", "ccs-java", "ccs-kotlin",
         "ccs-csharp", "ccs-go", "ccs-rust", "ccs-c", "ccs-cpp", "ccs-php", "ccs-ruby", "ccs-swift",

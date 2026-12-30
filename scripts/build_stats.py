@@ -57,7 +57,7 @@ CATEGORIES: dict[str, list[str]] = {
     "Languages and frameworks": [
         "ccs-python", "ccs-javascript-typescript", "ccs-react", "ccs-html-css", "ccs-java", "ccs-kotlin",
         "ccs-csharp", "ccs-go", "ccs-rust", "ccs-c", "ccs-cpp", "ccs-php", "ccs-ruby", "ccs-swift",
-        "ccs-dart-flutter", "ccs-scala", "ccs-elixir", "ccs-r", "ccs-rattle", "ccs-antt",
+        "ccs-dart-flutter", "ccs-scala", "ccs-elixir", "ccs-r", "ccs-rattle", "ccs-antt", "ccs-blood",
     ],
     "Scripting and infrastructure as code": ["ccs-bash", "ccs-powershell", "ccs-terraform"],
 }
@@ -161,7 +161,7 @@ def update_readme(stats: dict) -> None:
 
 def hbar_svg(rows: list[tuple[str, float]], width: int = 560, unit: str = "", bar_h: int = 22, gap: int = 10) -> str:
     """Horizontal bar chart, single hue, direct value labels, thin marks with 4px rounded ends."""
-    label_w, value_w = 230, 80
+    label_w, value_w = 250, 70
     plot_w = width - label_w - value_w
     max_v = max(v for _, v in rows) or 1
     height = len(rows) * (bar_h + gap) + gap

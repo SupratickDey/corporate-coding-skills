@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.10.0] - 2026-12-30
+
+### Added
+
+- `ccs-blood`: standard for Blood, the compiled language whose signatures state needs, failures and borrows. Adoption gate (early pre-alpha, not for production), services and layers, capabilities, ownership and hidden clones, traps and run-time contracts, concurrency and testing, with references for tested examples, packages, foreign code, CI and upgrades.
+
+### Fixed
+
+- The overview screenshot and dashboard no longer cut off long category names.
+
 ## [1.9.0] - 2026-12-28
 
 ### Added

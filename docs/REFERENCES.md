@@ -29,6 +29,7 @@ The skills in this repository are original text that distils the public standard
 - Kotlin: Kotlin coding conventions https://kotlinlang.org/docs/coding-conventions.html, Android Kotlin style https://developer.android.com/kotlin/style-guide
 - C#: .NET coding conventions https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions, Framework Design Guidelines https://learn.microsoft.com/dotnet/standard/design-guidelines/
 - Rattle and AnTT: official repository, guide, reference, threat model and skills (commit 3237c149, Apache-2.0) https://github.com/anthropics/rattle
+- Blood: official repository, guide, security policy and bundled skill (release 0.0.27, commit 635fdfc3; guide text read at commit 5724a54d; MIT) https://github.com/anomalyco/blood
 - Rust: Rust API Guidelines https://rust-lang.github.io/api-guidelines/, Clippy https://doc.rust-lang.org/clippy/
 - C: SEI CERT C Coding Standard https://wiki.sei.cmu.edu/confluence/display/c, MISRA C https://misra.org.uk
 - C++: C++ Core Guidelines https://isocpp.github.io/CppCoreGuidelines/

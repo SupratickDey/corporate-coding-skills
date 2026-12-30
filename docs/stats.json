@@ -1,25 +1,25 @@
 {
   "totals": {
-    "skills": 74,
-    "language_and_stack_skills": 28,
+    "skills": 75,
+    "language_and_stack_skills": 29,
     "engineering_standard_skills": 46,
-    "words": 147466,
-    "code_examples": 338,
-    "checklist_items": 544,
-    "rationalizations": 311,
-    "reference_files": 52,
+    "words": 151774,
+    "code_examples": 348,
+    "checklist_items": 552,
+    "rationalizations": 317,
+    "reference_files": 54,
     "skills_with_checklist_pct": 100,
     "agents_supported": 3,
-    "listing_tokens_est": 2853,
+    "listing_tokens_est": 2906,
     "baseline_tokens_est": 1045,
-    "avg_body_tokens_est": 2353,
+    "avg_body_tokens_est": 2359,
     "max_body_tokens_est": 2977
   },
   "by_category": [
     {
       "category": "Engineering workflow",
       "skills": 16,
-      "words": 38803
+      "words": 38804
     },
     {
       "category": "Security, quality and compliance",
@@ -48,8 +48,8 @@
     },
     {
       "category": "Languages and frameworks",
-      "skills": 20,
-      "words": 33821
+      "skills": 21,
+      "words": 38128
     },
     {
       "category": "Scripting and infrastructure as code",
@@ -121,6 +121,19 @@
       "code_examples": 11,
       "checklist_items": 7,
       "rationalizations": 4,
+      "has_checklist": true
+    },
+    {
+      "name": "ccs-blood",
+      "category": "Languages and frameworks",
+      "description": "Blood standard - needs and fails rows, services and layers, package.blood capabilities, ownership, traps, requires and ensures. Use when writing or reviewing Blood (.blood files), or deciding whether to adopt it.",
+      "words": 4307,
+      "skill_md_lines": 133,
+      "body_tokens_est": 2790,
+      "reference_files": 2,
+      "code_examples": 10,
+      "checklist_items": 8,
+      "rationalizations": 6,
       "has_checklist": true
     },
     {
@@ -400,9 +413,9 @@
       "name": "ccs-engineering-standards",
       "category": "Engineering workflow",
       "description": "Baseline engineering rules and skill routing for any coding task - scope, verification, security, definition of done. Use at the start of any code change.",
-      "words": 2651,
+      "words": 2652,
       "skill_md_lines": 154,
-      "body_tokens_est": 2815,
+      "body_tokens_est": 2819,
       "reference_files": 1,
       "code_examples": 0,
       "checklist_items": 16,

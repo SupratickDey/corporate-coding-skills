@@ -1,8 +1,8 @@
 {
   "name": "corporate-coding-skills",
   "displayName": "Corporate Coding Skills",
-  "version": "1.9.0",
-  "description": "Production-grade corporate coding standards for AI coding agents: engineering workflow, testing, debugging, review, security, delivery and 28 language and stack skills.",
+  "version": "1.10.0",
+  "description": "Production-grade corporate coding standards for AI coding agents: engineering workflow, testing, debugging, review, security, delivery and 29 language and stack skills.",
   "author": {
     "name": "Supratick Dey",
     "url": "https://github.com/SupratickDey"
@@ -20,6 +20,7 @@
     "java",
     "rust",
     "rattle",
+    "blood",
     "agent-skills"
   ],
   "license": "MIT"

@@ -335,3 +335,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short: one skill per directory, front
 ## License
 
 [MIT](LICENSE). Use it, fork it, and adapt it to your organisation.
+
+## Maintainer
+
+Maintained by Supratick Dey ([@SupratickDey](https://github.com/SupratickDey)).
